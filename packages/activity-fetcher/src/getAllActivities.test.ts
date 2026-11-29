@@ -1,5 +1,5 @@
 import getAllActivities from "./getAllActivities";
-import * as nock from "nock";
+import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -79,8 +79,8 @@ test("passes the endCursor from page 1 as the after cursor on page 2", async () 
     .post("/graphql")
     .reply(200, makeResponse([makeActivity("2024-03-15T07:30:00")], true))
     .post("/graphql")
-    .reply(200, function (_, requestBody) {
-      const query: string = (requestBody as Record<string, string>)["query"];
+    .reply(200, async function (request) {
+      const { query } = (await request.json()) as { query: string };
       const match = query.match(/after: "([^"]*)"/);
       capturedAfter = match ? match[1] : "";
       return makeResponse([makeActivity("2024-03-16T07:30:00")]);
@@ -96,8 +96,8 @@ test("paginates 100 items per page", async () => {
 
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
-    .reply(200, function (_, requestBody) {
-      const query: string = (requestBody as Record<string, string>)["query"];
+    .reply(200, async function (request) {
+      const { query } = (await request.json()) as { query: string };
       capturedFirst = Array.from(query.matchAll(/first: (\d*)/g))[0][1];
       return makeResponse([makeActivity("2024-03-15T07:30:00")]);
     });

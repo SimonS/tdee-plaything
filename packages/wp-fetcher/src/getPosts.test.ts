@@ -1,5 +1,5 @@
 import getPosts from "./getPosts";
-import * as nock from "nock";
+import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());

@@ -3,7 +3,7 @@ import getAllPodcasts, {
   aggregatePodcasts,
   sortPodcasts,
 } from "./getAllPodcasts";
-import * as nock from "nock";
+import nock from "nock";
 import { Podcast } from "@tdee/types/src/bdt";
 
 beforeAll(() => nock.disableNetConnect());
@@ -57,8 +57,8 @@ test("getAllPodcasts returns aggregate of many pages", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
-    .reply(200, function (_, requestBody) {
-      const query: string = requestBody["query"];
+    .reply(200, async function (request) {
+      const { query } = (await request.json()) as { query: string };
       const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
 
       if (after === "") return buildPodcastsResponse(1, true);
@@ -75,8 +75,8 @@ test("getAllPodcasts paginates 100 at a time", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
-    .reply(200, function (_, requestBody) {
-      const query: string = requestBody["query"];
+    .reply(200, async function (request) {
+      const { query } = (await request.json()) as { query: string };
       const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
       const first = [...query.matchAll(/first: (\d*)/g)][0][1];
 

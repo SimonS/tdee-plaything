@@ -1,6 +1,6 @@
 import { Podcast, Weighin, Film } from "@tdee/types/src/bdt";
 import getAllPages from "./getAllPages";
-import * as nock from "nock";
+import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());

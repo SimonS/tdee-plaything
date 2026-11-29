@@ -1,5 +1,5 @@
 import getPages, { getPage } from "./getPages";
-import * as nock from "nock";
+import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());

@@ -1,5 +1,5 @@
 import getPodcasts from "./getPodcasts";
-import * as nock from "nock";
+import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
