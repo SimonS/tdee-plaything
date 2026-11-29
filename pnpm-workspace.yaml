@@ -1,8 +1,15 @@
 packages:
   - packages/*
 
-onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - esbuild
-  - sharp
-  - unrs-resolver
+autoInstallPeers: true
+shamefullyHoist: true
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+
+overrides:
+  fast-xml-parser: 5.12.1
+  glob@13>minimatch: ^11.0.1
+  test-exclude@7>glob: ^13.0.6
+  test-exclude>minimatch: ^11.0.1

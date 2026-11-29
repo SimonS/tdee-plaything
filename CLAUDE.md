@@ -33,7 +33,7 @@ Note: the root Jest config excludes `bdt-components` and `bdt-cdk` (they have th
 
 ## Architecture
 
-**Monorepo** managed with pnpm workspaces (`pnpm@10.27.0`, Node from `.nvmrc`). Packages live in `packages/`.
+**Monorepo** managed with pnpm workspaces (pnpm from `packageManager` in `package.json`, Node from `.nvmrc`; settings, build-script approvals and overrides in `pnpm-workspace.yaml`). Packages live in `packages/`.
 
 **Core packages:**
 - `bdt-astro` — Main website (AstroJS, React 19, Nanostores)
