@@ -1,15 +1,8 @@
 packages:
   - packages/*
 
-# Dependency build scripts pnpm may run. Every package with one must be
-# listed; neither below needs its script, so both are denied.
 allowBuilds:
-  # Jest's file watcher. The script builds from source only when no
-  # prebuilt binary matches the platform; prebuilt ones arrive as
-  # optional dependencies.
   '@parcel/watcher': false
-  # CDK's Lambda bundling, ts-jest and vite. The script only checks and
-  # optimises the platform binary, which arrives as an optional dependency.
   esbuild: false
 
 overrides:
