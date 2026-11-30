@@ -288,11 +288,11 @@ importers:
   packages/bdt-cdk:
     dependencies:
       '@aws-sdk/client-sqs':
-        specifier: ^3.1175.0
-        version: 3.1178.0
+        specifier: ^3.1179.0
+        version: 3.1179.0
       '@aws-sdk/client-ssm':
-        specifier: ^3.1175.0
-        version: 3.1178.0
+        specifier: ^3.1179.0
+        version: 3.1179.0
       '@tdee/overcast-functions':
         specifier: workspace:*
         version: link:../overcast
@@ -313,7 +313,7 @@ importers:
         specifier: ^30.0.0
         version: 30.0.0
       '@types/node':
-        specifier: ^24.19.2
+        specifier: ^24.19.4
         version: 24.19.4
       aws-cdk:
         specifier: ^2.1149.0
@@ -764,12 +764,12 @@ packages:
       - jsonschema
       - semver
 
-  '@aws-sdk/client-sqs@3.1178.0':
-    resolution: {integrity: sha512-vdetRrtVexVItfdwqFDQT8BWpiC/Xi68aPkUrTNjhVW8oBO6IWneRGA59gPR0S7HwcHHVN/vw1GZJpHKI0BIgA==}
+  '@aws-sdk/client-sqs@3.1179.0':
+    resolution: {integrity: sha512-chfuUD5ViDyH1kKJcGS2pefPn+7zttOBzJLVlzMowE8sB0goMgqXczfC5OmCRp4L+hpcKzdP/dLSl3YPctEQvQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-ssm@3.1178.0':
-    resolution: {integrity: sha512-7/beunBtNvMZ0+11mVOWA6ek/4GBaQBBVx705yhMM4EVZeBnDC69z8jWrZt0cRP4Ymm47VyurgqRZjPpEuTtig==}
+  '@aws-sdk/client-ssm@3.1179.0':
+    resolution: {integrity: sha512-nLMB4cmUcgCRhvO/mhskf3Ai24ko3+F+CKlCYW4805C0BVjPXlcHhf90t5eTh8jZFHPZ9wmg01BuzUYPzxV9eA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -6447,7 +6447,7 @@ snapshots:
 
   '@aws-cdk/cloud-assembly-schema@55.7.0': {}
 
-  '@aws-sdk/client-sqs@3.1178.0':
+  '@aws-sdk/client-sqs@3.1179.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.99
@@ -6459,7 +6459,7 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-ssm@3.1178.0':
+  '@aws-sdk/client-ssm@3.1179.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.99
