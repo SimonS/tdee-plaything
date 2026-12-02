@@ -1,12 +1,6 @@
-import {
-  expect,
-  test,
-  beforeAll,
-  afterAll,
-  afterEach,
-  jest,
-} from "@jest/globals";
-import * as nock from "nock";
+import { expect, test, beforeAll, afterAll, jest } from "@jest/globals";
+import { createServer, Server } from "node:http";
+import { AddressInfo } from "node:net";
 
 import {
   postExerciseToWordpress,
@@ -34,26 +28,27 @@ const payload: WordPressExercisePayload = {
 
 const consoleLogSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
-beforeAll(() => {
-  nock.disableNetConnect();
-  process.env.WORDPRESS_API_BASE_URL = "https://example.com/wp-json/wp/v2";
+let server: Server;
+
+beforeAll(async () => {
+  server = createServer(() => {});
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const { port } = server.address() as AddressInfo;
+  process.env.WORDPRESS_API_BASE_URL = `http://127.0.0.1:${port}/wp-json/wp/v2`;
 });
 
-afterEach(() => {
-  nock.cleanAll();
-});
-
-afterAll(() => {
+afterAll(async () => {
   delete process.env.WORDPRESS_API_BASE_URL;
-  nock.enableNetConnect();
+  server.closeAllConnections();
+  await new Promise((resolve) => {
+    server.close(resolve);
+  });
   consoleLogSpy.mockRestore();
 });
 
 test("a WordPress request that never responds fails at the request timeout", async () => {
-  nock("https://example.com")
-    .post("/wp-json/wp/v2/bdt_exercises")
-    .delay(REQUEST_TIMEOUT_MS * 2)
-    .reply(201, { id: 999 });
   const started = Date.now();
 
   await expect(postExerciseToWordpress(payload, "token")).rejects.toMatchObject(
