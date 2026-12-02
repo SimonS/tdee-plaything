@@ -1,5 +1,5 @@
 import { loginToOvercast, getOvercastListens } from "./getOvercastListens";
-import * as nock from "nock";
+import nock from "nock";
 import { readFileSync } from "fs";
 import * as path from "path";
 

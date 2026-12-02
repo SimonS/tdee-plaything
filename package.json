@@ -10,9 +10,10 @@
   "packageManager": "pnpm@12.22.0",
   "scripts": {
     "lint": "eslint .",
-    "test": "jest; r=$?; pnpm --filter @tdee/bdt-components test || r=1; pnpm --filter @tdee/bdt-cdk test || r=1; exit $r #",
-    "test:integration": "jest --testRegex=\"(/__tests__/.*|(\\.|/)(integration))\\.tsx?$\"",
-    "test:coverage": "jest --coverage",
+    "jest": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "test": "pnpm jest; r=$?; pnpm --filter @tdee/bdt-components test || r=1; pnpm --filter @tdee/bdt-cdk test || r=1; exit $r #",
+    "test:integration": "pnpm jest --testRegex=\"(/__tests__/.*|(\\.|/)(integration))\\.tsx?$\"",
+    "test:coverage": "pnpm jest --coverage",
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
     "compile": "tsc"
   },

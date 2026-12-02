@@ -1,5 +1,5 @@
 import getAllWeighins from "./getAllWeighins";
-import * as nock from "nock";
+import nock from "nock";
 import { CalculatedWeighin } from "@tdee/types/src/bdt";
 
 beforeAll(() => nock.disableNetConnect());
@@ -115,8 +115,8 @@ test("getAllWeighins paginates by 100", async () => {
   let first = "";
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
-    .reply(200, function (_, requestBody) {
-      const query: string = requestBody["query"];
+    .reply(200, async function (request) {
+      const { query } = (await request.json()) as { query: string };
 
       first = [...query.matchAll(/first: (\d*)/g)][0][1];
 
