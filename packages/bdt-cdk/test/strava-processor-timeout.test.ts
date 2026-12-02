@@ -28,22 +28,22 @@ const payload: WordPressExercisePayload = {
 
 const consoleLogSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
-let server: Server;
+let silentServer: Server;
 
 beforeAll(async () => {
-  server = createServer(() => {});
+  silentServer = createServer(() => {});
   await new Promise<void>((resolve) => {
-    server.listen(0, "127.0.0.1", resolve);
+    silentServer.listen(0, "127.0.0.1", resolve);
   });
-  const { port } = server.address() as AddressInfo;
+  const { port } = silentServer.address() as AddressInfo;
   process.env.WORDPRESS_API_BASE_URL = `http://127.0.0.1:${port}/wp-json/wp/v2`;
 });
 
 afterAll(async () => {
   delete process.env.WORDPRESS_API_BASE_URL;
-  server.closeAllConnections();
+  silentServer.closeAllConnections();
   await new Promise((resolve) => {
-    server.close(resolve);
+    silentServer.close(resolve);
   });
   consoleLogSpy.mockRestore();
 });
