@@ -1,0 +1,82 @@
+<?php
+namespace bdt;
+
+class Test_Podcast_Feed extends \WP_UnitTestCase
+{
+    const FEED_URL = 'https://feeds.example.com/podcast.rss';
+
+    /**
+     * @var \WP_REST_Server
+     */
+    private $server;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        bdt_register_podcast_listen();
+
+        global $wp_rest_server;
+        $this->server = $wp_rest_server = new \WP_REST_Server;
+        do_action('rest_api_init');
+
+        wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+    }
+
+    private function serve_feed($response)
+    {
+        add_filter('pre_http_request', function ($preempt, $args, $url) use ($response) {
+            return $url === self::FEED_URL ? $response : $preempt;
+        }, 10, 3);
+    }
+
+    private function post_listen()
+    {
+        $request = new \WP_REST_Request('POST', '/wp/v2/bdt_podcast_listen');
+        $request->set_header('content-type', 'application/json');
+        $request->set_body(wp_json_encode([
+            'status' => 'publish',
+            'meta' => [
+                'podcast_title' => 'Ep. 72',
+                'source_url' => 'https://example.com/episode-72.mp3',
+                'feed_url' => self::FEED_URL,
+            ],
+        ]));
+
+        return $this->server->dispatch($request);
+    }
+
+    public function test_saves_a_listen_whose_feed_cannot_be_fetched()
+    {
+        $this->serve_feed(new \WP_Error('http_request_failed', 'cURL error 28: Operation timed out'));
+        $log = tempnam(sys_get_temp_dir(), 'php-error-log');
+        $previous_log = ini_set('error_log', $log);
+
+        $response = $this->post_listen();
+
+        ini_set('error_log', $previous_log);
+        $this->assertEquals(201, $response->get_status());
+        $id = $response->get_data()['id'];
+        $this->assertEquals('publish', get_post_status($id));
+        $this->assertSame('', get_post_meta($id, 'feed_title', true));
+        $this->assertSame('', get_post_meta($id, 'feed_image', true));
+        $this->assertStringContainsString("bdt_podcast $id", file_get_contents($log));
+        $this->assertStringContainsString(self::FEED_URL, file_get_contents($log));
+    }
+
+    public function test_records_the_feed_title_and_an_https_image()
+    {
+        $this->serve_feed([
+            'headers' => ['content-type' => 'application/rss+xml'],
+            'body' => file_get_contents(__DIR__ . '/fixtures/podcast-feed.rss'),
+            'response' => ['code' => 200, 'message' => 'OK'],
+            'cookies' => [],
+            'filename' => null,
+        ]);
+
+        $id = $this->post_listen()->get_data()['id'];
+
+        $this->assertSame('Not The Top 20', get_post_meta($id, 'feed_title', true));
+        $this->assertSame('https://images.example.com/cover.jpg', get_post_meta($id, 'feed_image', true));
+    }
+}
