@@ -43,7 +43,7 @@
         },
         {
             "description": "Build, lint, test and CI tooling runs only in CI, so green checks cover it.",
-            "matchFileNames": ["package.json", ".github/workflows/**", ".nvmrc"],
+            "matchFileNames": ["package.json", "pnpm-workspace.yaml", ".github/workflows/**", ".nvmrc"],
             "matchUpdateTypes": ["minor", "patch", "digest"],
             "groupName": "Tooling"
         },

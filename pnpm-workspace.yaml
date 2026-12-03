@@ -9,7 +9,6 @@ allowBuilds:
   esbuild: false
 
 overrides:
-  fast-xml-parser: 5.12.1
   glob@13: ^15.0.0
   test-exclude@7>glob: ^15.0.0
   test-exclude>minimatch: ^11.0.9
