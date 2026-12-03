@@ -278,11 +278,10 @@ const anHttpError = (status: number) =>
     { status, data: {} } as AxiosResponse,
   );
 
-const mockPostsBySourceUrl = (outcomes: Record<string, number | Error>) =>
+const mockPostsBySourceUrl = (outcomes: Record<string, number>) =>
   jest.spyOn(axios, "post").mockImplementation(async (_url, body) => {
     const outcome =
       outcomes[(body as { meta: { source_url: string } }).meta.source_url];
-    if (outcome instanceof Error) throw outcome;
     if (outcome >= 400) throw anHttpError(outcome);
     return {
       status: outcome,
