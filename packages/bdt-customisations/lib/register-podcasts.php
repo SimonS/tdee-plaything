@@ -36,30 +36,29 @@ function bdt_register_podcast_listen()
 }
 add_action('init', 'bdt_register_podcast_listen', 0, 9);
 
-function is_duplicate_podcast($response, $handler, $request)
+function bdt_reject_duplicate_podcast($prepared_post, $request)
 {
-    if ($request->get_route() === "/wp/v2/bdt_podcast_listen") {
-        $sourceUrl = json_decode($request->get_body(), true)["meta"]["source_url"];
-
-        if ((new \WP_Query([
-            'post_type' => 'bdt_podcast',
-            'meta_key' => 'source_url',
-            'meta_value' => $sourceUrl
-        ]))->have_posts()) {
-            return new WP_Error(
-                'duplicate_podcast',
-                'Podcast already exists',
-                array(
-                    'status' => 409,
-                )
-            );
-        }
+    if (!empty($prepared_post->ID)) {
+        return $prepared_post;
     }
 
-    return $response;
+    $meta_data = $request->get_param('meta');
+    $source_url = $meta_data['source_url'] ?? '';
+
+    if ($source_url !== '' && (new WP_Query([
+        'post_type' => 'bdt_podcast',
+        'meta_key' => 'source_url',
+        'meta_value' => $source_url,
+        'fields' => 'ids',
+        'posts_per_page' => 1,
+    ]))->have_posts()) {
+        return new WP_Error('duplicate_podcast', 'Podcast already exists', array('status' => 409));
+    }
+
+    return $prepared_post;
 }
 
-add_filter('rest_request_before_callbacks', 'is_duplicate_podcast', 10, 3);
+add_filter('rest_pre_insert_bdt_podcast', 'bdt_reject_duplicate_podcast', 10, 2);
 
 function new_podcast($post, $request, $update)
 {
