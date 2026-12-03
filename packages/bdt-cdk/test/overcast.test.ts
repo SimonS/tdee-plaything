@@ -2,7 +2,7 @@ import * as overcast from "@tdee/overcast-functions/src/getOvercastListens";
 import { expect, jest, test, afterEach } from "@jest/globals";
 
 import { handler } from "../lambda/overcast";
-import axios from "axios";
+import axios, { AxiosError, AxiosResponse } from "axios";
 import {
   SSMClient,
   GetParametersCommand,
@@ -257,4 +257,68 @@ test("returns a 500 with the logs if any posts to BDT fail", async () => {
   const result = await handler({});
 
   expect(result.statusCode).toEqual(500);
+});
+
+const aListen = (sourceUrl: string): overcast.OvercastListen => ({
+  pubDate: new Date("2021-02-18T07:00:00-05:00"),
+  title: "Ep. 72: Habit Tune-Up: Excessive Planning Syndrome",
+  url: "https://url",
+  overcastUrl: "https://overcast.fm/+b1V0WLux0",
+  sourceUrl,
+  userUpdatedDate: new Date("2021-09-05T09:51:05-04:00"),
+  feedUrl: "https://feeds.buzzsprout.com/1121972.rss",
+});
+
+const anHttpError = (status: number) =>
+  new AxiosError(
+    `Request failed with status code ${status}`,
+    AxiosError.ERR_BAD_REQUEST,
+    undefined,
+    undefined,
+    { status, data: {} } as AxiosResponse,
+  );
+
+const mockPostsBySourceUrl = (outcomes: Record<string, number | Error>) =>
+  jest.spyOn(axios, "post").mockImplementation(async (_url, body) => {
+    const outcome =
+      outcomes[(body as { meta: { source_url: string } }).meta.source_url];
+    if (outcome instanceof Error) throw outcome;
+    if (outcome >= 400) throw anHttpError(outcome);
+    return {
+      status: outcome,
+      data: { link: "", meta: { podcast_title: "title" } },
+    };
+  });
+
+test("returns a 200 when WordPress already has every listen", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
+  mockPostsBySourceUrl({ "https://a.mp3": 409, "https://b.mp3": 409 });
+
+  const result = await handler({});
+
+  expect(result.statusCode).toEqual(200);
+});
+
+test("returns a 500 when a post fails alongside one WordPress already has", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
+  mockPostsBySourceUrl({ "https://a.mp3": 409, "https://b.mp3": 401 });
+
+  const result = await handler({});
+
+  expect(result.statusCode).toEqual(500);
+});
+
+test("returns a 200 when new listens post alongside ones WordPress already has", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
+  mockPostsBySourceUrl({ "https://a.mp3": 201, "https://b.mp3": 409 });
+
+  const result = await handler({});
+
+  expect(result.statusCode).toEqual(200);
 });

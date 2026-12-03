@@ -141,7 +141,9 @@ export const handler = async function (event: { since?: string }) {
     };
   });
 
-  const hasErrors = statuses.filter((status) => status.reason).length > 0;
+  const hasErrors = statuses.some(
+    ({ reason }) => reason && reason.response?.status !== 409,
+  );
 
   return {
     statusCode: hasErrors ? 500 : 200,
