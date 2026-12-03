@@ -37,11 +37,13 @@ To build, run `pnpm build`. And then upload to WP blog manually.
 
 ## PHPUnit Tests
 
-The lowest friction route to running the PHPUnit tests is in the [local by Flywheel](https://localwp.com/) shell. Go to the plugin folder in a test instance and run:
+With Docker running, from this folder:
 
 ```
-composer update
-bash bin/install-wp-tests.sh wordpress_test root root localhost latest true
+bin/test-docker.sh
+bin/test-docker.sh --filter test_weighin_filter_rejects_nulls
 ```
 
-After that you should have a working environment. Run `phpunit` to execute.
+Arguments go to `phpunit`. The script reads the PHP version and MySQL image from the `php-test` job in `.github/workflows/test.yml`, so it runs the same versions as CI. It installs Composer dependencies into `vendor/` here, and keeps WordPress and its test library in the `bdt-phpunit-wp` Docker volume, so runs after the first take seconds; `docker volume rm bdt-phpunit-wp` makes the next run fetch the latest. Its MySQL container and network are removed when it exits.
+
+The package folder is bind-mounted into the container, so with Colima the repo must be under `$HOME`.
