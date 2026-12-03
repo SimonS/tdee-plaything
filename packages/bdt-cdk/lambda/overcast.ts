@@ -137,12 +137,14 @@ export const handler = async function (event: { since?: string }) {
     }
 
     return {
-      reason: result.reason,
+      status: result.reason.response?.status,
+      message: result.reason.message,
     };
   });
 
-  const hasErrors = statuses.some(
-    ({ reason }) => reason && reason.response?.status !== 409,
+  const hasErrors = results.some(
+    (result) =>
+      result.status === "rejected" && result.reason.response?.status !== 409,
   );
 
   return {

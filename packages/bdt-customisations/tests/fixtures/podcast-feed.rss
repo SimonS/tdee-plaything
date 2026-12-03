@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Not The Top 20</title>
+    <link>https://example.com/</link>
+    <description>A podcast</description>
+    <image>
+      <url>http://images.example.com/cover.jpg</url>
+      <title>Not The Top 20</title>
+      <link>https://example.com/</link>
+    </image>
+    <item>
+      <title>Ep. 72</title>
+      <enclosure url="https://example.com/episode-72.mp3" type="audio/mpeg" length="1"/>
+    </item>
+  </channel>
+</rss>

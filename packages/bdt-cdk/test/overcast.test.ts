@@ -2,7 +2,11 @@ import * as overcast from "@tdee/overcast-functions/src/getOvercastListens";
 import { expect, jest, test, afterEach } from "@jest/globals";
 
 import { handler } from "../lambda/overcast";
-import axios, { AxiosError, AxiosResponse } from "axios";
+import axios, {
+  AxiosError,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from "axios";
 import {
   SSMClient,
   GetParametersCommand,
@@ -269,25 +273,42 @@ const aListen = (sourceUrl: string): overcast.OvercastListen => ({
   feedUrl: "https://feeds.buzzsprout.com/1121972.rss",
 });
 
-const anHttpError = (status: number) =>
+const anHttpError = (status: number, config: InternalAxiosRequestConfig) =>
   new AxiosError(
     `Request failed with status code ${status}`,
     AxiosError.ERR_BAD_REQUEST,
+    config,
     undefined,
-    undefined,
-    { status, data: {} } as AxiosResponse,
+    { status, data: {}, config } as AxiosResponse,
   );
 
 const mockPostsBySourceUrl = (outcomes: Record<string, number>) =>
-  jest.spyOn(axios, "post").mockImplementation(async (_url, body) => {
+  jest.spyOn(axios, "post").mockImplementation(async (url, body, options) => {
     const outcome =
       outcomes[(body as { meta: { source_url: string } }).meta.source_url];
-    if (outcome >= 400) throw anHttpError(outcome);
+    const config = {
+      ...options,
+      url,
+      method: "post",
+      data: JSON.stringify(body),
+    } as InternalAxiosRequestConfig;
+    if (outcome >= 400) throw anHttpError(outcome, config);
     return {
       status: outcome,
       data: { link: "", meta: { podcast_title: "title" } },
     };
   });
+
+test("leaves the WordPress token out of the response when a post is rejected", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
+  mockPostsBySourceUrl({ "https://a.mp3": 409, "https://b.mp3": 401 });
+
+  const result = await handler({});
+
+  expect(JSON.stringify(result)).not.toContain("test-bdt-token");
+});
 
 test("returns a 200 when WordPress already has every listen", async () => {
   mockSSM();
@@ -320,4 +341,34 @@ test("returns a 200 when new listens post alongside ones WordPress already has",
   const result = await handler({});
 
   expect(result.statusCode).toEqual(200);
+});
+
+test("reports a rejected post by its status and message", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3")]);
+  mockPostsBySourceUrl({ "https://a.mp3": 409 });
+
+  const result = await handler({});
+
+  expect(result.body).toEqual([
+    { status: 409, message: "Request failed with status code 409" },
+  ]);
+});
+
+test("reports a post that got no response by its message alone", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3")]);
+  jest
+    .spyOn(axios, "post")
+    .mockImplementation(async () =>
+      Promise.reject(new Error("Connection refused")),
+    );
+
+  const result = await handler({});
+
+  expect(result.body).toEqual([
+    { status: undefined, message: "Connection refused" },
+  ]);
 });
