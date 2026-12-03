@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the PHPUnit suite in Docker, with the PHP version and MySQL image that
-# the php-test job in .github/workflows/test.yml uses.
+# Runs the PHPUnit suite as CI's php-test job does: its PHP version, MySQL
+# image and install-wp-tests.sh, none of which wp-env would match.
 # Usage: bin/test-docker.sh [phpunit args...]
 set -euo pipefail
 
@@ -10,7 +10,6 @@ NET=bdt-phpunit
 DB=bdt-phpunit-mysql
 WP_VOLUME=bdt-phpunit-wp
 
-# Reads one value from the workflow, failing unless it appears exactly once.
 workflow_value() {
   local matches
   matches=$(sed -n "s/^ *$1: *'\{0,1\}\([^' ]*\)'\{0,1\} *$/\1/p" "$WORKFLOW")
@@ -32,7 +31,6 @@ cleanup() {
 cleanup
 trap cleanup EXIT
 
-# The MariaDB client in Debian rejects MySQL's self-signed certificate.
 docker build -q -t "$IMAGE" --build-arg "PHP_VERSION=$PHP_VERSION" - >/dev/null <<'EOF'
 ARG PHP_VERSION
 FROM php:${PHP_VERSION}-cli
@@ -57,9 +55,7 @@ until docker exec "$DB" mysqladmin ping -h 127.0.0.1 -u root --password=root >/d
   sleep 2
 done
 
-# The WordPress core and test library land in the $WP_VOLUME volume, mounted
-# at /tmp, so later runs skip the download.
-docker run --rm --network "$NET" -e DB_HOST="$DB" \
+docker run --rm --init --network "$NET" -e DB_HOST="$DB" \
   -v "$PKG:/pkg" -v "$WP_VOLUME:/tmp" -w /pkg "$IMAGE" bash -c '
     set -euo pipefail
     composer install --no-interaction --prefer-dist -q
