@@ -46,22 +46,63 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
         return $this->server->dispatch($request);
     }
 
-    public function test_saves_a_listen_whose_feed_cannot_be_fetched()
+    private function update_listen($id)
     {
-        $this->serve_feed(new \WP_Error('http_request_failed', 'cURL error 28: Operation timed out'));
+        $request = new \WP_REST_Request('POST', "/wp/v2/bdt_podcast_listen/$id");
+        $request->set_header('content-type', 'application/json');
+        $request->set_body(wp_json_encode(['meta' => ['podcast_title' => 'Ep. 72 (edited)']]));
+
+        return $this->server->dispatch($request);
+    }
+
+    private function capture_error_log(callable $action)
+    {
         $log = tempnam(sys_get_temp_dir(), 'php-error-log');
         $previous_log = ini_set('error_log', $log);
+        try {
+            $result = $action();
+        } finally {
+            ini_set('error_log', $previous_log);
+        }
+        $logged = file_get_contents($log);
+        unlink($log);
 
-        $response = $this->post_listen();
+        return [$result, $logged];
+    }
 
-        ini_set('error_log', $previous_log);
+    private function fail_feed_fetch()
+    {
+        $this->serve_feed(new \WP_Error('http_request_failed', 'cURL error 28: Operation timed out'));
+    }
+
+    public function test_saves_a_listen_whose_feed_cannot_be_fetched()
+    {
+        $this->fail_feed_fetch();
+
+        [$response, $logged] = $this->capture_error_log(fn() => $this->post_listen());
+
         $this->assertEquals(201, $response->get_status());
         $id = $response->get_data()['id'];
         $this->assertEquals('publish', get_post_status($id));
         $this->assertSame('', get_post_meta($id, 'feed_title', true));
         $this->assertSame('', get_post_meta($id, 'feed_image', true));
-        $this->assertStringContainsString("bdt_podcast $id", file_get_contents($log));
-        $this->assertStringContainsString(self::FEED_URL, file_get_contents($log));
+        $this->assertStringContainsString("bdt_podcast $id", $logged);
+        $this->assertStringContainsString(self::FEED_URL, $logged);
+    }
+
+    public function test_updates_a_listen_whose_feed_cannot_be_fetched()
+    {
+        $id = self::factory()->post->create([
+            'post_type' => 'bdt_podcast',
+            'meta_input' => ['feed_url' => self::FEED_URL],
+        ]);
+        $this->fail_feed_fetch();
+
+        [$response, $logged] = $this->capture_error_log(fn() => $this->update_listen($id));
+
+        $this->assertEquals(200, $response->get_status());
+        $this->assertSame('Ep. 72 (edited)', get_post_meta($id, 'podcast_title', true));
+        $this->assertStringContainsString("bdt_podcast $id", $logged);
     }
 
     public function test_records_the_feed_title_and_an_https_image()
