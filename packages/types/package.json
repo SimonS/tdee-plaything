@@ -7,7 +7,6 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "compile": "tsc",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

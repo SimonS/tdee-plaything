@@ -7,7 +7,6 @@
   "private": true,
   "scripts": {
     "test": "jest",
-    "compile": "tsc",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
