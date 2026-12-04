@@ -22,6 +22,8 @@ import {
   PROCESSOR_TIMEOUT_MS,
 } from "../lambda/strava-processor/limits";
 
+const lambdaRuntime = Runtime.NODEJS_26_X;
+
 export class BdtCdkStack extends Stack {
   constructor(scope: App, id: string, props?: StackProps) {
     super(scope, id, props);
@@ -31,7 +33,7 @@ export class BdtCdkStack extends Stack {
       functionName: "overcastLambda",
       handler: "handler",
       memorySize: 512,
-      runtime: Runtime.NODEJS_26_X,
+      runtime: lambdaRuntime,
       timeout: Duration.seconds(60),
       bundling: {
         externalModules: ["deasync"],
@@ -102,7 +104,7 @@ export class BdtCdkStack extends Stack {
       {
         entry: path.join(__dirname, "../lambda/strava-receiver/index.ts"),
         functionName: "stravaWebhookReceiverLambda",
-        runtime: Runtime.NODEJS_26_X,
+        runtime: lambdaRuntime,
         handler: "handler",
         environment: {
           QUEUE_URL: webhookQueue.queueUrl,
@@ -130,7 +132,7 @@ export class BdtCdkStack extends Stack {
       {
         entry: path.join(__dirname, "../lambda/strava-processor/index.ts"),
         functionName: "stravaEventProcessorLambda",
-        runtime: Runtime.NODEJS_26_X,
+        runtime: lambdaRuntime,
         handler: "index.handler",
         timeout: processorTimeout,
         environment: {

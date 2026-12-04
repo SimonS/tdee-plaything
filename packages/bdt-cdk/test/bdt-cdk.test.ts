@@ -7,6 +7,8 @@ import {
   REQUESTS_PER_BATCH,
 } from "../lambda/strava-processor/limits";
 
+const DEPLOYED_RUNTIME = "nodejs26.x";
+
 let template: Template;
 let stack: BdtCdk.BdtCdkStack;
 
@@ -24,7 +26,7 @@ test("creates and wires up an overcast lambda", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "overcastLambda",
     MemorySize: 512,
-    Runtime: "nodejs26.x",
+    Runtime: DEPLOYED_RUNTIME,
   });
 });
 
@@ -117,7 +119,7 @@ test("creates an HTTP API Gateway resource", () => {
 test("Stack should contain the Strava Webhook Receiver Lambda function", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "stravaWebhookReceiverLambda",
-    Runtime: "nodejs26.x",
+    Runtime: DEPLOYED_RUNTIME,
     Handler: "index.handler",
     Environment: Match.objectLike({
       Variables: Match.objectLike({
@@ -132,7 +134,7 @@ test("Stack should contain the Strava Webhook Receiver Lambda function", () => {
 test("Stack should contain the Strava Event Processor Lambda function", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "stravaEventProcessorLambda",
-    Runtime: "nodejs26.x",
+    Runtime: DEPLOYED_RUNTIME,
     Handler: "index.handler",
   });
 });
