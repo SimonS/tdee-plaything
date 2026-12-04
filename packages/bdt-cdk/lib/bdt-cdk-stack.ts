@@ -31,7 +31,7 @@ export class BdtCdkStack extends Stack {
       functionName: "overcastLambda",
       handler: "handler",
       memorySize: 512,
-      runtime: Runtime.NODEJS_22_X,
+      runtime: Runtime.NODEJS_26_X,
       timeout: Duration.seconds(60),
       bundling: {
         externalModules: ["deasync"],
@@ -102,7 +102,7 @@ export class BdtCdkStack extends Stack {
       {
         entry: path.join(__dirname, "../lambda/strava-receiver/index.ts"),
         functionName: "stravaWebhookReceiverLambda",
-        runtime: Runtime.NODEJS_22_X,
+        runtime: Runtime.NODEJS_26_X,
         handler: "handler",
         environment: {
           QUEUE_URL: webhookQueue.queueUrl,
@@ -130,7 +130,7 @@ export class BdtCdkStack extends Stack {
       {
         entry: path.join(__dirname, "../lambda/strava-processor/index.ts"),
         functionName: "stravaEventProcessorLambda",
-        runtime: Runtime.NODEJS_22_X,
+        runtime: Runtime.NODEJS_26_X,
         handler: "index.handler",
         timeout: processorTimeout,
         environment: {

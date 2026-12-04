@@ -2,7 +2,6 @@ import { Template, Match } from "aws-cdk-lib/assertions";
 import * as cdk from "aws-cdk-lib";
 import { describe, expect, test, beforeAll } from "@jest/globals";
 import * as BdtCdk from "../lib/bdt-cdk-stack";
-import { Runtime } from "aws-cdk-lib/aws-lambda";
 import {
   REQUEST_TIMEOUT_MS,
   REQUESTS_PER_BATCH,
@@ -25,7 +24,7 @@ test("creates and wires up an overcast lambda", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "overcastLambda",
     MemorySize: 512,
-    Runtime: Runtime.NODEJS_22_X.name,
+    Runtime: "nodejs26.x",
   });
 });
 
@@ -118,7 +117,7 @@ test("creates an HTTP API Gateway resource", () => {
 test("Stack should contain the Strava Webhook Receiver Lambda function", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "stravaWebhookReceiverLambda",
-    Runtime: Runtime.NODEJS_22_X.name,
+    Runtime: "nodejs26.x",
     Handler: "index.handler",
     Environment: Match.objectLike({
       Variables: Match.objectLike({
@@ -133,7 +132,7 @@ test("Stack should contain the Strava Webhook Receiver Lambda function", () => {
 test("Stack should contain the Strava Event Processor Lambda function", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "stravaEventProcessorLambda",
-    Runtime: Runtime.NODEJS_22_X.name,
+    Runtime: "nodejs26.x",
     Handler: "index.handler",
   });
 });
