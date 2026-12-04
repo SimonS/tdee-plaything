@@ -1,8 +1,9 @@
 import {
   loginToOvercast,
   getOvercastListens,
+  OvercastListen,
 } from "@tdee/overcast-functions/src/getOvercastListens";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { SSMClient, GetParametersCommand } from "@aws-sdk/client-ssm";
 
 const ssmClient = new SSMClient({});
@@ -52,6 +53,11 @@ async function getOvercastSecrets(): Promise<OvercastSecrets> {
   return { email, password, bdtAuthToken };
 }
 
+const describeFailure = (error: unknown) => {
+  const { response, message } = error as AxiosError;
+  return { status: response?.status, message };
+};
+
 const getYesterday = () => {
   const since = new Date();
   since.setDate(since.getDate() - 1);
@@ -73,16 +79,26 @@ export const handler = async function (event: { since?: string }) {
 
   const since = event.since ? new Date(event.since) : getYesterday();
 
-  const result = await loginToOvercast(secrets.email, secrets.password);
+  let loggedIn: boolean;
+  try {
+    loggedIn = await loginToOvercast(secrets.email, secrets.password);
+  } catch (error) {
+    return { statusCode: 502, body: describeFailure(error) };
+  }
 
-  if (!result) {
+  if (!loggedIn) {
     return {
       statusCode: 401,
       body: "Login failed",
     };
   }
 
-  const listens = await getOvercastListens(since);
+  let listens: OvercastListen[];
+  try {
+    listens = await getOvercastListens(since);
+  } catch (error) {
+    return { statusCode: 502, body: describeFailure(error) };
+  }
 
   if (listens.length === 0) {
     return {
@@ -136,10 +152,7 @@ export const handler = async function (event: { since?: string }) {
       };
     }
 
-    return {
-      status: result.reason.response?.status,
-      message: result.reason.message,
-    };
+    return describeFailure(result.reason);
   });
 
   const hasErrors = results.some(

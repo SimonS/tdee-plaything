@@ -13,6 +13,7 @@ import {
   Parameter,
 } from "@aws-sdk/client-ssm";
 import { mockClient } from "aws-sdk-client-mock";
+import { inspect } from "util";
 import "aws-sdk-client-mock-jest";
 
 afterEach(() => {
@@ -371,4 +372,86 @@ test("reports a post that got no response by its message alone", async () => {
   expect(result.body).toEqual([
     { status: undefined, message: "Connection refused" },
   ]);
+});
+
+const anOvercastError = (status: number) => {
+  const config = {
+    url: "https://overcast.fm/login",
+    method: "post",
+    data: "then=podcasts&email=test%40example.com&password=testpassword",
+    jar: { cookies: [{ key: "o", value: "test-session-cookie" }] },
+  } as unknown as InternalAxiosRequestConfig;
+  return anHttpError(status, config);
+};
+
+const spyOnConsole = () =>
+  (["log", "error", "warn"] as const).map((method) =>
+    jest.spyOn(console, method).mockImplementation(() => {}),
+  );
+
+const everythingLogged = (spies: ReturnType<typeof spyOnConsole>) =>
+  inspect(
+    spies.map((spy) => spy.mock.calls),
+    { depth: null },
+  );
+
+test("keeps the Overcast password and session cookie out of the response and logs when login fails", async () => {
+  mockSSM();
+  jest
+    .spyOn(overcast, "loginToOvercast")
+    .mockRejectedValue(anOvercastError(503));
+  const consoleSpies = spyOnConsole();
+
+  const result = await handler({});
+
+  expect(result.statusCode).toEqual(502);
+  for (const secret of ["testpassword", "test-session-cookie"]) {
+    expect(JSON.stringify(result)).not.toContain(secret);
+    expect(everythingLogged(consoleSpies)).not.toContain(secret);
+  }
+});
+
+test("keeps the Overcast password and session cookie out of the response and logs when fetching listens fails", async () => {
+  mockSSM();
+  mockLogin(true);
+  jest
+    .spyOn(overcast, "getOvercastListens")
+    .mockRejectedValue(anOvercastError(503));
+  const consoleSpies = spyOnConsole();
+
+  const result = await handler({});
+
+  expect(result.statusCode).toEqual(502);
+  for (const secret of ["testpassword", "test-session-cookie"]) {
+    expect(JSON.stringify(result)).not.toContain(secret);
+    expect(everythingLogged(consoleSpies)).not.toContain(secret);
+  }
+});
+
+test("reports a failed Overcast request by its status and message", async () => {
+  mockSSM();
+  jest
+    .spyOn(overcast, "loginToOvercast")
+    .mockRejectedValue(anOvercastError(503));
+
+  const result = await handler({});
+
+  expect(result.body).toEqual({
+    status: 503,
+    message: "Request failed with status code 503",
+  });
+});
+
+test("reports an Overcast request that got no response by its message alone", async () => {
+  mockSSM();
+  jest
+    .spyOn(overcast, "loginToOvercast")
+    .mockRejectedValue(new AxiosError("Network Error", AxiosError.ERR_NETWORK));
+
+  const result = await handler({});
+
+  expect(result.body).toEqual({
+    status: undefined,
+    message: "Network Error",
+  });
 });
