@@ -15,7 +15,7 @@
     "test:integration": "pnpm jest --testRegex=\"(/__tests__/.*|(\\.|/)(integration))\\.tsx?$\"",
     "test:coverage": "pnpm jest --coverage",
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
-    "compile": "tsc"
+    "typecheck": "pnpm -r --no-bail run typecheck"
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",

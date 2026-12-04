@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { Film } from "@tdee/types/src/bdt";
 
 interface FilmProps {

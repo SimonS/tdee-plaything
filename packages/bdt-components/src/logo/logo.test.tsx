@@ -1,4 +1,3 @@
-import React from "react";
 import { render } from "@testing-library/react";
 import Logo from "./logo";
 import { highlighted } from "./logo.module.css";

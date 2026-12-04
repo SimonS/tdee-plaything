@@ -1,4 +1,3 @@
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import { PostEntry } from "./post-entry";
 import type { WPPost } from "@tdee/types/src/bdt";

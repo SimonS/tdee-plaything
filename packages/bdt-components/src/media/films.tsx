@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { FilmEntry } from "./film-entry";
 
 import { useStore } from "@nanostores/react";

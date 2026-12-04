@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import type { WPPost, WPTaxonomyTerm } from "@tdee/types/src/bdt";
 
 interface PostEntryProps {

@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { chaikinSmooth } from "./chaikin";
 import { decodePolyline } from "./decodePolyline";
 import { normalisePolyline } from "./normalisePolyline";

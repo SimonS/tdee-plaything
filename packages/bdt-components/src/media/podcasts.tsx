@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { PodcastEntry } from "./podcast-entry";
 
 import { useStore } from "@nanostores/react";

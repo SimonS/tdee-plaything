@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { type Film, type Podcast, type Weighin } from "@tdee/types/src/bdt";
 import { FilmEntry } from "./film-entry";
 import { PodcastEntry } from "./podcast-entry";
