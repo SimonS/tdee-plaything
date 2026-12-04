@@ -446,12 +446,12 @@ test("reports an Overcast request that got no response by its message alone", as
   mockSSM();
   jest
     .spyOn(overcast, "loginToOvercast")
-    .mockRejectedValue(new Error("getaddrinfo ENOTFOUND overcast.fm"));
+    .mockRejectedValue(new AxiosError("Network Error", AxiosError.ERR_NETWORK));
 
   const result = await handler({});
 
   expect(result.body).toEqual({
     status: undefined,
-    message: "getaddrinfo ENOTFOUND overcast.fm",
+    message: "Network Error",
   });
 });

@@ -79,14 +79,14 @@ export const handler = async function (event: { since?: string }) {
 
   const since = event.since ? new Date(event.since) : getYesterday();
 
-  let result: boolean;
+  let loggedIn: boolean;
   try {
-    result = await loginToOvercast(secrets.email, secrets.password);
+    loggedIn = await loginToOvercast(secrets.email, secrets.password);
   } catch (error) {
     return { statusCode: 502, body: describeFailure(error) };
   }
 
-  if (!result) {
+  if (!loggedIn) {
     return {
       statusCode: 401,
       body: "Login failed",
