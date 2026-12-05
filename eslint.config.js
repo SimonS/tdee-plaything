@@ -14,11 +14,6 @@ module.exports = [
       "**/coverage/**",
       "**/vendor/**",
       "**/*.d.ts",
-      "packages/bdt-cdk/bin/*.js",
-      "packages/bdt-cdk/lambda/**/*.js",
-      "packages/bdt-cdk/lib/*.js",
-      "packages/bdt-cdk/test/*.js",
-      "packages/bdt-cdk/jest-setup.js",
     ],
   },
   {
