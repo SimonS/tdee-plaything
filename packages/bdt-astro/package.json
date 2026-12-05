@@ -10,11 +10,9 @@
     "lint": "eslint .",
     "typecheck": "astro sync && tsc --noEmit"
   },
-  "dependencies": {
-    "@tdee/types": "workspace:*"
-  },
   "devDependencies": {
     "@astrojs/react": "^7.1.9",
+    "@tdee/types": "workspace:*",
     "@types/react": "^19.3.3",
     "astro": "^7.4.13",
     "react": "^19.3.1",

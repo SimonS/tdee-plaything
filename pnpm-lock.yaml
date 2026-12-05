@@ -215,6 +215,9 @@ importers:
       '@typescript-eslint/parser':
         specifier: ^8.74.0
         version: 8.74.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      babel-jest:
+        specifier: ^30.5.2
+        version: 30.5.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(supports-color@8.1.1)
@@ -299,14 +302,13 @@ importers:
         version: 5.9.3
 
   packages/bdt-astro:
-    dependencies:
-      '@tdee/types':
-        specifier: workspace:*
-        version: link:../types
     devDependencies:
       '@astrojs/react':
         specifier: ^7.1.9
         version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      '@tdee/types':
+        specifier: workspace:*
+        version: link:../types
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -368,6 +370,9 @@ importers:
       aws-sdk-client-mock-jest:
         specifier: ^4.1.0
         version: 4.1.0(aws-sdk-client-mock@4.1.0)
+      babel-jest:
+        specifier: ^30.5.2
+        version: 30.5.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
       constructs:
         specifier: ^10.8.1
         version: 10.8.1
@@ -386,6 +391,9 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+      undici:
+        specifier: ^8.14.0
+        version: 8.14.0
 
   packages/bdt-components:
     dependencies:
