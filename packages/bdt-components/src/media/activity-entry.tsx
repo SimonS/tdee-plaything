@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { Activity } from "@tdee/types/src/bdt";
 import { RoutePreview } from "./RoutePreview";
 

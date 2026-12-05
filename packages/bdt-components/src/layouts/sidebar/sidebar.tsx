@@ -1,4 +1,4 @@
-import React from "react";
+import { type JSX, type ReactElement } from "react";
 import * as layoutStyles from "./sidebar.module.css";
 
 export type Side = "left" | "right";
@@ -9,7 +9,7 @@ const Sidebar = ({
   side = "left",
   sideWidth,
 }: {
-  children: React.ReactElement[];
+  children: ReactElement[];
   side?: Side;
   sideWidth?: string;
   as?: keyof JSX.IntrinsicElements;

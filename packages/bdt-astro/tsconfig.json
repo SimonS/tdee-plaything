@@ -2,7 +2,7 @@
   "extends": "astro/tsconfigs/base",
   "compilerOptions": {
     "baseUrl": ".",
-    "jsx": "react",
+    "jsx": "react-jsx",
     "paths": {
       "@activity-fetcher/*": ["../activity-fetcher/src/*"],
       "@bdt-types/*": ["../types/src/*"],

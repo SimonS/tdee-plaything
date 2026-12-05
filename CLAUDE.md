@@ -15,11 +15,13 @@ pnpm lint                 # ESLint across .js/.jsx/.ts/.tsx
 pnpm test:coverage        # Jest with coverage
 pnpm test:integration     # Integration tests only
 pnpm deploy-all           # Build Astro site
-pnpm compile              # TypeScript compilation check
+pnpm typecheck            # tsc --noEmit in every package (bdt-astro runs astro sync first)
 
-# Run tests for a single package
+# Run tests, lint or the type check for a single package
 pnpm --filter @tdee/bdt-components test
 pnpm --filter @tdee/bdt-cdk test
+pnpm --filter @tdee/bdt-components lint
+pnpm --filter @tdee/bdt-astro typecheck
 
 # Run a single test file with root Jest
 pnpm jest -- packages/film-fetcher/src/getFilms.test.ts
@@ -33,7 +35,7 @@ Note: the root Jest config excludes `bdt-components` and `bdt-cdk` (they have th
 
 ## Architecture
 
-**Monorepo** managed with pnpm workspaces (pnpm from `packageManager` in `package.json`, Node from `.nvmrc`; settings, build-script approvals and overrides in `pnpm-workspace.yaml`). Packages live in `packages/`.
+**Monorepo** managed with pnpm workspaces (Node from `.nvmrc`; pnpm installed with `npm install -g pnpm`, which runs the version in `packageManager` in `package.json`; settings, build-script approvals and overrides in `pnpm-workspace.yaml`). Packages live in `packages/`.
 
 **Core packages:**
 - `bdt-astro` — Main website (AstroJS, React 19, Nanostores)
@@ -69,4 +71,4 @@ Note: the root Jest config excludes `bdt-components` and `bdt-cdk` (they have th
 
 ## CI/CD
 
-GitHub Actions runs `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.
+GitHub Actions runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.

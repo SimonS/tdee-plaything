@@ -60,6 +60,9 @@ jobs:
       - name: Run lint
         run: pnpm lint
 
+      - name: Run type check
+        run: pnpm typecheck
+
       - name: Run tests
         run: pnpm test
 

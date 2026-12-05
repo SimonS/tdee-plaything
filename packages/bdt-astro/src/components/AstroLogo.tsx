@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import Logo, { type LogoProps } from "@components/logo/logo";
 
 interface AstroLogoProps extends LogoProps {

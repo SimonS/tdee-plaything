@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { mainMenu, current } from "./nav.module.css";
 
 export const Nav = ({ url = "" }: { url?: string }): JSX.Element => {

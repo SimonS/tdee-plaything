@@ -1,4 +1,3 @@
-import React from "react";
 import { act, render } from "@testing-library/react";
 import { podcasts as podcastsStore } from "../stores/podcasts";
 import Podcasts from "./podcasts";

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { type JSX, useState, useEffect } from "react";
 import { highlighted, logo } from "./logo.module.css";
 
 export type LogoState = "Breakfast" | "Dinner" | "Tea" | undefined;

@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import { type JSX, type ReactNode } from "react";
 import { centered } from "./centered.module.css";
 
 type CenteredProps = {

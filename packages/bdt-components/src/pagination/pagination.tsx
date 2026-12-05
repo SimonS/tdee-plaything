@@ -1,4 +1,4 @@
-import React, { MouseEventHandler } from "react";
+import { type JSX, MouseEventHandler } from "react";
 import * as paginationStyles from "./pagination.module.css";
 
 type PageInfo = { hasNextPage?: boolean; hasPreviousPage?: boolean };

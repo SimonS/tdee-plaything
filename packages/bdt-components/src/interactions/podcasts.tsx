@@ -1,4 +1,3 @@
-import React from "react";
 import { CalendarDatum } from "@nivo/calendar";
 import { GroupedPodcasts } from "@tdee/types/src/bdt";
 import Calendar from "../visualisations/calendar";

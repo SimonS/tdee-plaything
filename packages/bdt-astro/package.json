@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "lint": "eslint .",
+    "typecheck": "astro sync && tsc --noEmit"
   },
   "devDependencies": {
     "@astrojs/react": "^7.1.9",

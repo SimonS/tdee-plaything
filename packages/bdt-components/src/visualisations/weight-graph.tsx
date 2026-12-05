@@ -1,5 +1,5 @@
 import { CalculatedWeighin, Weighin } from "@tdee/types/src/bdt";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   LineChart,
   Line,

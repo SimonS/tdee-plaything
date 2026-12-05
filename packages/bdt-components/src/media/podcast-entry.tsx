@@ -1,4 +1,4 @@
-import React from "react";
+import type { JSX } from "react";
 import { Podcast } from "@tdee/types/src/bdt";
 
 interface PodcastProps {
