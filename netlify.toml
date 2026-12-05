@@ -1,2 +1,3 @@
-[build.environment]
-    NODE_VERSION = "26.13.1"
+[build]
+    command = "pnpm deploy-all"
+    publish = "packages/bdt-astro/dist"
