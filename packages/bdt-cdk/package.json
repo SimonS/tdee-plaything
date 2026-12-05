@@ -1,12 +1,7 @@
 {
   "name": "@tdee/bdt-cdk",
   "version": "0.1.0",
-  "bin": {
-    "bdt-cdk": "bin/bdt-cdk.js"
-  },
   "scripts": {
-    "build": "tsc",
-    "watch": "tsc -w",
     "test": "jest",
     "cdk": "cdk",
     "lint": "eslint .",

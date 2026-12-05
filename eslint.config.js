@@ -14,11 +14,6 @@ module.exports = [
       "**/coverage/**",
       "**/vendor/**",
       "**/*.d.ts",
-      "packages/bdt-cdk/bin/*.js",
-      "packages/bdt-cdk/lambda/**/*.js",
-      "packages/bdt-cdk/lib/*.js",
-      "packages/bdt-cdk/test/*.js",
-      "packages/bdt-cdk/jest-setup.js",
     ],
   },
   {
@@ -76,8 +71,8 @@ module.exports = [
     // CJS config files and jest setup files legitimately use require()
     files: [
       "eslint.config.js",
-      "*.config.js",
-      "*.config.cjs",
+      "**/*.config.js",
+      "**/*.config.cjs",
       "**/jest-setup.ts",
       "**/jest-setup.js",
     ],
