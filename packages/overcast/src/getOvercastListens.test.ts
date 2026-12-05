@@ -3,6 +3,10 @@ import nock from "nock";
 import { readFileSync } from "fs";
 import * as path from "path";
 
+beforeAll(() => nock.disableNetConnect());
+afterAll(() => nock.enableNetConnect());
+afterEach(() => nock.cleanAll());
+
 const rootUrl = "https://overcast.fm/";
 
 const setupLogin = async () => {
