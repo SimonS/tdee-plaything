@@ -15,7 +15,8 @@
     "test:integration": "pnpm jest --testRegex=\"(/__tests__/.*|(\\.|/)(integration))\\.tsx?$\"",
     "test:coverage": "pnpm jest --coverage",
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
-    "typecheck": "pnpm -r --no-bail run typecheck"
+    "typecheck": "pnpm -r --no-bail run typecheck",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",
@@ -36,7 +37,9 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "prop-types": "^15.8.1",
     "ts-jest": "^29.4.15",
@@ -44,5 +47,8 @@
   },
   "dependencies": {
     "webpack": "^5.113.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": "eslint --fix"
   }
 }
