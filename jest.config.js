@@ -10,7 +10,7 @@ module.exports = {
   roots: ["./packages"],
   transform: {
     "^.+\\.tsx?$": ["ts-jest", { diagnostics: { ignoreCodes: ["TS151001"] } }],
-    "^.+\\.jsx?$": "babel-jest",
+    "^.+\\.jsx?$": require.resolve("babel-jest"),
   },
   testPathIgnorePatterns: [
     "/node_modules/",

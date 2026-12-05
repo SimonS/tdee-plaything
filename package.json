@@ -19,8 +19,8 @@
     "prepare": "husky"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.16",
-    "@babel/preset-env": "^7.29.14",
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/jest": "^30.0.0",

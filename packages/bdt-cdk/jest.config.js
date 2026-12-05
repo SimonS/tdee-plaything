@@ -15,7 +15,7 @@ module.exports = {
         tsconfig: "tsconfig.json",
       },
     ],
-    "^.+\\.jsx?$": "babel-jest",
+    "^.+\\.jsx?$": require.resolve("babel-jest"),
   },
   transformIgnorePatterns: transformIgnorePatterns(overcastDependencies),
   setupFilesAfterEnv: ["<rootDir>/jest-setup.ts"],
