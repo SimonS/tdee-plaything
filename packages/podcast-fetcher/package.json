@@ -10,8 +10,14 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@tdee/data-wranglers": "workspace:*",
+    "@tdee/graphql-fetcher": "workspace:*",
+    "@tdee/types": "workspace:*"
+  },
   "devDependencies": {
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "jest": "^30.5.2",
     "nock": "^15.0.7",
     "ts-jest": "^29.4.15",

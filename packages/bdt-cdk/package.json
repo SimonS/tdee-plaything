@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@babel/preset-env": "^7.29.14",
+    "@jest/globals": "^30.5.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/aws-lambda": "^8.10.164",
     "@types/jest": "^30.0.0",
@@ -23,11 +24,13 @@
     "aws-cdk-lib": "^2.278.0",
     "aws-sdk-client-mock": "^4.1.0",
     "aws-sdk-client-mock-jest": "^4.1.0",
+    "babel-jest": "^30.5.2",
     "constructs": "^10.8.1",
     "esbuild": "^0.28.2",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "undici": "^8.14.0"
   }
 }

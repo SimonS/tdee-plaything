@@ -10,8 +10,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@tdee/graphql-fetcher": "workspace:*",
+    "@tdee/types": "workspace:*"
+  },
   "devDependencies": {
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "graphql": "^17.1.0",
     "graphql-request": "^7.4.0",
     "jest": "^30.5.2",
