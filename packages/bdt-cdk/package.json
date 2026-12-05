@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@babel/preset-env": "^7.29.14",
+    "@jest/globals": "^30.5.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/aws-lambda": "^8.10.164",
     "@types/jest": "^30.0.0",

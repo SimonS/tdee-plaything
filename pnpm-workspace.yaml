@@ -2,7 +2,6 @@ packages:
   - packages/*
 
 autoInstallPeers: true
-shamefullyHoist: true
 
 allowBuilds:
   '@parcel/watcher': false
