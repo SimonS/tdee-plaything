@@ -1,3 +1,8 @@
+const {
+  overcastDependencies,
+  transformIgnorePatterns,
+} = require("../../jest.esm-packages");
+
 module.exports = {
   testEnvironment: "node",
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
@@ -12,10 +17,7 @@ module.exports = {
     ],
     "^.+\\.jsx?$": "babel-jest",
   },
-  transformIgnorePatterns: [
-    "/node_modules/\\.pnpm/(?!(axios-cookiejar-support|http-cookie-agent|agent-base|tough-cookie|axios|deasync)@)[^/]+/node_modules/",
-    "/node_modules/(?!axios-cookiejar-support|http-cookie-agent|agent-base|tough-cookie|axios|deasync)/",
-  ],
+  transformIgnorePatterns: transformIgnorePatterns(overcastDependencies),
   setupFilesAfterEnv: ["<rootDir>/jest-setup.ts"],
   extensionsToTreatAsEsm: [".ts"],
   moduleNameMapper: {
