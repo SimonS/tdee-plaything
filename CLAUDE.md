@@ -71,4 +71,4 @@ Note: the root Jest config excludes `bdt-components` and `bdt-cdk` (they have th
 
 ## CI/CD
 
-GitHub Actions runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.
+A pre-commit hook (husky, installed by `pnpm install`) runs `eslint --fix` on staged files through lint-staged. GitHub Actions runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.

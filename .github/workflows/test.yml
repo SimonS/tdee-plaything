@@ -11,6 +11,7 @@ jobs:
       js: ${{ steps.filter.outputs.js }}
       php: ${{ steps.filter.outputs.php }}
       cdk: ${{ steps.filter.outputs.cdk }}
+      renovate: ${{ steps.filter.outputs.renovate }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -32,6 +33,9 @@ jobs:
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
+              - '.github/workflows/test.yml'
+            renovate:
+              - 'renovate.json'
               - '.github/workflows/test.yml'
 
   test:
@@ -91,6 +95,21 @@ jobs:
 
       - name: Synthesise the CDK stack
         run: pnpm --filter @tdee/bdt-cdk exec cdk synth --quiet
+
+  renovate-config:
+    needs: changes
+    if: needs.changes.outputs.renovate == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Validate the Renovate config
+        uses: docker://ghcr.io/renovatebot/renovate:44.222.5@sha256:8a4c49ef19bb71bedf4eaa4d1087a31a1793bd53de41478753d2d648e53eed19
+        with:
+          entrypoint: renovate-config-validator
+          args: --strict
 
   php-test:
     needs: changes
