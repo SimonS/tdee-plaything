@@ -202,22 +202,22 @@ export class BdtCdkStack extends Stack {
       }),
     );
 
-    const hourly = { period: Duration.hours(1), statistic: "Sum" };
+    const hourlySum = { period: Duration.hours(1), statistic: "Sum" };
+    const hoursWithoutASuccessfulSync = 24 + 1;
     new Alarm(this, "OvercastSyncNotRunAlarm", {
-      alarmDescription:
-        "overcastLambda has not synced successfully in 25 hours.",
+      alarmDescription: `overcastLambda has not synced successfully in ${hoursWithoutASuccessfulSync} hours.`,
       metric: new MathExpression({
         expression: "FILL(invocations, 0) - FILL(errors, 0)",
         usingMetrics: {
-          invocations: overcastLambda.metricInvocations(hourly),
-          errors: overcastLambda.metricErrors(hourly),
+          invocations: overcastLambda.metricInvocations(hourlySum),
+          errors: overcastLambda.metricErrors(hourlySum),
         },
-        period: Duration.hours(1),
+        period: hourlySum.period,
       }),
       comparisonOperator: ComparisonOperator.LESS_THAN_THRESHOLD,
       threshold: 1,
-      evaluationPeriods: 25,
-      datapointsToAlarm: 25,
+      evaluationPeriods: hoursWithoutASuccessfulSync,
+      datapointsToAlarm: hoursWithoutASuccessfulSync,
       treatMissingData: TreatMissingData.BREACHING,
     }).addAlarmAction(errorAlarmAction);
 

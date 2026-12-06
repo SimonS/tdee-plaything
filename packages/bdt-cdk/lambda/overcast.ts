@@ -59,7 +59,6 @@ class OvercastSyncError extends Error {
     readonly body: unknown,
   ) {
     super(`${statusCode}: ${JSON.stringify(body)}`);
-    this.name = "OvercastSyncError";
   }
 }
 
