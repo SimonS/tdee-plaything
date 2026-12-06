@@ -359,22 +359,81 @@ test("the processor takes 5 messages at a time and reports which ones failed", (
   });
 });
 
-describe("Strava processor alarms notify the Overcast_Error topic", () => {
-  const overcastErrorTopicArn = [
-    {
-      "Fn::Join": [
-        "",
-        [
-          "arn:",
-          { Ref: "AWS::Partition" },
-          ":sns:eu-west-1:",
-          { Ref: "AWS::AccountId" },
-          ":Overcast_Error",
-        ],
+const overcastErrorTopicArn = [
+  {
+    "Fn::Join": [
+      "",
+      [
+        "arn:",
+        { Ref: "AWS::Partition" },
+        ":sns:eu-west-1:",
+        { Ref: "AWS::AccountId" },
+        ":Overcast_Error",
       ],
-    },
-  ];
+    ],
+  },
+];
 
+describe("Overcast sync alarms notify the Overcast_Error topic", () => {
+  test("when the sync errors", () => {
+    template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      Namespace: "AWS/Lambda",
+      MetricName: "Errors",
+      Dimensions: [
+        {
+          Name: "FunctionName",
+          Value: { Ref: Match.stringLikeRegexp("OvercastLambda*") },
+        },
+      ],
+      Statistic: "Sum",
+      Period: 300,
+      EvaluationPeriods: 1,
+      ComparisonOperator: "GreaterThanThreshold",
+      Threshold: 0,
+      TreatMissingData: "notBreaching",
+      AlarmActions: overcastErrorTopicArn,
+    });
+  });
+
+  test("when no sync has succeeded for 25 hours", () => {
+    const overcastLambdaMetric = (MetricName: string) =>
+      Match.objectLike({
+        MetricStat: {
+          Metric: {
+            Namespace: "AWS/Lambda",
+            MetricName,
+            Dimensions: [
+              {
+                Name: "FunctionName",
+                Value: { Ref: Match.stringLikeRegexp("OvercastLambda*") },
+              },
+            ],
+          },
+          Period: 3600,
+          Stat: "Sum",
+        },
+        ReturnData: false,
+      });
+
+    template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      Metrics: Match.arrayWith([
+        Match.objectLike({
+          Expression: "FILL(invocations, 0) - FILL(errors, 0)",
+        }),
+        overcastLambdaMetric("Invocations"),
+        overcastLambdaMetric("Errors"),
+      ]),
+      EvaluationPeriods: 25,
+      DatapointsToAlarm: 25,
+      ComparisonOperator: "LessThanThreshold",
+      Threshold: 1,
+      TreatMissingData: "breaching",
+      AlarmActions: overcastErrorTopicArn,
+    });
+  });
+});
+
+describe("Strava processor alarms notify the Overcast_Error topic", () => {
   test("when a message is in the dead-letter queue", () => {
     template.hasResourceProperties("AWS::CloudWatch::Alarm", {
       Namespace: "AWS/SQS",

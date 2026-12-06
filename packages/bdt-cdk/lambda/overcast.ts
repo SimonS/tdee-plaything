@@ -53,6 +53,16 @@ async function getOvercastSecrets(): Promise<OvercastSecrets> {
   return { email, password, bdtAuthToken };
 }
 
+class OvercastSyncError extends Error {
+  constructor(
+    readonly statusCode: number,
+    readonly body: unknown,
+  ) {
+    super(`${statusCode}: ${JSON.stringify(body)}`);
+    this.name = "OvercastSyncError";
+  }
+}
+
 const describeFailure = (error: unknown) => {
   const { response, message } = error as AxiosError;
   return { status: response?.status, message };
@@ -71,10 +81,7 @@ export const handler = async function (event: { since?: string }) {
     secrets = await getOvercastSecrets();
   } catch (error) {
     console.error("Failed to retrieve overcast secrets from SSM:", error);
-    return {
-      statusCode: 500,
-      body: "Failed to retrieve secrets from SSM",
-    };
+    throw new OvercastSyncError(500, "Failed to retrieve secrets from SSM");
   }
 
   const since = event.since ? new Date(event.since) : getYesterday();
@@ -83,21 +90,18 @@ export const handler = async function (event: { since?: string }) {
   try {
     loggedIn = await loginToOvercast(secrets.email, secrets.password);
   } catch (error) {
-    return { statusCode: 502, body: describeFailure(error) };
+    throw new OvercastSyncError(502, describeFailure(error));
   }
 
   if (!loggedIn) {
-    return {
-      statusCode: 401,
-      body: "Login failed",
-    };
+    throw new OvercastSyncError(401, "Login failed");
   }
 
   let listens: OvercastListen[];
   try {
     listens = await getOvercastListens(since);
   } catch (error) {
-    return { statusCode: 502, body: describeFailure(error) };
+    throw new OvercastSyncError(502, describeFailure(error));
   }
 
   if (listens.length === 0) {
@@ -160,8 +164,12 @@ export const handler = async function (event: { since?: string }) {
       result.status === "rejected" && result.reason.response?.status !== 409,
   );
 
+  if (hasErrors) {
+    throw new OvercastSyncError(500, statuses);
+  }
+
   return {
-    statusCode: hasErrors ? 500 : 200,
+    statusCode: 200,
     headers: { "content-type": "text/json" },
     body: statuses,
   };
