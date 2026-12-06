@@ -13,6 +13,7 @@ import {
   Alarm,
   ComparisonOperator,
   IMetric,
+  MathExpression,
   TreatMissingData,
 } from "aws-cdk-lib/aws-cloudwatch";
 import { SnsAction } from "aws-cdk-lib/aws-cloudwatch-actions";
@@ -191,6 +192,34 @@ export class BdtCdkStack extends Stack {
         statistic: "Sum",
       }),
     );
+
+    alarmWhenAboveZero(
+      "OvercastSyncErrorsAlarm",
+      "overcastLambda failed to sync listens, threw or timed out.",
+      overcastLambda.metricErrors({
+        period: Duration.minutes(5),
+        statistic: "Sum",
+      }),
+    );
+
+    const hourlySum = { period: Duration.hours(1), statistic: "Sum" };
+    const hoursWithoutASuccessfulSync = 24 + 1;
+    new Alarm(this, "OvercastSyncNotRunAlarm", {
+      alarmDescription: `overcastLambda has not synced successfully in ${hoursWithoutASuccessfulSync} hours.`,
+      metric: new MathExpression({
+        expression: "FILL(invocations, 0) - FILL(errors, 0)",
+        usingMetrics: {
+          invocations: overcastLambda.metricInvocations(hourlySum),
+          errors: overcastLambda.metricErrors(hourlySum),
+        },
+        period: hourlySum.period,
+      }),
+      comparisonOperator: ComparisonOperator.LESS_THAN_THRESHOLD,
+      threshold: 1,
+      evaluationPeriods: hoursWithoutASuccessfulSync,
+      datapointsToAlarm: hoursWithoutASuccessfulSync,
+      treatMissingData: TreatMissingData.BREACHING,
+    }).addAlarmAction(errorAlarmAction);
 
     const clientIdParamName = "/strava/client_id";
     const clientSecretParamName = "/strava/client_secret";

@@ -70,13 +70,25 @@ const mockAxios = () =>
     };
   });
 
-test("returns 500 when SSM param name env vars are missing", async () => {
+const failureOf = (invocation: Promise<unknown>) =>
+  invocation.then(
+    () => {
+      throw new Error("expected the invocation to fail");
+    },
+    (error: unknown) => error,
+  );
+
+const failsFetchingSecrets = {
+  statusCode: 500,
+  message: expect.stringContaining("Failed to retrieve secrets from SSM"),
+};
+
+test("fails the invocation when the SSM param name env vars are missing", async () => {
   // Do not call mockSSM — env vars are absent
-  const result = await handler({});
-  expect(result.statusCode).toEqual(500);
+  await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
 });
 
-test("returns 500 when SSM returns an empty value for one secret", async () => {
+test("fails the invocation when SSM returns an empty value for one secret", async () => {
   process.env.OVERCAST_EMAIL_PARAM_NAME = "/overcast/email";
   process.env.OVERCAST_PASSWORD_PARAM_NAME = "/overcast/password";
   process.env.BDT_AUTH_TOKEN_PARAM_NAME = "/bdt/auth_token";
@@ -99,17 +111,17 @@ test("returns 500 when SSM returns an empty value for one secret", async () => {
     InvalidParameters: [],
   });
 
-  const result = await handler({});
-  expect(result.statusCode).toEqual(500);
+  await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
 });
 
-test("login failed", async () => {
+test("fails the invocation when Overcast rejects the login", async () => {
   mockSSM();
   mockLogin(false);
 
-  const result = await handler({});
-
-  expect(result.statusCode).toEqual(401);
+  await expect(handler({})).rejects.toMatchObject({
+    statusCode: 401,
+    message: expect.stringContaining("Login failed"),
+  });
 });
 
 test("login successful", async () => {
@@ -127,9 +139,8 @@ test("login uses credentials fetched from SSM", async () => {
   mockSSM();
   const loginSpy = jest
     .spyOn(overcast, "loginToOvercast")
-    .mockImplementation(async () => false);
-
-  mockAxios();
+    .mockImplementation(async () => true);
+  mockListens([]);
 
   await handler({});
 
@@ -234,7 +245,7 @@ test("posts all listens to wordpress", async () => {
   expect(axiosSpy).toHaveBeenCalledTimes(3);
 });
 
-test("returns a 500 with the logs if any posts to BDT fail", async () => {
+test("fails the invocation if any posts to BDT fail", async () => {
   mockSSM();
   mockLogin(true);
 
@@ -259,9 +270,7 @@ test("returns a 500 with the logs if any posts to BDT fail", async () => {
       Promise.reject(new Error("Connection refused")),
     );
 
-  const result = await handler({});
-
-  expect(result.statusCode).toEqual(500);
+  await expect(handler({})).rejects.toMatchObject({ statusCode: 500 });
 });
 
 const aListen = (sourceUrl: string): overcast.OvercastListen => ({
@@ -300,15 +309,15 @@ const mockPostsBySourceUrl = (outcomes: Record<string, number>) =>
     };
   });
 
-test("leaves the WordPress token out of the response when a post is rejected", async () => {
+test("leaves the WordPress token out of the error when a post is rejected", async () => {
   mockSSM();
   mockLogin(true);
   mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
   mockPostsBySourceUrl({ "https://a.mp3": 409, "https://b.mp3": 401 });
 
-  const result = await handler({});
+  const error = await failureOf(handler({}));
 
-  expect(JSON.stringify(result)).not.toContain("test-bdt-token");
+  expect(inspect(error, { depth: null })).not.toContain("test-bdt-token");
 });
 
 test("returns a 200 when WordPress already has every listen", async () => {
@@ -322,15 +331,19 @@ test("returns a 200 when WordPress already has every listen", async () => {
   expect(result.statusCode).toEqual(200);
 });
 
-test("returns a 500 when a post fails alongside one WordPress already has", async () => {
+test("fails the invocation when a post fails alongside one WordPress already has", async () => {
   mockSSM();
   mockLogin(true);
   mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
   mockPostsBySourceUrl({ "https://a.mp3": 409, "https://b.mp3": 401 });
 
-  const result = await handler({});
-
-  expect(result.statusCode).toEqual(500);
+  await expect(handler({})).rejects.toMatchObject({
+    statusCode: 500,
+    body: [
+      { status: 409, message: "Request failed with status code 409" },
+      { status: 401, message: "Request failed with status code 401" },
+    ],
+  });
 });
 
 test("returns a 200 when new listens post alongside ones WordPress already has", async () => {
@@ -367,11 +380,9 @@ test("reports a post that got no response by its message alone", async () => {
       Promise.reject(new Error("Connection refused")),
     );
 
-  const result = await handler({});
-
-  expect(result.body).toEqual([
-    { status: undefined, message: "Connection refused" },
-  ]);
+  await expect(handler({})).rejects.toMatchObject({
+    body: [{ status: undefined, message: "Connection refused" }],
+  });
 });
 
 const anOvercastError = (status: number) => {
@@ -395,23 +406,23 @@ const everythingLogged = (spies: ReturnType<typeof spyOnConsole>) =>
     { depth: null },
   );
 
-test("keeps the Overcast password and session cookie out of the response and logs when login fails", async () => {
+test("keeps the Overcast password and session cookie out of the error and logs when login fails", async () => {
   mockSSM();
   jest
     .spyOn(overcast, "loginToOvercast")
     .mockRejectedValue(anOvercastError(503));
   const consoleSpies = spyOnConsole();
 
-  const result = await handler({});
+  const error = await failureOf(handler({}));
 
-  expect(result.statusCode).toEqual(502);
+  expect(error).toMatchObject({ statusCode: 502 });
   for (const secret of ["testpassword", "test-session-cookie"]) {
-    expect(JSON.stringify(result)).not.toContain(secret);
+    expect(inspect(error, { depth: null })).not.toContain(secret);
     expect(everythingLogged(consoleSpies)).not.toContain(secret);
   }
 });
 
-test("keeps the Overcast password and session cookie out of the response and logs when fetching listens fails", async () => {
+test("keeps the Overcast password and session cookie out of the error and logs when fetching listens fails", async () => {
   mockSSM();
   mockLogin(true);
   jest
@@ -419,11 +430,11 @@ test("keeps the Overcast password and session cookie out of the response and log
     .mockRejectedValue(anOvercastError(503));
   const consoleSpies = spyOnConsole();
 
-  const result = await handler({});
+  const error = await failureOf(handler({}));
 
-  expect(result.statusCode).toEqual(502);
+  expect(error).toMatchObject({ statusCode: 502 });
   for (const secret of ["testpassword", "test-session-cookie"]) {
-    expect(JSON.stringify(result)).not.toContain(secret);
+    expect(inspect(error, { depth: null })).not.toContain(secret);
     expect(everythingLogged(consoleSpies)).not.toContain(secret);
   }
 });
@@ -434,11 +445,9 @@ test("reports a failed Overcast request by its status and message", async () => 
     .spyOn(overcast, "loginToOvercast")
     .mockRejectedValue(anOvercastError(503));
 
-  const result = await handler({});
-
-  expect(result.body).toEqual({
-    status: 503,
-    message: "Request failed with status code 503",
+  await expect(handler({})).rejects.toMatchObject({
+    statusCode: 502,
+    body: { status: 503, message: "Request failed with status code 503" },
   });
 });
 
@@ -448,10 +457,8 @@ test("reports an Overcast request that got no response by its message alone", as
     .spyOn(overcast, "loginToOvercast")
     .mockRejectedValue(new AxiosError("Network Error", AxiosError.ERR_NETWORK));
 
-  const result = await handler({});
-
-  expect(result.body).toEqual({
-    status: undefined,
-    message: "Network Error",
+  await expect(handler({})).rejects.toMatchObject({
+    statusCode: 502,
+    body: { status: undefined, message: "Network Error" },
   });
 });
