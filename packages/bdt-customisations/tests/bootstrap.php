@@ -36,3 +36,5 @@ require $_tests_dir . '/includes/bootstrap.php';
 
 // expect this to be defined in wp-config
 define('TMDB_API_KEY', 'ABCDEFG');
+
+require_once __DIR__ . '/captures-error-log.php';
