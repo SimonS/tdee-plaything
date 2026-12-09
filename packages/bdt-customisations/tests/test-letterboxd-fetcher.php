@@ -9,6 +9,9 @@ if (! class_exists('SimplePie', false)) {
 
 function fetch_feed()
 {
+    if (LetterboxdFetcherTest::$fetch_error) {
+        return LetterboxdFetcherTest::$fetch_error;
+    }
     $file = new \SimplePie_File(dirname(__FILE__) . '/fixtures/letterboxd.rss');
     $feed = new \SimplePie();
     $feed->set_file($file);
@@ -19,6 +22,27 @@ function fetch_feed()
 require_once dirname(dirname(__FILE__)) . '/lib/letterboxd-fetcher.php';
 class LetterboxdFetcherTest extends \WP_UnitTestCase
 {
+    use CapturesErrorLog;
+
+    public static $fetch_error = null;
+
+    public function tear_down()
+    {
+        self::$fetch_error = null;
+        parent::tear_down();
+    }
+
+    public function test_returns_no_films_when_the_feed_cannot_be_fetched()
+    {
+        self::$fetch_error = new \WP_Error('http_request_failed', 'cURL error 28: Operation timed out');
+
+        [$films, $logged] = $this->capture_error_log(fn() => get_updated_feeds());
+
+        $this->assertSame([], $films);
+        $this->assertStringContainsString('bdt_film: could not fetch feed https://letterboxd.com/simonscarfe/rss/', $logged);
+        $this->assertStringContainsString('cURL error 28: Operation timed out', $logged);
+    }
+
     public function test_excludes_non_watches()
     {
         $this->assertEquals(4, count(get_updated_feeds()));

@@ -34,7 +34,15 @@ function extract_review($html)
 
 function get_updated_feeds()
 {
-    $films = fetch_feed("https://letterboxd.com/simonscarfe/rss/")->get_items();
+    $feed_url = "https://letterboxd.com/simonscarfe/rss/";
+    $feed = fetch_feed($feed_url);
+
+    if (is_wp_error($feed)) {
+        error_log("bdt_film: could not fetch feed {$feed_url}: " . $feed->get_error_message());
+        return [];
+    }
+
+    $films = $feed->get_items();
     $updated = array_filter($films, function ($film) {
         return !(empty($film->get_item_tags("https://letterboxd.com", "filmTitle")) ||
             (new \WP_Query([
