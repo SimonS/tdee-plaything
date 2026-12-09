@@ -1,3 +1,4 @@
 [build]
     command = "pnpm deploy-all"
     publish = "packages/bdt-astro/dist"
+    ignore = "node ./scripts/netlify-ignore.js"
