@@ -283,16 +283,23 @@ const aListen = (sourceUrl: string): overcast.OvercastListen => ({
   feedUrl: "https://feeds.buzzsprout.com/1121972.rss",
 });
 
-const anHttpError = (status: number, config: InternalAxiosRequestConfig) =>
+const anHttpError = (
+  status: number,
+  config: InternalAxiosRequestConfig,
+  data: unknown = {},
+) =>
   new AxiosError(
     `Request failed with status code ${status}`,
     AxiosError.ERR_BAD_REQUEST,
     config,
     undefined,
-    { status, data: {}, config } as AxiosResponse,
+    { status, data, config } as AxiosResponse,
   );
 
-const mockPostsBySourceUrl = (outcomes: Record<string, number>) =>
+const mockPostsBySourceUrl = (
+  outcomes: Record<string, number>,
+  errorBody: unknown = {},
+) =>
   jest.spyOn(axios, "post").mockImplementation(async (url, body, options) => {
     const outcome =
       outcomes[(body as { meta: { source_url: string } }).meta.source_url];
@@ -302,23 +309,12 @@ const mockPostsBySourceUrl = (outcomes: Record<string, number>) =>
       method: "post",
       data: JSON.stringify(body),
     } as InternalAxiosRequestConfig;
-    if (outcome >= 400) throw anHttpError(outcome, config);
+    if (outcome >= 400) throw anHttpError(outcome, config, errorBody);
     return {
       status: outcome,
       data: { link: "", meta: { podcast_title: "title" } },
     };
   });
-
-test("leaves the WordPress token out of the error when a post is rejected", async () => {
-  mockSSM();
-  mockLogin(true);
-  mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
-  mockPostsBySourceUrl({ "https://a.mp3": 409, "https://b.mp3": 401 });
-
-  const error = await failureOf(handler({}));
-
-  expect(inspect(error, { depth: null })).not.toContain("test-bdt-token");
-});
 
 test("returns a 200 when WordPress already has every listen", async () => {
   mockSSM();
@@ -380,9 +376,11 @@ test("reports a post that got no response by its message alone", async () => {
       Promise.reject(new Error("Connection refused")),
     );
 
-  await expect(handler({})).rejects.toMatchObject({
-    body: [{ status: undefined, message: "Connection refused" }],
-  });
+  const error = await failureOf(handler({}));
+
+  expect((error as { body: unknown }).body).toEqual([
+    { status: undefined, message: "Connection refused" },
+  ]);
 });
 
 const anOvercastError = (status: number) => {
@@ -462,3 +460,78 @@ test("reports an Overcast request that got no response by its message alone", as
     body: { status: undefined, message: "Network Error" },
   });
 });
+
+const aWordPressRestError = {
+  code: "rest_meta_database_error",
+  message: "Could not update the meta value of podcast_title in database.",
+  data: { status: 500 },
+};
+
+test("reports WordPress's error code and message beside the status of a rejected post", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([aListen("https://a.mp3")]);
+  mockPostsBySourceUrl({ "https://a.mp3": 500 }, aWordPressRestError);
+
+  const error = await failureOf(handler({}));
+
+  expect(error).toMatchObject({ statusCode: 500 });
+  expect((error as { body: unknown }).body).toEqual([
+    {
+      status: 500,
+      message: "Request failed with status code 500",
+      code: "rest_meta_database_error",
+      wp_message:
+        "Could not update the meta value of podcast_title in database.",
+    },
+  ]);
+});
+
+test.each([
+  ["an HTML page", "<html><body>Internal Server Error</body></html>"],
+  ["no body", undefined],
+  ["null", null],
+  ["a code without a message", { code: "internal_server_error" }],
+  ["a message without a code", { message: "Something went wrong." }],
+  ["a code that isn't a string", { code: 500, message: "Server error" }],
+  [
+    "a message that isn't a string",
+    { code: "oops", message: ["Server error"] },
+  ],
+])(
+  "reports a rejected post whose body is %s by its status and message alone",
+  async (_, data) => {
+    mockSSM();
+    mockLogin(true);
+    mockListens([aListen("https://a.mp3")]);
+    mockPostsBySourceUrl({ "https://a.mp3": 500 }, data);
+
+    const error = await failureOf(handler({}));
+
+    expect((error as { body: unknown }).body).toEqual([
+      { status: 500, message: "Request failed with status code 500" },
+    ]);
+  },
+);
+
+test.each([
+  ["with no explanation", {}],
+  ["that WordPress explains", aWordPressRestError],
+])(
+  "leaves the WordPress token out of the error and logs when a post is rejected %s",
+  async (_, errorBody) => {
+    mockSSM();
+    mockLogin(true);
+    mockListens([aListen("https://a.mp3"), aListen("https://b.mp3")]);
+    mockPostsBySourceUrl(
+      { "https://a.mp3": 409, "https://b.mp3": 401 },
+      errorBody,
+    );
+    const consoleSpies = spyOnConsole();
+
+    const error = await failureOf(handler({}));
+
+    expect(inspect(error, { depth: null })).not.toContain("test-bdt-token");
+    expect(everythingLogged(consoleSpies)).not.toContain("test-bdt-token");
+  },
+);
