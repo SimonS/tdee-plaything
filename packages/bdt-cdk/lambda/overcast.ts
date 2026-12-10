@@ -62,9 +62,21 @@ class OvercastSyncError extends Error {
   }
 }
 
+const wordPressError = (data: unknown) => {
+  if (typeof data !== "object" || data === null) return {};
+  const { code, message } = data as Record<string, unknown>;
+  return typeof code === "string" && typeof message === "string"
+    ? { code, wp_message: message }
+    : {};
+};
+
 const describeFailure = (error: unknown) => {
   const { response, message } = error as AxiosError;
-  return { status: response?.status, message };
+  return {
+    status: response?.status,
+    message,
+    ...wordPressError(response?.data),
+  };
 };
 
 const getYesterday = () => {
