@@ -1,6 +1,7 @@
 // Netlify's ignore command: exit 0 skips the build, exit 1 builds.
 // Deploy previews build only when a PR can change the Playground; anything
-// unexpected builds.
+// unexpected builds. GITHUB_TOKEN, when set, authenticates the calls to
+// GitHub's API, which otherwise share a rate limit per IP address.
 
 const SKIPPED_BRANCHES = [
   "renovate/writers",
@@ -16,10 +17,7 @@ const PLAYGROUND_PATHS = [
 const PULL_URL = "https://api.github.com/repos/SimonS/tdee-plaything/pulls";
 const FILES_PER_PAGE = 100;
 
-function decide({ context, branch, files }) {
-  if (context !== "deploy-preview") {
-    return { build: true, reason: `${context} deploys always build` };
-  }
+function decide({ branch, files }) {
   if (SKIPPED_BRANCHES.includes(branch)) {
     return { build: false, reason: `${branch} can't change the Playground` };
   }
@@ -35,11 +33,12 @@ function decide({ context, branch, files }) {
       };
 }
 
-async function getJson(url) {
+async function getJson(url, token) {
   const response = await fetch(url, {
     headers: {
       Accept: "application/vnd.github+json",
       "User-Agent": "netlify-ignore",
+      ...(token && { Authorization: `Bearer ${token}` }),
     },
   });
   if (!response.ok) {
@@ -48,10 +47,11 @@ async function getJson(url) {
   return response.json();
 }
 
-async function fetchPull(reviewId) {
-  const pull = await getJson(`${PULL_URL}/${reviewId}`);
+async function fetchPull(reviewId, token) {
+  const pull = await getJson(`${PULL_URL}/${reviewId}`, token);
   const files = await getJson(
     `${PULL_URL}/${reviewId}/files?per_page=${FILES_PER_PAGE}`,
+    token,
   );
   return {
     branch: pull.head.ref,
@@ -59,17 +59,24 @@ async function fetchPull(reviewId) {
   };
 }
 
-async function main() {
-  const context = process.env.CONTEXT;
-  let pull = { branch: null, files: null };
-  if (context === "deploy-preview") {
-    try {
-      pull = await fetchPull(process.env.REVIEW_ID);
-    } catch (error) {
-      console.log(`netlify-ignore: ${error.message}`);
-    }
+async function ignore({ CONTEXT, REVIEW_ID, GITHUB_TOKEN }) {
+  if (CONTEXT !== "deploy-preview") {
+    return { build: true, reason: `${CONTEXT} deploys always build` };
   }
-  const { build, reason } = decide({ context, ...pull });
+  if (!REVIEW_ID) {
+    return { build: true, reason: "REVIEW_ID is unset" };
+  }
+  let pull = { branch: null, files: null };
+  try {
+    pull = await fetchPull(REVIEW_ID, GITHUB_TOKEN);
+  } catch (error) {
+    console.log(`netlify-ignore: ${error.message}`);
+  }
+  return decide(pull);
+}
+
+async function main() {
+  const { build, reason } = await ignore(process.env);
   console.log(`netlify-ignore: ${build ? "building" : "skipping"}: ${reason}`);
   process.exitCode = build ? 1 : 0;
 }
@@ -78,4 +85,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { decide };
+module.exports = { decide, ignore };

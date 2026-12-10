@@ -1,19 +1,9 @@
-import { decide } from "./netlify-ignore";
+import nock from "nock";
+import { decide, ignore } from "./netlify-ignore";
 
-const preview = (branch, files) =>
-  decide({ context: "deploy-preview", branch, files });
+const preview = (branch, files) => decide({ branch, files });
 
 describe("decide", () => {
-  it.each(["production", "branch-deploy"])(
-    "builds a %s deploy whatever changed",
-    (context) => {
-      expect(
-        decide({ context, branch: "renovate/tooling", files: ["README.md"] })
-          .build,
-      ).toBe(true);
-    },
-  );
-
   it.each(["renovate/writers", "renovate/plugin", "renovate/tooling"])(
     "skips a preview of %s",
     (branch) => {
@@ -71,5 +61,101 @@ describe("decide", () => {
     expect(preview("renovate/plugin", ["pnpm-lock.yaml"]).reason).toContain(
       "renovate/plugin",
     );
+  });
+});
+
+describe("ignore", () => {
+  const github = () => nock("https://api.github.com");
+  const pulls = "/repos/SimonS/tdee-plaything/pulls";
+  const env = { CONTEXT: "deploy-preview", REVIEW_ID: "7" };
+  const changed = (...filenames) => filenames.map((filename) => ({ filename }));
+  const pullOn = (ref, files, scope = github()) =>
+    scope
+      .get(`${pulls}/7`)
+      .reply(200, { head: { ref } })
+      .get(`${pulls}/7/files`)
+      .query({ per_page: 100 })
+      .reply(200, files);
+
+  beforeAll(() => nock.disableNetConnect());
+  afterAll(() => nock.enableNetConnect());
+  beforeEach(() => jest.spyOn(console, "log").mockImplementation(() => {}));
+  afterEach(() => {
+    nock.cleanAll();
+    jest.restoreAllMocks();
+  });
+
+  it.each(["production", "branch-deploy"])(
+    "builds a %s deploy without asking GitHub",
+    async (context) => {
+      expect(await ignore({ ...env, CONTEXT: context })).toEqual({
+        build: true,
+        reason: `${context} deploys always build`,
+      });
+    },
+  );
+
+  it("builds a preview without asking GitHub when REVIEW_ID is unset", async () => {
+    expect(await ignore({ CONTEXT: "deploy-preview" })).toEqual({
+      build: true,
+      reason: "REVIEW_ID is unset",
+    });
+  });
+
+  it("decides on the PR's head branch", async () => {
+    pullOn("renovate/plugin", changed("packages/types/index.ts"));
+    expect((await ignore(env)).build).toBe(false);
+  });
+
+  it("decides on the PR's changed files", async () => {
+    pullOn("fix/something", changed("README.md", "packages/types/index.ts"));
+    expect(await ignore(env)).toEqual(
+      decide({
+        branch: "fix/something",
+        files: ["README.md", "packages/types/index.ts"],
+      }),
+    );
+  });
+
+  it("skips a preview of a PR with 99 files outside the Playground", async () => {
+    pullOn("fix/something", changed(...Array(99).fill("README.md")));
+    expect((await ignore(env)).build).toBe(false);
+  });
+
+  it("builds a preview of a PR with 100 or more files", async () => {
+    pullOn("fix/something", changed(...Array(100).fill("README.md")));
+    expect((await ignore(env)).build).toBe(true);
+  });
+
+  it("builds a preview when GitHub answers with an error", async () => {
+    github()
+      .get(`${pulls}/7`)
+      .reply(200, { head: { ref: "fix/something" } })
+      .get(`${pulls}/7/files`)
+      .query({ per_page: 100 })
+      .reply(502, []);
+    expect((await ignore(env)).build).toBe(true);
+  });
+
+  it("sends GITHUB_TOKEN to GitHub when it is set", async () => {
+    pullOn(
+      "fix/something",
+      changed("README.md"),
+      nock("https://api.github.com", {
+        reqheaders: { authorization: "Bearer a-token" },
+      }),
+    );
+    expect((await ignore({ ...env, GITHUB_TOKEN: "a-token" })).build).toBe(
+      false,
+    );
+  });
+
+  it("sends no token to GitHub when GITHUB_TOKEN is unset", async () => {
+    pullOn(
+      "fix/something",
+      changed("README.md"),
+      nock("https://api.github.com", { badheaders: ["authorization"] }),
+    );
+    expect((await ignore(env)).build).toBe(false);
   });
 });

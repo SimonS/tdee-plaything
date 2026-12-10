@@ -260,6 +260,9 @@ importers:
       lint-staged:
         specifier: ^17.6.3
         version: 17.6.3
+      nock:
+        specifier: ^15.0.7
+        version: 15.0.7(supports-color@8.1.1)
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
