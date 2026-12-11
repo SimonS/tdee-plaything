@@ -495,3 +495,30 @@ test("the processor's timeout outlasts a token refresh and a full batch whose ev
     REQUESTS_PER_BATCH * REQUEST_TIMEOUT_MS,
   );
 });
+
+describe("Writer log retention", () => {
+  const functionLogicalId = (functionName: string) => {
+    const [id] = Object.keys(
+      template.findResources("AWS::Lambda::Function", {
+        Properties: { FunctionName: functionName },
+      }),
+    );
+    return id;
+  };
+
+  test.each([
+    "overcastLambda",
+    "stravaWebhookReceiverLambda",
+    "stravaEventProcessorLambda",
+  ])("%s keeps its logs for 3 months", (functionName) => {
+    template.hasResourceProperties("Custom::LogRetention", {
+      LogGroupName: {
+        "Fn::Join": [
+          "",
+          ["/aws/lambda/", { Ref: functionLogicalId(functionName) }],
+        ],
+      },
+      RetentionInDays: 90,
+    });
+  });
+});
