@@ -12,8 +12,7 @@ import getAllPodcasts, {
 global.podcasts = global.podcasts ?? (await getAllPodcasts(false));
 
 const sorted = sortPodcasts([...global.podcasts]);
-const grouped = groupPodcastsByDate(sorted);
-const data = aggregatePodcasts(grouped);
+const data = aggregatePodcasts(groupPodcastsByDate(sorted));
 ---
 
 <BaseLayout title="Podcasts I've been listening to">
@@ -25,7 +24,7 @@ const data = aggregatePodcasts(grouped);
         >Overcast
       </a>.
     </p>
-    <PodcastCalendar client:only="react" aggregated={data} grouped={grouped} />
+    <PodcastCalendar client:only="react" aggregated={data} />
     <Podcasts client:only="react" />
     <p>
       If my gratuitous calendar nav isn't working for you, feel free to check

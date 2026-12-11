@@ -13,8 +13,7 @@ global.films = global.films ?? (await getAllFilms());
 
 const allFilms = [...global.films];
 sortFilms(allFilms);
-const grouped = groupFilmsByDate(allFilms);
-const data = aggregateFilms(grouped);
+const data = aggregateFilms(groupFilmsByDate(allFilms));
 ---
 
 <BaseLayout title="Films I've seen recently">
@@ -25,7 +24,7 @@ const data = aggregateFilms(grouped);
         href="https://letterboxd.com/simonscarfe/">Letterboxd</a
       >.
     </p>
-    <FilmCalendar client:only aggregated={data} grouped={grouped} />
+    <FilmCalendar client:only aggregated={data} />
 
     <Films client:load />
     <p>

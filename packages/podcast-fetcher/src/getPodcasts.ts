@@ -1,4 +1,4 @@
-import { PageInfo, Podcast } from "@tdee/types/src/bdt";
+import type { PageInfo, Podcast } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
 
 export const whereClause = "{ orderby: { field: LISTEN_DATE, order: DESC } }";

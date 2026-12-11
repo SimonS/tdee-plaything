@@ -7,6 +7,7 @@
       "@activity-fetcher/*": ["../activity-fetcher/src/*"],
       "@bdt-types/*": ["../types/src/*"],
       "@components/*": ["../bdt-components/src/*"],
+      "@data-wranglers/*": ["../data-wranglers/src/*"],
       "@film-fetcher/*": ["../film-fetcher/src/*"],
       "@lifelog-fetcher/*": ["../lifelog-fetcher/src/*"],
       "@podcast-fetcher/*": ["../podcast-fetcher/src/*"],

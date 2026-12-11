@@ -1,32 +1,27 @@
 import { act, render } from "@testing-library/react";
+import { PodcastSummary } from "@tdee/types/src/bdt";
 import { podcasts as podcastsStore } from "../stores/podcasts";
 import Podcasts from "./podcasts";
 
 describe("Podcasts", () => {
-  const pods = [
+  const pods: PodcastSummary[] = [
     {
-      listenDate: "2022-01-01T00000",
-      content: "content",
+      listenDate: "2022-01-01",
       podcastTitle: "Podcast #1",
-      overcastURL: "",
-      feedURL: "",
       episodeURL: "",
       feedTitle: "Podcast",
       feedImage: "",
     },
     {
-      listenDate: "2022-01-01T00000",
-      content: "content",
+      listenDate: "2022-01-01",
       podcastTitle: "Podcast #2",
-      overcastURL: "",
-      feedURL: "",
       episodeURL: "",
       feedTitle: "Podcast",
       feedImage: "",
     },
   ];
 
-  beforeEach(() => podcastsStore.set({ podcasts: [] }));
+  beforeEach(() => podcastsStore.set({ status: "idle", entries: [] }));
 
   it("shows instructional text before selection", () => {
     const { container } = render(<Podcasts />);
@@ -35,28 +30,17 @@ describe("Podcasts", () => {
     );
   });
 
-  it("removes default text when stores populated", () => {
+  it("displays the selected day's podcasts once loaded", () => {
     const { container } = render(<Podcasts />);
     act(() =>
       podcastsStore.set({
-        ...podcastsStore,
-        podcasts: pods,
         selected: "2022-01-01",
+        status: "loaded",
+        entries: pods,
       }),
     );
     expect(container).not.toHaveTextContent(
       "Click a date to show listened podcasts for that day",
-    );
-  });
-
-  it("displays contents of stores as podcasts", () => {
-    const { container } = render(<Podcasts />);
-    act(() =>
-      podcastsStore.set({
-        ...podcastsStore.get(),
-        podcasts: pods,
-        selected: "2022-01-01",
-      }),
     );
     expect(container).toHaveTextContent("Podcast #1");
     expect(container).toHaveTextContent("Podcast #2");
@@ -66,9 +50,9 @@ describe("Podcasts", () => {
     const { container } = render(<Podcasts />);
     act(() =>
       podcastsStore.set({
-        ...podcastsStore.get(),
-        podcasts: [],
         selected: "2022-01-01",
+        status: "loaded",
+        entries: [],
       }),
     );
     expect(container).toHaveTextContent("No listens recorded");
@@ -77,8 +61,41 @@ describe("Podcasts", () => {
   it("displays current date", () => {
     const { container } = render(<Podcasts />);
     act(() =>
-      podcastsStore.set({ ...podcastsStore.get(), selected: "2022-01-01" }),
+      podcastsStore.set({
+        selected: "2022-01-01",
+        status: "loaded",
+        entries: [],
+      }),
     );
     expect(container).toHaveTextContent("Date: Sat Jan 01 2022");
+  });
+
+  it("says the day is loading while its podcasts are fetched", () => {
+    const { container } = render(<Podcasts />);
+    act(() =>
+      podcastsStore.set({
+        selected: "2022-01-01",
+        status: "loading",
+        entries: [],
+      }),
+    );
+    expect(container).toHaveTextContent("Date: Sat Jan 01 2022");
+    expect(container).toHaveTextContent("Loading…");
+    expect(container).not.toHaveTextContent("No listens recorded");
+  });
+
+  it("says the day's podcasts couldn't be loaded when the fetch fails", () => {
+    const { container } = render(<Podcasts />);
+    act(() =>
+      podcastsStore.set({
+        selected: "2022-01-01",
+        status: "error",
+        entries: [],
+      }),
+    );
+    expect(container).toHaveTextContent(
+      "Couldn't load this day's podcasts. Try again.",
+    );
+    expect(container).not.toHaveTextContent("No listens recorded");
   });
 });

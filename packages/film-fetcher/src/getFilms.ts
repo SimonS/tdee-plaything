@@ -1,4 +1,4 @@
-import { PageInfo, Film } from "@tdee/types/src/bdt";
+import type { PageInfo, Film } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
 
 export const whereClause = "{orderby: {field: DATE_WATCHED, order: DESC}}";

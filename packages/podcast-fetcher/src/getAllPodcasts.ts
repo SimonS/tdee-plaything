@@ -1,6 +1,7 @@
-import { Podcast } from "@tdee/types/src/bdt";
+import type { Day, Podcast, PodcastSummary } from "@tdee/types/src/bdt";
 import getPodcasts from "./getPodcasts";
-import { groupBy } from "@tdee/data-wranglers/src/collections";
+import { daysOf, groupBy } from "@tdee/data-wranglers/src/collections";
+import { summarisePodcast } from "@tdee/data-wranglers/src/summaries";
 
 interface GraphQLMeta {
   hasNextPage: boolean;
@@ -56,6 +57,9 @@ const aggregateData = <T>(data: { [key: string]: T[] }) =>
 const aggregatePodcasts = (groupedPodcasts: GroupedPodcasts) =>
   aggregateData(groupedPodcasts);
 
-export { groupPodcastsByDate, aggregatePodcasts, sortPodcasts };
+const podcastDays = (podcasts: Podcast[]): Day<PodcastSummary>[] =>
+  daysOf(groupPodcastsByDate(sortPodcasts([...podcasts])), summarisePodcast);
+
+export { groupPodcastsByDate, aggregatePodcasts, sortPodcasts, podcastDays };
 
 export default getAllPodcasts;

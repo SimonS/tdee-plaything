@@ -1,39 +1,31 @@
 import { act, render } from "@testing-library/react";
+import { FilmSummary } from "@tdee/types/src/bdt";
 import { films as filmsStore } from "../stores/films";
 import Films from "./films";
-import { Film } from "@tdee/types/src/bdt";
 
-const mockFilms: Film[] = [
+const mockFilms: FilmSummary[] = [
   {
     watchedDate: "2022-01-01",
-    content: "content",
+    hasReview: true,
     filmTitle: "Film #1",
     year: 2021,
     rating: 3,
     reviewLink: "",
-    meta: {
-      image: "",
-      runtime: 90,
-      original_language: "en",
-    },
+    meta: { image: "" },
   },
   {
     watchedDate: "2022-01-01",
-    content: "content",
+    hasReview: true,
     filmTitle: "Film #2",
     year: 2020,
     rating: 2,
     reviewLink: "",
-    meta: {
-      image: "",
-      runtime: 90,
-      original_language: "en",
-    },
+    meta: { image: "" },
   },
 ];
 
 describe("Films content", () => {
-  beforeEach(() => filmsStore.set({ films: [] }));
+  beforeEach(() => filmsStore.set({ status: "idle", entries: [] }));
 
   it("shows instructional text before selection", () => {
     const { container } = render(<Films />);
@@ -42,28 +34,17 @@ describe("Films content", () => {
     );
   });
 
-  it("removes default text when stores populated", () => {
+  it("displays the selected day's films once loaded", () => {
     const { container } = render(<Films />);
     act(() =>
       filmsStore.set({
-        ...filmsStore,
-        films: [],
         selected: "2022-01-01",
+        status: "loaded",
+        entries: mockFilms,
       }),
     );
     expect(container).not.toHaveTextContent(
       "Click a date to show films watched that day",
-    );
-  });
-
-  it("displays contents of stores as films", () => {
-    const { container } = render(<Films />);
-    act(() =>
-      filmsStore.set({
-        ...filmsStore.get(),
-        films: mockFilms,
-        selected: "2022-01-01",
-      }),
     );
     expect(container).toHaveTextContent("Film #1");
     expect(container).toHaveTextContent("Film #2");
@@ -72,18 +53,41 @@ describe("Films content", () => {
   it("displays message when no films watched", () => {
     const { container } = render(<Films />);
     act(() =>
-      filmsStore.set({
-        ...filmsStore.get(),
-        films: [],
-        selected: "2022-01-01",
-      }),
+      filmsStore.set({ selected: "2022-01-01", status: "loaded", entries: [] }),
     );
     expect(container).toHaveTextContent("No films watched");
   });
 
   it("displays current date", () => {
     const { container } = render(<Films />);
-    act(() => filmsStore.set({ ...filmsStore.get(), selected: "2022-01-01" }));
+    act(() =>
+      filmsStore.set({ selected: "2022-01-01", status: "loaded", entries: [] }),
+    );
     expect(container).toHaveTextContent("Date: Sat Jan 01 2022");
+  });
+
+  it("says the day is loading while its films are fetched", () => {
+    const { container } = render(<Films />);
+    act(() =>
+      filmsStore.set({
+        selected: "2022-01-01",
+        status: "loading",
+        entries: [],
+      }),
+    );
+    expect(container).toHaveTextContent("Date: Sat Jan 01 2022");
+    expect(container).toHaveTextContent("Loading…");
+    expect(container).not.toHaveTextContent("No films watched");
+  });
+
+  it("says the day's films couldn't be loaded when the fetch fails", () => {
+    const { container } = render(<Films />);
+    act(() =>
+      filmsStore.set({ selected: "2022-01-01", status: "error", entries: [] }),
+    );
+    expect(container).toHaveTextContent(
+      "Couldn't load this day's films. Try again.",
+    );
+    expect(container).not.toHaveTextContent("No films watched");
   });
 });
