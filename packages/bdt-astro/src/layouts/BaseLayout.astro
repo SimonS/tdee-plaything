@@ -2,6 +2,7 @@
 import Nav from "@components/nav/nav";
 import { AstroLogo } from "../components/AstroLogo";
 import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
 
 const { title } = Astro.props;
 const path = new URL(Astro.url.pathname, Astro.site);
@@ -15,10 +16,7 @@ const path = new URL(Astro.url.pathname, Astro.site);
     <ClientRouter />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Actor&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-actor" preload />
     <style lang="scss" is:global>
       @use "../../../bdt-components/src/styles/style.scss";
       @use "../../public/style/global.scss";
