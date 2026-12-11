@@ -1,6 +1,6 @@
-import { Film } from "@tdee/types/src/bdt";
-import { atom } from "nanostores";
+import { FilmSummary } from "@tdee/types/src/bdt";
+import { createDayStore } from "./day-entries";
 
-export const films = atom<{ selected?: string; films: Film[] }>({
-  films: [],
-});
+export const films = createDayStore<FilmSummary>(
+  (day) => `/films/day/${day}.json`,
+);

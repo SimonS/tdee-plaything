@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import { Podcast } from "@tdee/types/src/bdt";
+import { PodcastSummary } from "@tdee/types/src/bdt";
 
 interface PodcastProps {
-  podcast: Podcast;
+  podcast: PodcastSummary;
 }
 
 export const PodcastEntry = ({ podcast }: PodcastProps): JSX.Element => {

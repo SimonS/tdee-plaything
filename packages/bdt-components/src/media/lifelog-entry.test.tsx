@@ -36,6 +36,11 @@ describe("LifeLogEntry type dispatch", () => {
     expect(container).toHaveTextContent("Test Film");
   });
 
+  it("links to a film's review when it has one", () => {
+    const { container } = render(<LifeLogEntry entry={film} />);
+    expect(container).toHaveTextContent("I wrote some thoughts on Letterboxd");
+  });
+
   it("renders PodcastEntry for a Podcast entry", () => {
     const { container } = render(<LifeLogEntry entry={podcast} />);
     expect(container).toHaveTextContent("Listened");

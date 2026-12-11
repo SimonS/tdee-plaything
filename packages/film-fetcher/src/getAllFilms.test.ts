@@ -2,7 +2,9 @@ import getAllFilms, {
   groupFilmsByDate,
   aggregateFilms,
   sortFilms,
+  filmDays,
 } from "./getAllFilms";
+import { Film } from "@tdee/types/src/bdt";
 import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
@@ -114,4 +116,53 @@ test("aggregateFilms gets listen counts for a day", () => {
   const aggregated = aggregateFilms(groupFilmsByDate(retrievedFilms));
 
   expect(aggregated[0]).toMatchObject({ day: "2020-01-01", value: 1 });
+});
+
+test("filmDays gives each day's films in the order given, with only the fields an entry shows", () => {
+  const watch = (
+    watchedDate: string,
+    filmTitle: string,
+    content = "",
+  ): Film => ({
+    watchedDate,
+    filmTitle,
+    year: 1991,
+    rating: 4,
+    reviewLink: "https://letterboxd.com/review",
+    content,
+    meta: { image: "poster.jpg", runtime: 102, original_language: "en" },
+  });
+
+  const days = filmDays([
+    watch("2020-01-02", "First listed on the second", "<p>Thoughts</p>"),
+    watch("2020-01-01", "Only on the first"),
+    watch("2020-01-02", "Second listed on the second"),
+  ]);
+
+  const shown = (
+    watchedDate: string,
+    filmTitle: string,
+    hasReview: boolean,
+  ) => ({
+    watchedDate,
+    filmTitle,
+    year: 1991,
+    rating: 4,
+    reviewLink: "https://letterboxd.com/review",
+    hasReview,
+    meta: { image: "poster.jpg" },
+  });
+  expect(days).toEqual([
+    {
+      day: "2020-01-01",
+      entries: [shown("2020-01-01", "Only on the first", false)],
+    },
+    {
+      day: "2020-01-02",
+      entries: [
+        shown("2020-01-02", "First listed on the second", true),
+        shown("2020-01-02", "Second listed on the second", false),
+      ],
+    },
+  ]);
 });

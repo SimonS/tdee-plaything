@@ -1,3 +1,5 @@
+import type { Day } from "@tdee/types/src/bdt";
+
 const groupBy = <T, K extends keyof T>(arr: T[], field: K) =>
   arr.reduce<{ [key: string]: T[] }>((acc, item) => {
     const date = item[field];
@@ -16,4 +18,13 @@ const aggregateData = <T>(data: { [key: string]: T[] }) =>
     value: items.length,
   }));
 
-export { groupBy, aggregateData };
+const daysOf = <T, S>(
+  grouped: { [day: string]: T[] },
+  summarise: (item: T) => S,
+): Day<S>[] =>
+  Object.entries(grouped).map(([day, items]) => ({
+    day,
+    entries: items.map(summarise),
+  }));
+
+export { groupBy, aggregateData, daysOf };

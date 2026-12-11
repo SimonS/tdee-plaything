@@ -1,5 +1,5 @@
 import { request, gql } from "graphql-request";
-import { PageInfo } from "@tdee/types/src/bdt";
+import type { PageInfo } from "@tdee/types/src/bdt";
 import graphqlEndpoint from "./endpoint";
 
 const getData = async <T>(

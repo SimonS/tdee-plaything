@@ -21,13 +21,19 @@ export interface Podcast {
   feedImage: string;
 }
 
-export type GroupedPodcasts = {
-  [key: string]: Podcast[];
-};
+export type PodcastSummary = Pick<
+  Podcast,
+  "listenDate" | "podcastTitle" | "episodeURL" | "feedTitle" | "feedImage"
+>;
 
-export type GroupedFilms = {
-  [key: string]: Film[];
-};
+export type FilmSummary = Pick<
+  Film,
+  "watchedDate" | "filmTitle" | "year" | "rating" | "reviewLink"
+> & { hasReview: boolean; meta: Pick<Film["meta"], "image"> };
+
+export type IsoDate = string;
+
+export type Day<T> = { day: IsoDate; entries: T[] };
 
 export interface WPPage {
   id: string;

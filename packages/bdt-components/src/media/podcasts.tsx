@@ -1,27 +1,18 @@
 import type { JSX } from "react";
 import { PodcastEntry } from "./podcast-entry";
+import { DaySelection } from "./day-selection";
+import { podcasts } from "../stores/podcasts";
 
-import { useStore } from "@nanostores/react";
-import { podcasts as podcastsStore } from "../stores/podcasts";
-
-export const Podcasts = (): JSX.Element => {
-  const { podcasts, selected } = useStore(podcastsStore);
-
-  if (selected === undefined)
-    return <p>Click a date to show listened podcasts for that day</p>;
-
-  return (
-    <div className="stack selected-media">
-      <h2>Date: {new Date(selected).toDateString()}</h2>
-      {podcasts.length ? (
-        podcasts.map((podcast, i) => (
-          <PodcastEntry key={`podcast-${i}`} podcast={podcast} />
-        ))
-      ) : (
-        <p>No listens recorded</p>
-      )}
-    </div>
-  );
-};
+export const Podcasts = (): JSX.Element => (
+  <DaySelection
+    store={podcasts}
+    prompt="Click a date to show listened podcasts for that day"
+    empty="No listens recorded"
+    failed="Couldn't load this day's podcasts. Try again."
+    renderEntry={(podcast, i) => (
+      <PodcastEntry key={`podcast-${i}`} podcast={podcast} />
+    )}
+  />
+);
 
 export default Podcasts;

@@ -1,6 +1,6 @@
-import { Podcast } from "@tdee/types/src/bdt";
-import { atom } from "nanostores";
+import { PodcastSummary } from "@tdee/types/src/bdt";
+import { createDayStore } from "./day-entries";
 
-export const podcasts = atom<{ selected?: string; podcasts: Podcast[] }>({
-  podcasts: [],
-});
+export const podcasts = createDayStore<PodcastSummary>(
+  (day) => `/podcasts/day/${day}.json`,
+);

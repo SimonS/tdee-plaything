@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import { Film } from "@tdee/types/src/bdt";
+import { FilmSummary } from "@tdee/types/src/bdt";
 
 interface FilmProps {
-  film: Film;
+  film: FilmSummary;
 }
 
 export const FilmEntry = ({ film }: FilmProps): JSX.Element => {
@@ -30,7 +30,7 @@ export const FilmEntry = ({ film }: FilmProps): JSX.Element => {
                 </>
               )}
             </dl>
-            {film.content && (
+            {film.hasReview && (
               <a href={film.reviewLink}>I wrote some thoughts on Letterboxd</a>
             )}
           </div>

@@ -1,6 +1,11 @@
-import { Film } from "@tdee/types/src/bdt";
+import type { Day, Film, FilmSummary } from "@tdee/types/src/bdt";
 import getFilms from "./getFilms";
-import { groupBy, aggregateData } from "@tdee/data-wranglers/src/collections";
+import {
+  groupBy,
+  aggregateData,
+  daysOf,
+} from "@tdee/data-wranglers/src/collections";
+import { summariseFilm } from "@tdee/data-wranglers/src/summaries";
 
 interface GraphQLMeta {
   hasNextPage: boolean;
@@ -43,6 +48,9 @@ const groupFilmsByDate = (films: Film[]) => groupBy(films, "watchedDate");
 const aggregateFilms = (groupedFilms: GroupedFilms) =>
   aggregateData(groupedFilms);
 
-export { groupFilmsByDate, aggregateFilms, sortFilms };
+const filmDays = (films: Film[]): Day<FilmSummary>[] =>
+  daysOf(groupFilmsByDate(sortFilms([...films])), summariseFilm);
+
+export { groupFilmsByDate, aggregateFilms, sortFilms, filmDays };
 
 export default getAllFilms;

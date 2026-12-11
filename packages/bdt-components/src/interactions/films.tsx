@@ -1,15 +1,12 @@
 import { CalendarDatum } from "@nivo/calendar";
-import { GroupedFilms } from "@tdee/types/src/bdt";
 import Calendar from "../visualisations/calendar";
 import { films } from "../stores/films";
 
 const FilmCalendar = ({
   aggregated,
-  grouped,
   responsive = true,
 }: {
   aggregated: CalendarDatum[];
-  grouped: GroupedFilms;
   responsive?: boolean;
 }) => (
   <Calendar
@@ -17,13 +14,7 @@ const FilmCalendar = ({
     responsive={responsive}
     from={aggregated[0].day}
     to={aggregated[aggregated.length - 1].day}
-    onClick={(datum) => {
-      films.set({
-        ...films.get(),
-        selected: datum.day,
-        films: grouped[datum.day] ? grouped[datum.day] : [],
-      });
-    }}
+    onClick={(datum) => films.select(datum.day)}
   />
 );
 
