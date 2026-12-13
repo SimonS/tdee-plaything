@@ -7,6 +7,7 @@ import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations
 import { SqsEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { Queue } from "aws-cdk-lib/aws-sqs";
+import { RetentionDays } from "aws-cdk-lib/aws-logs";
 import { Effect, PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Topic } from "aws-cdk-lib/aws-sns";
 import {
@@ -24,6 +25,7 @@ import {
 } from "../lambda/strava-processor/limits";
 
 const lambdaRuntime = Runtime.NODEJS_26_X;
+const logRetention = RetentionDays.THREE_MONTHS;
 
 export class BdtCdkStack extends Stack {
   constructor(scope: App, id: string, props?: StackProps) {
@@ -35,6 +37,7 @@ export class BdtCdkStack extends Stack {
       handler: "handler",
       memorySize: 512,
       runtime: lambdaRuntime,
+      logRetention,
       timeout: Duration.seconds(60),
       bundling: {
         externalModules: ["deasync"],
@@ -106,6 +109,7 @@ export class BdtCdkStack extends Stack {
         entry: path.join(__dirname, "../lambda/strava-receiver/index.ts"),
         functionName: "stravaWebhookReceiverLambda",
         runtime: lambdaRuntime,
+        logRetention,
         handler: "handler",
         environment: {
           QUEUE_URL: webhookQueue.queueUrl,
@@ -134,6 +138,7 @@ export class BdtCdkStack extends Stack {
         entry: path.join(__dirname, "../lambda/strava-processor/index.ts"),
         functionName: "stravaEventProcessorLambda",
         runtime: lambdaRuntime,
+        logRetention,
         handler: "index.handler",
         timeout: processorTimeout,
         environment: {

@@ -1,5 +1,5 @@
 import react from '@astrojs/react';
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig ({
   root: ".", // Where to resolve all URLs relative to. Useful if you have a monorepo project.
@@ -9,4 +9,12 @@ export default defineConfig ({
   build: {
     inlineStylesheets: 'auto',
   },
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'Actor',
+      cssVariable: '--font-actor',
+      fallbacks: ['sans-serif'],
+    },
+  ],
 });
