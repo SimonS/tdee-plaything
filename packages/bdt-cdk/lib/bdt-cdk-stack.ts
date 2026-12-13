@@ -32,7 +32,7 @@ export class BdtCdkStack extends Stack {
     super(scope, id, props);
 
     const overcastLambda = new NodejsFunction(this, "OvercastLambda", {
-      entry: "./lambda/overcast.ts",
+      entry: path.join(__dirname, "../lambda/overcast.ts"),
       functionName: "overcastLambda",
       handler: "handler",
       memorySize: 512,

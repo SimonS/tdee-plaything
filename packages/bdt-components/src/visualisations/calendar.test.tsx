@@ -15,7 +15,7 @@ it("renders the calendar", () => {
 });
 
 it("fires onclick event", () => {
-  const mockFn = jest.fn();
+  const mockFn = vi.fn();
   const { container } = render(
     <Calendar
       data={[]}

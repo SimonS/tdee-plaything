@@ -1,10 +1,7 @@
 // The endpoint is read once, at import, so each test imports a fresh copy.
 const loadEndpoint = async (): Promise<string> => {
-  let endpoint = "";
-  await jest.isolateModulesAsync(async () => {
-    endpoint = (await import("./endpoint")).default;
-  });
-  return endpoint;
+  vi.resetModules();
+  return (await import("./endpoint")).default;
 };
 
 afterEach(() => {

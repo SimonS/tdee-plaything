@@ -17,6 +17,7 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": "src",
     "rootDir": "src",
+    "skipLibCheck": true,
     "sourceMap": true
   },
   "include": ["src/**/*"],

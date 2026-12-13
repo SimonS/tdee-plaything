@@ -1,6 +1,6 @@
 import { Template, Match } from "aws-cdk-lib/assertions";
 import * as cdk from "aws-cdk-lib";
-import { describe, expect, test, beforeAll } from "@jest/globals";
+import { describe, expect, test, beforeAll } from "vitest";
 import * as BdtCdk from "../lib/bdt-cdk-stack";
 import {
   REQUEST_TIMEOUT_MS,

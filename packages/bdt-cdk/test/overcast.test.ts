@@ -1,5 +1,5 @@
 import * as overcast from "@tdee/overcast-functions/src/getOvercastListens";
-import { expect, jest, test, afterEach } from "@jest/globals";
+import { expect, vi, test, afterEach } from "vitest";
 
 import { handler } from "../lambda/overcast";
 import axios, {
@@ -14,10 +14,10 @@ import {
 } from "@aws-sdk/client-ssm";
 import { mockClient } from "aws-sdk-client-mock";
 import { inspect } from "util";
-import "aws-sdk-client-mock-jest";
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
   delete process.env.OVERCAST_EMAIL_PARAM_NAME;
   delete process.env.OVERCAST_PASSWORD_PARAM_NAME;
   delete process.env.BDT_AUTH_TOKEN_PARAM_NAME;
@@ -53,17 +53,17 @@ const mockSSM = () => {
 };
 
 const mockLogin = (successful: boolean) =>
-  jest
+  vi
     .spyOn(overcast, "loginToOvercast")
     .mockImplementation(async () => successful);
 
 const mockListens = (listens: overcast.OvercastListen[]) =>
-  jest
+  vi
     .spyOn(overcast, "getOvercastListens")
     .mockImplementation(async () => listens);
 
 const mockAxios = () =>
-  jest.spyOn(axios, "post").mockImplementation(async () => {
+  vi.spyOn(axios, "post").mockImplementation(async () => {
     return {
       status: 200,
       data: { link: "", meta: { podcast_title: "title" } },
@@ -137,7 +137,7 @@ test("login successful", async () => {
 
 test("login uses credentials fetched from SSM", async () => {
   mockSSM();
-  const loginSpy = jest
+  const loginSpy = vi
     .spyOn(overcast, "loginToOvercast")
     .mockImplementation(async () => true);
   mockListens([]);
@@ -149,10 +149,8 @@ test("login uses credentials fetched from SSM", async () => {
 
 test("calls listen getter with yesterday's date", async () => {
   mockSSM();
-  const mockDate = new Date("2020-01-02");
-  jest
-    .spyOn(global, "Date")
-    .mockImplementation(() => mockDate as unknown as Date);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2020-01-02"));
 
   mockLogin(true);
   mockAxios();
@@ -264,11 +262,9 @@ test("fails the invocation if any posts to BDT fail", async () => {
 
   mockListens(listens);
 
-  jest
-    .spyOn(axios, "post")
-    .mockImplementation(async () =>
-      Promise.reject(new Error("Connection refused")),
-    );
+  vi.spyOn(axios, "post").mockImplementation(async () =>
+    Promise.reject(new Error("Connection refused")),
+  );
 
   await expect(handler({})).rejects.toMatchObject({ statusCode: 500 });
 });
@@ -300,7 +296,7 @@ const mockPostsBySourceUrl = (
   outcomes: Record<string, number>,
   errorBody: unknown = {},
 ) =>
-  jest.spyOn(axios, "post").mockImplementation(async (url, body, options) => {
+  vi.spyOn(axios, "post").mockImplementation(async (url, body, options) => {
     const outcome =
       outcomes[(body as { meta: { source_url: string } }).meta.source_url];
     const config = {
@@ -370,11 +366,9 @@ test("reports a post that got no response by its message alone", async () => {
   mockSSM();
   mockLogin(true);
   mockListens([aListen("https://a.mp3")]);
-  jest
-    .spyOn(axios, "post")
-    .mockImplementation(async () =>
-      Promise.reject(new Error("Connection refused")),
-    );
+  vi.spyOn(axios, "post").mockImplementation(async () =>
+    Promise.reject(new Error("Connection refused")),
+  );
 
   const error = await failureOf(handler({}));
 
@@ -395,7 +389,7 @@ const anOvercastError = (status: number) => {
 
 const spyOnConsole = () =>
   (["log", "error", "warn"] as const).map((method) =>
-    jest.spyOn(console, method).mockImplementation(() => {}),
+    vi.spyOn(console, method).mockImplementation(() => {}),
   );
 
 const everythingLogged = (spies: ReturnType<typeof spyOnConsole>) =>
@@ -406,9 +400,7 @@ const everythingLogged = (spies: ReturnType<typeof spyOnConsole>) =>
 
 test("keeps the Overcast password and session cookie out of the error and logs when login fails", async () => {
   mockSSM();
-  jest
-    .spyOn(overcast, "loginToOvercast")
-    .mockRejectedValue(anOvercastError(503));
+  vi.spyOn(overcast, "loginToOvercast").mockRejectedValue(anOvercastError(503));
   const consoleSpies = spyOnConsole();
 
   const error = await failureOf(handler({}));
@@ -423,9 +415,9 @@ test("keeps the Overcast password and session cookie out of the error and logs w
 test("keeps the Overcast password and session cookie out of the error and logs when fetching listens fails", async () => {
   mockSSM();
   mockLogin(true);
-  jest
-    .spyOn(overcast, "getOvercastListens")
-    .mockRejectedValue(anOvercastError(503));
+  vi.spyOn(overcast, "getOvercastListens").mockRejectedValue(
+    anOvercastError(503),
+  );
   const consoleSpies = spyOnConsole();
 
   const error = await failureOf(handler({}));
@@ -439,9 +431,7 @@ test("keeps the Overcast password and session cookie out of the error and logs w
 
 test("reports a failed Overcast request by its status and message", async () => {
   mockSSM();
-  jest
-    .spyOn(overcast, "loginToOvercast")
-    .mockRejectedValue(anOvercastError(503));
+  vi.spyOn(overcast, "loginToOvercast").mockRejectedValue(anOvercastError(503));
 
   await expect(handler({})).rejects.toMatchObject({
     statusCode: 502,
@@ -451,9 +441,9 @@ test("reports a failed Overcast request by its status and message", async () => 
 
 test("reports an Overcast request that got no response by its message alone", async () => {
   mockSSM();
-  jest
-    .spyOn(overcast, "loginToOvercast")
-    .mockRejectedValue(new AxiosError("Network Error", AxiosError.ERR_NETWORK));
+  vi.spyOn(overcast, "loginToOvercast").mockRejectedValue(
+    new AxiosError("Network Error", AxiosError.ERR_NETWORK),
+  );
 
   await expect(handler({})).rejects.toMatchObject({
     statusCode: 502,

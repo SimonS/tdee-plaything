@@ -73,8 +73,8 @@ describe("Pagination links", () => {
 
 describe("Pagination buttons", () => {
   it("renders buttons and fires click events", () => {
-    const previousPageEvent = jest.fn();
-    const nextPageEvent = jest.fn();
+    const previousPageEvent = vi.fn();
+    const nextPageEvent = vi.fn();
     const { getAllByRole } = render(
       <Pagination
         pageInfo={{ hasPreviousPage: true, hasNextPage: true }}

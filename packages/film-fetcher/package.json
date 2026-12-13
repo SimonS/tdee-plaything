@@ -6,7 +6,7 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "test": "jest",
+    "test": "vitest run --root ../.. --project film-fetcher",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -16,11 +16,9 @@
     "@tdee/types": "workspace:*"
   },
   "devDependencies": {
-    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
-    "jest": "^30.5.2",
     "nock": "^15.0.7",
-    "ts-jest": "^29.4.15",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }

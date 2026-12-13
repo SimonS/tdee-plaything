@@ -68,14 +68,8 @@ module.exports = [
     },
   },
   {
-    // CJS config files and jest setup files legitimately use require()
-    files: [
-      "eslint.config.js",
-      "**/*.config.js",
-      "**/*.config.cjs",
-      "**/jest-setup.ts",
-      "**/jest-setup.js",
-    ],
+    // CJS config files legitimately use require()
+    files: ["eslint.config.js", "**/*.config.js", "**/*.config.cjs"],
     rules: {
       "@typescript-eslint/no-require-imports": "off",
     },

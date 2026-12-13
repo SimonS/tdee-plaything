@@ -15,7 +15,7 @@ describe("Logo component", () => {
   });
 
   it("highlights breakfast if morning by default", () => {
-    jest.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 9);
+    vi.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 9);
 
     const { getByText } = render(<Logo />);
 
@@ -23,7 +23,7 @@ describe("Logo component", () => {
   });
 
   it("highlights dinner at the correct time", () => {
-    jest.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 12);
+    vi.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 12);
 
     const { getByText } = render(<Logo />);
 
@@ -31,7 +31,7 @@ describe("Logo component", () => {
   });
 
   it("highlights tea at the correct time", () => {
-    jest.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 18);
+    vi.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 18);
 
     const { getByText } = render(<Logo />);
 

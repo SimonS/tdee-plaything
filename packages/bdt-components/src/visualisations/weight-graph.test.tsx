@@ -3,8 +3,8 @@ import { fireEvent, render } from "@testing-library/react";
 import WeightGraph from "./weight-graph";
 import { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
 
-jest.mock("recharts", () => {
-  const OriginalModule = jest.requireActual("recharts");
+vi.mock("recharts", async (importOriginal) => {
+  const OriginalModule = await importOriginal<typeof import("recharts")>();
   return {
     ...OriginalModule,
     ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (

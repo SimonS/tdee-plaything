@@ -10,9 +10,9 @@ BDT Playground — a personal monorepo for experimentation. AstroJS frontend, Wo
 
 ```bash
 pnpm install              # Install dependencies (use --frozen-lockfile in CI)
-pnpm test                 # Run all tests (root Jest + bdt-components + bdt-cdk)
+pnpm test                 # Run every package's tests with Vitest
 pnpm lint                 # ESLint across .js/.jsx/.ts/.tsx
-pnpm test:coverage        # Jest with coverage
+pnpm test:coverage        # Vitest with coverage
 pnpm test:integration     # Integration tests only
 pnpm deploy-all           # Build Astro site
 pnpm typecheck            # tsc --noEmit in every package (bdt-astro runs astro sync first)
@@ -23,15 +23,15 @@ pnpm --filter @tdee/bdt-cdk test
 pnpm --filter @tdee/bdt-components lint
 pnpm --filter @tdee/bdt-astro typecheck
 
-# Run a single test file with root Jest
-pnpm jest -- packages/film-fetcher/src/getFilms.test.ts
+# Run a single test file
+pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
 pnpm --filter @tdee/bdt-cdk exec cdk synth
 pnpm --filter @tdee/bdt-cdk exec cdk deploy
 ```
 
-Note: the root Jest config excludes `bdt-components` and `bdt-cdk` (they have their own test setups), so `pnpm test` runs root Jest first, then those two packages separately.
+Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-components` (jsdom) and `bdt-cdk` have their own `vitest.config.mts`. Test globals (`describe`, `expect`, `vi`) are on.
 
 ## Architecture
 
@@ -53,7 +53,7 @@ Note: the root Jest config excludes `bdt-components` and `bdt-cdk` (they have th
 
 **British English is required** in all documentation and user-facing strings: `customisation` not customization, `centred` not centered, `organisation` not organization.
 
-**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Jest with `ts-jest` preset. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files.
+**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files.
 
 **TypeScript** — Strict mode enabled. Base config in `tsconfig.base.json` (target ES5, React JSX).
 

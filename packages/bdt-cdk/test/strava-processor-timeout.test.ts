@@ -1,4 +1,4 @@
-import { expect, test, beforeAll, afterAll, jest } from "@jest/globals";
+import { expect, test, beforeAll, afterAll, vi } from "vitest";
 import { createServer, Server } from "node:http";
 import { AddressInfo } from "node:net";
 
@@ -26,7 +26,7 @@ const payload: WordPressExercisePayload = {
   },
 };
 
-const consoleLogSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+const consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
 
 let silentServer: Server;
 
