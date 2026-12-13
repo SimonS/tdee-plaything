@@ -5,6 +5,7 @@ autoInstallPeers: true
 
 minimumReleaseAge: 4320
 minimumReleaseAgeStrict: true
+trustPolicy: no-downgrade
 
 allowBuilds:
   '@parcel/watcher': false
