@@ -12,6 +12,9 @@
     "vulnerabilityAlerts": {
         "groupName": "Security"
     },
+    "toolSettings": {
+        "pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+    },
     "lockFileMaintenance": {
         "enabled": true,
         "schedule": ["on monday"]

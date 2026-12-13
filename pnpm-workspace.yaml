@@ -3,6 +3,9 @@ packages:
 
 autoInstallPeers: true
 
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+
 allowBuilds:
   '@parcel/watcher': false
   esbuild: false
