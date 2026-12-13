@@ -22,6 +22,15 @@ beforeAll(() => {
   template = Template.fromStack(stack);
 });
 
+function lambdaNamed(functionName: string) {
+  const [[logicalId, resource]] = Object.entries(
+    template.findResources("AWS::Lambda::Function", {
+      Properties: { FunctionName: functionName },
+    }),
+  );
+  return { logicalId, properties: resource.Properties };
+}
+
 test("creates and wires up an overcast lambda", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "overcastLambda",
@@ -332,20 +341,16 @@ test("the Strava Webhook Queue sends a message to a 14-day dead-letter queue aft
 });
 
 test("the Strava Webhook Queue's visibility timeout is at least 6 times the processor's 120-second timeout", () => {
-  const [processor] = Object.values(
-    template.findResources("AWS::Lambda::Function", {
-      Properties: { FunctionName: "stravaEventProcessorLambda" },
-    }),
-  );
+  const processor = lambdaNamed("stravaEventProcessorLambda");
   const [queue] = Object.values(
     template.findResources("AWS::SQS::Queue", {
       Properties: { QueueName: "strava-webhook-queue" },
     }),
   );
 
-  expect(processor.Properties.Timeout).toBe(120);
+  expect(processor.properties.Timeout).toBe(120);
   expect(queue.Properties.VisibilityTimeout).toBeGreaterThanOrEqual(
-    6 * processor.Properties.Timeout,
+    6 * processor.properties.Timeout,
   );
 });
 
@@ -485,27 +490,14 @@ describe("Strava processor alarms notify the Overcast_Error topic", () => {
 });
 
 test("the processor's timeout outlasts a token refresh and a full batch whose every request hangs", () => {
-  const [processor] = Object.values(
-    template.findResources("AWS::Lambda::Function", {
-      Properties: { FunctionName: "stravaEventProcessorLambda" },
-    }),
-  );
+  const processor = lambdaNamed("stravaEventProcessorLambda");
 
-  expect(processor.Properties.Timeout * 1000).toBeGreaterThan(
+  expect(processor.properties.Timeout * 1000).toBeGreaterThan(
     REQUESTS_PER_BATCH * REQUEST_TIMEOUT_MS,
   );
 });
 
 describe("Writer log retention", () => {
-  const functionLogicalId = (functionName: string) => {
-    const [id] = Object.keys(
-      template.findResources("AWS::Lambda::Function", {
-        Properties: { FunctionName: functionName },
-      }),
-    );
-    return id;
-  };
-
   test.each([
     "overcastLambda",
     "stravaWebhookReceiverLambda",
@@ -515,7 +507,7 @@ describe("Writer log retention", () => {
       LogGroupName: {
         "Fn::Join": [
           "",
-          ["/aws/lambda/", { Ref: functionLogicalId(functionName) }],
+          ["/aws/lambda/", { Ref: lambdaNamed(functionName).logicalId }],
         ],
       },
       RetentionInDays: 90,
