@@ -1,6 +1,6 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "description": "Minor and patch updates arrive as one PR per place they ship, so each PR has one deploy step. Majors keep a PR each. Apart from Security PRs, Renovate opens and updates PRs only on its Monday schedule (updateNotScheduled), so a rebase doesn't start a Netlify build midweek.",
+    "description": "Minor and patch updates arrive as one PR per place they ship, so each PR has one deploy step. Majors keep a PR each. Apart from Security PRs, Renovate opens and updates PRs only on its Monday schedule (updateNotScheduled), so a rebase doesn't start a Netlify build midweek. minimumReleaseAge matches pnpm's in pnpm-workspace.yaml (4320 minutes), so the two change together.",
     "extends": ["config:recommended"],
     "schedule": ["on monday"],
     "updateNotScheduled": false,
@@ -11,6 +11,9 @@
     "rangeStrategy": "bump",
     "vulnerabilityAlerts": {
         "groupName": "Security"
+    },
+    "toolSettings": {
+        "pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
     },
     "lockFileMaintenance": {
         "enabled": true,
