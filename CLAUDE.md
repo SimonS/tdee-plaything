@@ -11,16 +11,15 @@ BDT Playground — a personal monorepo for experimentation. AstroJS frontend, Wo
 ```bash
 pnpm install              # Install dependencies (use --frozen-lockfile in CI)
 pnpm test                 # Run every package's tests with Vitest
-pnpm lint                 # ESLint across .js/.jsx/.ts/.tsx
+pnpm lint                 # Oxlint across the repo, then prettier --check on .js/.jsx/.ts/.tsx
 pnpm test:coverage        # Vitest with coverage
 pnpm test:integration     # Integration tests only
 pnpm deploy-all           # Build Astro site
 pnpm typecheck            # tsc --noEmit in every package (bdt-astro runs astro sync first)
 
-# Run tests, lint or the type check for a single package
+# Run tests or the type check for a single package
 pnpm --filter @tdee/bdt-components test
 pnpm --filter @tdee/bdt-cdk test
-pnpm --filter @tdee/bdt-components lint
 pnpm --filter @tdee/bdt-astro typecheck
 
 # Run a single test file
@@ -68,9 +67,9 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 **Superpowers** — The [obra/superpowers](https://github.com/obra/superpowers) plugin is enabled via `.claude/settings.json` and provides structured workflow skills (TDD enforcement, task planning, git worktrees, etc.).
 
 **Hooks** — `.claude/settings.json` configures two automatic hooks:
-- After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: ESLint auto-fix runs on the changed file.
+- After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: `oxlint --fix` and `prettier --write` run on the changed file.
 - After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files.
 
 ## CI/CD
 
-A pre-commit hook (husky, installed by `pnpm install`) runs `eslint --fix` on staged files through lint-staged. GitHub Actions runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.
+A pre-commit hook (husky, installed by `pnpm install`) runs `oxlint --fix` and `prettier --write` on staged files through lint-staged. GitHub Actions runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.

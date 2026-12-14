@@ -7,7 +7,6 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project wp-fetcher",
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -7,7 +7,6 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project data-wranglers",
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

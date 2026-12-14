@@ -7,6 +7,6 @@ import {
 expect.extend(allCustomMatcher);
 
 declare module "vitest" {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  // oxlint-disable-next-line typescript/no-empty-object-type
   interface Matchers<R, T> extends CustomMatcher<R, T> {}
 }

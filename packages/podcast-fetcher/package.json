@@ -7,7 +7,6 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project podcast-fetcher",
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

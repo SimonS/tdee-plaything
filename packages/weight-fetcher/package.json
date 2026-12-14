@@ -7,7 +7,6 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project weight-fetcher",
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
