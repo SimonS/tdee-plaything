@@ -6,5 +6,8 @@
     "**/*.integration.ts",
     "**/*.spec.ts",
     "**/*.test.ts"
-  ]
+  ],
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

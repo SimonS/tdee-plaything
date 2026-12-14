@@ -8,10 +8,10 @@
     "**/*.test.ts"
   ],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@bdt-types/*": ["../types/src/*"],
       "@tdee/*": ["../../*"]
-    }
+    },
+    "types": ["node"]
   }
 }

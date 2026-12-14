@@ -54,7 +54,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files.
 
-**TypeScript** — Strict mode enabled. Base config in `tsconfig.base.json` (target ES5, React JSX).
+**TypeScript** — Strict mode in every package but bdt-components. Base config in `tsconfig.base.json` (target ES2022, React JSX).
 
 **Reviews** — Reviews apply `CODING_STANDARDS.md`.
 
