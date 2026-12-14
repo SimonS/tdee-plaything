@@ -5,6 +5,7 @@
   "main": "app.js",
   "license": "MIT",
   "private": true,
+  "type": "module",
   "scripts": {
     "compile": "tsc",
     "prepack": "pnpm compile",

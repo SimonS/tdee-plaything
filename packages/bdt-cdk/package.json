@@ -1,6 +1,7 @@
 {
   "name": "@tdee/bdt-cdk",
   "version": "0.1.0",
+  "type": "module",
   "scripts": {
     "test": "vitest run",
     "cdk": "cdk",
@@ -22,7 +23,6 @@
     "aws-sdk-client-mock-vitest": "8.0.0",
     "constructs": "^10.8.1",
     "esbuild": "^0.28.2",
-    "ts-node": "^10.9.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }

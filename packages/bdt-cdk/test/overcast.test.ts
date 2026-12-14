@@ -1,16 +1,16 @@
-import * as overcast from "@tdee/overcast-functions/src/getOvercastListens";
+import * as overcast from "@tdee/overcast-functions/src/getOvercastListens.ts";
 import { expect, vi, test, afterEach } from "vitest";
 
-import { handler } from "../lambda/overcast";
+import { handler } from "../lambda/overcast.ts";
 import axios, {
   AxiosError,
-  AxiosResponse,
-  InternalAxiosRequestConfig,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
 } from "axios";
 import {
   SSMClient,
   GetParametersCommand,
-  Parameter,
+  type Parameter,
 } from "@aws-sdk/client-ssm";
 import { mockClient } from "aws-sdk-client-mock";
 import { inspect } from "util";

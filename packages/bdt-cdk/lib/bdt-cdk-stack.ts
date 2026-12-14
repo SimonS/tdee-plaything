@@ -1,4 +1,4 @@
-import { Stack, App, StackProps, Duration } from "aws-cdk-lib";
+import { Stack, type App, type StackProps, Duration } from "aws-cdk-lib";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Rule, Schedule } from "aws-cdk-lib/aws-events";
 import { LambdaFunction } from "aws-cdk-lib/aws-events-targets";
@@ -13,7 +13,7 @@ import { Topic } from "aws-cdk-lib/aws-sns";
 import {
   Alarm,
   ComparisonOperator,
-  IMetric,
+  type IMetric,
   MathExpression,
   TreatMissingData,
 } from "aws-cdk-lib/aws-cloudwatch";
@@ -22,7 +22,7 @@ import * as path from "path";
 import {
   BATCH_SIZE,
   PROCESSOR_TIMEOUT_MS,
-} from "../lambda/strava-processor/limits";
+} from "../lambda/strava-processor/limits.ts";
 
 const lambdaRuntime = Runtime.NODEJS_26_X;
 const logRetention = RetentionDays.THREE_MONTHS;
@@ -32,7 +32,7 @@ export class BdtCdkStack extends Stack {
     super(scope, id, props);
 
     const overcastLambda = new NodejsFunction(this, "OvercastLambda", {
-      entry: path.join(__dirname, "../lambda/overcast.ts"),
+      entry: path.join(import.meta.dirname, "../lambda/overcast.ts"),
       functionName: "overcastLambda",
       handler: "handler",
       memorySize: 512,
@@ -106,7 +106,10 @@ export class BdtCdkStack extends Stack {
       this,
       "StravaWebhookReceiverLambda",
       {
-        entry: path.join(__dirname, "../lambda/strava-receiver/index.ts"),
+        entry: path.join(
+          import.meta.dirname,
+          "../lambda/strava-receiver/index.ts",
+        ),
         functionName: "stravaWebhookReceiverLambda",
         runtime: lambdaRuntime,
         logRetention,
@@ -135,7 +138,10 @@ export class BdtCdkStack extends Stack {
       this,
       "StravaEventProcessorLambda",
       {
-        entry: path.join(__dirname, "../lambda/strava-processor/index.ts"),
+        entry: path.join(
+          import.meta.dirname,
+          "../lambda/strava-processor/index.ts",
+        ),
         functionName: "stravaEventProcessorLambda",
         runtime: lambdaRuntime,
         logRetention,
