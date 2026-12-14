@@ -9,7 +9,6 @@
   "scripts": {
     "compile": "tsc",
     "prepack": "pnpm compile",
-    "lint": "oxlint && prettier --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --check \"**/*.{js,jsx,ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

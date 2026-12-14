@@ -7,7 +7,6 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "lint": "oxlint && prettier --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --check \"**/*.{js,jsx,ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

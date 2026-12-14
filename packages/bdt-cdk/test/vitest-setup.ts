@@ -7,5 +7,6 @@ import {
 expect.extend(allCustomMatcher);
 
 declare module "vitest" {
+  // oxlint-disable-next-line typescript/no-empty-object-type
   interface Matchers<R, T> extends CustomMatcher<R, T> {}
 }

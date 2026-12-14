@@ -11,16 +11,15 @@ BDT Playground — a personal monorepo for experimentation. AstroJS frontend, Wo
 ```bash
 pnpm install              # Install dependencies (use --frozen-lockfile in CI)
 pnpm test                 # Run every package's tests with Vitest
-pnpm lint                 # Oxlint, then prettier --check, across .js/.jsx/.ts/.tsx
+pnpm lint                 # Oxlint, then prettier --check, across the repo's .js/.jsx/.ts/.tsx
 pnpm test:coverage        # Vitest with coverage
 pnpm test:integration     # Integration tests only
 pnpm deploy-all           # Build Astro site
 pnpm typecheck            # tsc --noEmit in every package (bdt-astro runs astro sync first)
 
-# Run tests, lint or the type check for a single package
+# Run tests or the type check for a single package
 pnpm --filter @tdee/bdt-components test
 pnpm --filter @tdee/bdt-cdk test
-pnpm --filter @tdee/bdt-components lint
 pnpm --filter @tdee/bdt-astro typecheck
 
 # Run a single test file

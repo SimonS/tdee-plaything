@@ -7,7 +7,6 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "lint": "oxlint && prettier --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --check \"**/*.{js,jsx,ts,tsx}\"",
     "typecheck": "astro sync && tsc --noEmit"
   },
   "devDependencies": {
