@@ -3,7 +3,7 @@ const tsParser = require("@typescript-eslint/parser");
 const prettierPlugin = require("eslint-plugin-prettier");
 const prettierConfig = require("eslint-config-prettier");
 const reactPlugin = require("eslint-plugin-react");
-const jestPlugin = require("eslint-plugin-jest");
+const vitestPlugin = require("@vitest/eslint-plugin");
 
 module.exports = [
   {
@@ -54,9 +54,10 @@ module.exports = [
       "**/*.spec.{ts,tsx,js}",
       "**/*.integration.ts",
     ],
-    ...jestPlugin.configs["flat/recommended"],
+    plugins: { vitest: vitestPlugin },
     rules: {
-      ...jestPlugin.configs["flat/recommended"].rules,
+      ...vitestPlugin.configs.recommended.rules,
+      "vitest/expect-expect": "warn",
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
@@ -64,11 +65,10 @@ module.exports = [
     // CDK tests use template.hasResourceProperties() as assertions, not expect()
     files: ["packages/bdt-cdk/test/bdt-cdk.test.ts"],
     rules: {
-      "jest/expect-expect": "off",
+      "vitest/expect-expect": "off",
     },
   },
   {
-    // CJS config files legitimately use require()
     files: ["eslint.config.js", "**/*.config.js", "**/*.config.cjs"],
     rules: {
       "@typescript-eslint/no-require-imports": "off",

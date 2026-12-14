@@ -19,19 +19,12 @@
     "@testing-library/user-event": "^14.6.13",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "assert-browserify": "^2.0.0",
-    "babel-loader": "^10.1.1",
-    "css-loader": "^7.1.5",
     "jsdom": "^31.1.0",
-    "path-browserify": "^1.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resize-observer-polyfill": "^1.5.1",
-    "sass-loader": "^17.1.1",
-    "style-loader": "^4.0.0",
     "typescript": "^5.9.3",
-    "vitest": "5.1.2",
-    "webpack": "^5.113.0"
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@nanostores/react": "^2.0.1",
