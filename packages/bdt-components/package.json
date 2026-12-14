@@ -10,7 +10,7 @@
     "build:esm": "tsc",
     "build:cjs": "tsc --module commonjs --outDir lib/cjs",
     "test": "vitest run",
-    "lint": "eslint .",
+    "lint": "oxlint && prettier --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --check \"**/*.{js,jsx,ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

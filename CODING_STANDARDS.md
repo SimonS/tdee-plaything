@@ -1,10 +1,10 @@
 # Coding standards
 
-Judgement calls for review. Anything mechanical belongs in ESLint (`pnpm lint`) instead.
+Judgement calls for review. Anything mechanical belongs in Oxlint or Prettier (`pnpm lint`) instead.
 
 ## Comments
 
-Comments are sparing, and each one adds what the code can't say. Most files need none: a config file for a well-known tool reads through that tool's documentation. A script, or a file whose purpose its name and tool don't make plain, may carry one **header**: what it is, its usage, and what [Tooling](#tooling) asks for. Below any header the code speaks through its names, and each step's reason goes in the commit message and the PR body. The only inline comment is a directive a tool reads (`// eslint-disable-next-line …`, `# shellcheck disable=…`).
+Comments are sparing, and each one adds what the code can't say. Most files need none: a config file for a well-known tool reads through that tool's documentation. A script, or a file whose purpose its name and tool don't make plain, may carry one **header**: what it is, its usage, and what [Tooling](#tooling) asks for. Below any header the code speaks through its names, and each step's reason goes in the commit message and the PR body. The only inline comment is a directive a tool reads (`// oxlint-disable-next-line …`, `# shellcheck disable=…`).
 
 Headers are **timeless**: they describe the code as it is. The incident, ticket or review that prompted a change lives in commits and PRs. When the code changes, the header changes with it.
 

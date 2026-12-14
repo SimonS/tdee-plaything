@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "cdk": "cdk",
-    "lint": "eslint .",
+    "lint": "oxlint && prettier --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --check \"**/*.{js,jsx,ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

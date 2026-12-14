@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "vitest", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.astro/**",
+    "**/cdk.out/**",
+    "**/coverage/**",
+    "**/vendor/**",
+    "**/*.d.ts"
+  ],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "no-useless-escape": "off",
+    "react/set-state-in-effect": "off",
+    "vitest/require-mock-type-parameters": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.{ts,tsx,js}",
+        "**/*.spec.{ts,tsx,js}",
+        "**/*.integration.ts"
+      ],
+      "rules": {
+        "vitest/expect-expect": "warn"
+      }
+    },
+    {
+      "files": ["packages/bdt-cdk/test/bdt-cdk.test.ts"],
+      "rules": {
+        "vitest/expect-expect": "off"
+      }
+    }
+  ]
+}

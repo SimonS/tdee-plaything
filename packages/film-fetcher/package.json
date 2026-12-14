@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project film-fetcher",
-    "lint": "eslint .",
+    "lint": "oxlint && prettier --ignore-path ../../.gitignore --ignore-path ../../.prettierignore --check \"**/*.{js,jsx,ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
