@@ -6,7 +6,6 @@
     "lib": ["es6", "dom", "dom.iterable", "es2016", "es2017", "es2020.intl"],
     "jsx": "react-jsx",
     "declaration": true,
-    "moduleResolution": "node",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "esModuleInterop": true,
@@ -15,8 +14,8 @@
     "noImplicitAny": true,
     "strictNullChecks": true,
     "allowSyntheticDefaultImports": true,
-    "baseUrl": "src",
     "rootDir": "src",
+    "strict": false,
     "skipLibCheck": true,
     "sourceMap": true
   },

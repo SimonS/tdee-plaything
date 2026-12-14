@@ -64,12 +64,6 @@
             "matchPackageNames": ["phpunit/phpunit"],
             "matchUpdateTypes": ["major"],
             "enabled": false
-        },
-        {
-            "description": "TypeScript stays on 5.x until the toolchain moves to TypeScript 7, the native compiler: the tsconfigs still set options TypeScript 7 removes (target es5, moduleResolution node, baseUrl).",
-            "matchPackageNames": ["typescript"],
-            "matchUpdateTypes": ["major"],
-            "enabled": false
         }
     ]
 }
