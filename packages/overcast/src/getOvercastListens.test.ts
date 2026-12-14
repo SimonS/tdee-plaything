@@ -1,4 +1,4 @@
-import { loginToOvercast, getOvercastListens } from "./getOvercastListens";
+import { loginToOvercast, getOvercastListens } from "./getOvercastListens.ts";
 import nock from "nock";
 import { readFileSync } from "fs";
 import * as path from "path";
@@ -21,7 +21,7 @@ const setupLogin = async () => {
 
 const setupOPML = (fixture: string) => {
   const latestOPML = readFileSync(
-    path.join(__dirname, `../__FIXTURES__/${fixture}.xml`),
+    path.join(import.meta.dirname, `../__FIXTURES__/${fixture}.xml`),
   );
 
   nock(rootUrl).get("/account/export_opml/extended").reply(200, latestOPML);

@@ -66,7 +66,7 @@
             "enabled": false
         },
         {
-            "description": "TypeScript stays on 5.x until the toolchain moves to TypeScript 7, the native compiler: ts-node (cdk synth) and typescript-eslint load the JavaScript compiler API it doesn't have.",
+            "description": "TypeScript stays on 5.x until the toolchain moves to TypeScript 7, the native compiler: typescript-eslint loads the JavaScript compiler API it doesn't have.",
             "matchPackageNames": ["typescript"],
             "matchUpdateTypes": ["major"],
             "enabled": false

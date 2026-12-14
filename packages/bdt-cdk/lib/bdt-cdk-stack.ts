@@ -26,13 +26,15 @@ import {
 
 const lambdaRuntime = Runtime.NODEJS_26_X;
 const logRetention = RetentionDays.THREE_MONTHS;
+const lambdaEntry = (file: string) =>
+  path.join(import.meta.dirname, "../lambda", file);
 
 export class BdtCdkStack extends Stack {
   constructor(scope: App, id: string, props?: StackProps) {
     super(scope, id, props);
 
     const overcastLambda = new NodejsFunction(this, "OvercastLambda", {
-      entry: path.join(import.meta.dirname, "../lambda/overcast.ts"),
+      entry: lambdaEntry("overcast.ts"),
       functionName: "overcastLambda",
       handler: "handler",
       memorySize: 512,
@@ -106,10 +108,7 @@ export class BdtCdkStack extends Stack {
       this,
       "StravaWebhookReceiverLambda",
       {
-        entry: path.join(
-          import.meta.dirname,
-          "../lambda/strava-receiver/index.ts",
-        ),
+        entry: lambdaEntry("strava-receiver/index.ts"),
         functionName: "stravaWebhookReceiverLambda",
         runtime: lambdaRuntime,
         logRetention,
@@ -138,10 +137,7 @@ export class BdtCdkStack extends Stack {
       this,
       "StravaEventProcessorLambda",
       {
-        entry: path.join(
-          import.meta.dirname,
-          "../lambda/strava-processor/index.ts",
-        ),
+        entry: lambdaEntry("strava-processor/index.ts"),
         functionName: "stravaEventProcessorLambda",
         runtime: lambdaRuntime,
         logRetention,
