@@ -16,7 +16,7 @@
     "@tdee/types": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "nock": "^15.0.7",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
