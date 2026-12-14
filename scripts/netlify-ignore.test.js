@@ -79,10 +79,10 @@ describe("ignore", () => {
 
   beforeAll(() => nock.disableNetConnect());
   afterAll(() => nock.enableNetConnect());
-  beforeEach(() => jest.spyOn(console, "log").mockImplementation(() => {}));
+  beforeEach(() => vi.spyOn(console, "log").mockImplementation(() => {}));
   afterEach(() => {
     nock.cleanAll();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it.each(["production", "branch-deploy"])(

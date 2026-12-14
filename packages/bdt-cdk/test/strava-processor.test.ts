@@ -3,10 +3,12 @@ import {
   test,
   describe,
   afterEach,
-  jest,
+  vi,
+  type Mock,
+  type MockInstance,
   afterAll,
   beforeEach,
-} from "@jest/globals";
+} from "vitest";
 
 import {
   handler,
@@ -23,14 +25,14 @@ import {
   Parameter,
 } from "@aws-sdk/client-ssm";
 
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { mockClient } from "aws-sdk-client-mock";
-import "aws-sdk-client-mock-jest";
 
-jest.mock("axios", () => {
-  const mockPost = jest.fn();
-  const mockGet = jest.fn();
-  const { isAxiosError } = jest.requireActual<typeof import("axios")>("axios");
+vi.mock("axios", async (importOriginal) => {
+  const mockPost = vi.fn();
+  const mockGet = vi.fn();
+  const { isAxiosError, AxiosError } =
+    await importOriginal<typeof import("axios")>();
   return {
     __esModule: true,
 
@@ -38,11 +40,11 @@ jest.mock("axios", () => {
     post: mockPost,
     get: mockGet,
     isAxiosError,
+    AxiosError,
   };
 });
 
 const wordPressError = (status: number) => {
-  const { AxiosError } = jest.requireActual<typeof import("axios")>("axios");
   return new AxiosError(
     `Request failed with status code ${status}`,
     "ERR_BAD_REQUEST",
@@ -51,12 +53,12 @@ const wordPressError = (status: number) => {
     { status, statusText: "", headers: {}, config: {} as any, data: {} },
   );
 };
-type AxiosCallMock = jest.Mock<(...args: any[]) => Promise<any>>;
+type AxiosCallMock = Mock<(...args: any[]) => Promise<any>>;
 const mockedAxiosPost = axios.post as AxiosCallMock;
 const mockedAxiosGet = axios.get as AxiosCallMock;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 const dummyCredentials = {
@@ -122,7 +124,7 @@ const mockStravaAuth = () => {
 
 mockStravaAuth();
 
-const consoleLogSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+const consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
 
 const createPartialMockSqsRecord = (
   body: string,
@@ -430,7 +432,7 @@ describe("handler: one Exercise per activity", () => {
   );
 
   test("logs no error when WordPress already has the Exercise (409)", async () => {
-    const consoleErrorSpy = jest
+    const consoleErrorSpy = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
     mockedAxiosPost.mockResolvedValueOnce({
@@ -496,11 +498,11 @@ describe("handler: failed records are reported for retry", () => {
       messageId,
     ) as SQSRecord;
 
-  let consoleErrorSpy: jest.SpiedFunction<typeof console.error>;
+  let consoleErrorSpy: MockInstance<typeof console.error>;
 
   beforeEach(() => {
     process.env.WORDPRESS_API_BASE_URL = "https://example.com/wp-json/wp/v2";
-    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {

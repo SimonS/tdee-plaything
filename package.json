@@ -10,45 +10,36 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "lint": "eslint .",
-    "jest": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test": "pnpm jest; r=$?; pnpm --filter @tdee/bdt-components test || r=1; pnpm --filter @tdee/bdt-cdk test || r=1; exit $r #",
-    "test:integration": "pnpm jest --testRegex=\"(/__tests__/.*|(\\.|/)(integration))\\.tsx?$\"",
-    "test:coverage": "pnpm jest --coverage",
+    "test": "vitest run",
+    "test:integration": "vitest run .integration.",
+    "test:coverage": "vitest run --coverage",
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
     "typecheck": "pnpm -r --no-bail run typecheck",
     "prepare": "husky"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5",
-    "@babel/preset-env": "^8.1.5",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@types/jest": "^30.0.0",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
-    "babel-jest": "^30.5.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.16.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-prettier": "^10.1.9",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jest": "^29.17.2",
     "eslint-plugin-json": "^5.0.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "husky": "^9.1.7",
-    "jest": "^30.5.2",
     "lint-staged": "^17.6.3",
     "nock": "^15.0.7",
     "prettier": "^3.10.1",
     "prop-types": "^15.8.1",
-    "ts-jest": "^29.4.15",
-    "typescript": "5.9.3"
-  },
-  "dependencies": {
-    "webpack": "^5.113.0"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": "eslint --fix"

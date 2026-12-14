@@ -6,7 +6,7 @@ export const respondWith = (status: number, body?: unknown) =>
   } as Response);
 
 export const stubFetch = () => {
-  const fetchMock = jest.fn<Promise<Response>, [string]>();
+  const fetchMock = vi.fn<(url: string) => Promise<Response>>();
   beforeEach(() => {
     fetchMock.mockReset();
     globalThis.fetch = fetchMock as unknown as typeof fetch;

@@ -9,50 +9,22 @@
     "build": "pnpm build:esm && pnpm build:cjs",
     "build:esm": "tsc",
     "build:cjs": "tsc --module commonjs --outDir lib/cjs",
-    "test": "jest",
+    "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5",
-    "@babel/preset-env": "^8.1.5",
-    "@babel/preset-react": "^8.1.5",
-    "@babel/preset-typescript": "^8.1.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
-    "@types/jest": "^30.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "assert-browserify": "^2.0.0",
-    "babel-jest": "^30.5.2",
-    "babel-loader": "^10.1.1",
-    "css-loader": "^7.1.5",
-    "identity-obj-proxy": "^3.0.0",
-    "jest": "^30.5.2",
-    "path-browserify": "^1.0.1",
+    "jsdom": "^31.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resize-observer-polyfill": "^1.5.1",
-    "sass-loader": "^17.1.1",
-    "style-loader": "^4.0.0",
     "typescript": "^5.9.3",
-    "webpack": "^5.113.0"
-  },
-  "jest": {
-    "testEnvironment": "jsdom",
-    "setupFilesAfterEnv": [
-      "<rootDir>/jest-setup.ts"
-    ],
-    "moduleNameMapper": {
-      "\\.css$": "identity-obj-proxy"
-    },
-    "transformIgnorePatterns": [
-      "node_modules/(?!\\.pnpm/|nanostores|@nanostores|@nivo|d3-*|internmap|delaunator|robust-predicates).*/"
-    ],
-    "transform": {
-      "\\.[cm]?[jt]sx?$": "<rootDir>/node_modules/babel-jest"
-    }
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@nanostores/react": "^2.0.1",
@@ -62,7 +34,6 @@
     "@tdee/data-wranglers": "workspace:*",
     "@tdee/types": "workspace:*",
     "date-fns": "^4.4.0",
-    "jest-environment-jsdom": "^30.5.2",
     "nanostores": "^1.5.5",
     "react-day-picker": "^10.0.2",
     "recharts": "^3.11.3"
