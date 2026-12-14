@@ -1,9 +1,9 @@
 import {
   loginToOvercast,
   getOvercastListens,
-  OvercastListen,
-} from "@tdee/overcast-functions/src/getOvercastListens";
-import axios, { AxiosError } from "axios";
+  type OvercastListen,
+} from "@tdee/overcast-functions/src/getOvercastListens.ts";
+import axios, { type AxiosError } from "axios";
 import { SSMClient, GetParametersCommand } from "@aws-sdk/client-ssm";
 
 const ssmClient = new SSMClient({});
@@ -54,11 +54,13 @@ async function getOvercastSecrets(): Promise<OvercastSecrets> {
 }
 
 class OvercastSyncError extends Error {
-  constructor(
-    readonly statusCode: number,
-    readonly body: unknown,
-  ) {
+  readonly statusCode: number;
+  readonly body: unknown;
+
+  constructor(statusCode: number, body: unknown) {
     super(`${statusCode}: ${JSON.stringify(body)}`);
+    this.statusCode = statusCode;
+    this.body = body;
   }
 }
 

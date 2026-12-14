@@ -1,11 +1,11 @@
 import { Template, Match } from "aws-cdk-lib/assertions";
 import * as cdk from "aws-cdk-lib";
 import { describe, expect, test, beforeAll } from "vitest";
-import * as BdtCdk from "../lib/bdt-cdk-stack";
+import * as BdtCdk from "../lib/bdt-cdk-stack.ts";
 import {
   REQUEST_TIMEOUT_MS,
   REQUESTS_PER_BATCH,
-} from "../lambda/strava-processor/limits";
+} from "../lambda/strava-processor/limits.ts";
 
 const DEPLOYED_RUNTIME = "nodejs26.x";
 

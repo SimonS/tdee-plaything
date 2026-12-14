@@ -1,7 +1,7 @@
 import { vi, test, afterEach, afterAll, beforeEach, expect } from "vitest";
 
-import { handler } from "../lambda/strava-receiver/index";
-import { APIGatewayProxyEventV2 } from "aws-lambda";
+import { handler } from "../lambda/strava-receiver/index.ts";
+import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
 import { mockClient } from "aws-sdk-client-mock";
 

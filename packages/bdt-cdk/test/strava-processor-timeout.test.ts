@@ -1,12 +1,12 @@
 import { expect, test, beforeAll, afterAll, vi } from "vitest";
-import { createServer, Server } from "node:http";
-import { AddressInfo } from "node:net";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 
 import {
   postExerciseToWordpress,
-  WordPressExercisePayload,
-} from "../lambda/strava-processor/index";
-import { REQUEST_TIMEOUT_MS } from "../lambda/strava-processor/limits";
+  type WordPressExercisePayload,
+} from "../lambda/strava-processor/index.ts";
+import { REQUEST_TIMEOUT_MS } from "../lambda/strava-processor/limits.ts";
 
 const payload: WordPressExercisePayload = {
   title: "Evening Run",

@@ -1,4 +1,4 @@
-import { Stack, App, StackProps, Duration } from "aws-cdk-lib";
+import { Stack, type App, type StackProps, Duration } from "aws-cdk-lib";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Rule, Schedule } from "aws-cdk-lib/aws-events";
 import { LambdaFunction } from "aws-cdk-lib/aws-events-targets";
@@ -13,7 +13,7 @@ import { Topic } from "aws-cdk-lib/aws-sns";
 import {
   Alarm,
   ComparisonOperator,
-  IMetric,
+  type IMetric,
   MathExpression,
   TreatMissingData,
 } from "aws-cdk-lib/aws-cloudwatch";
@@ -22,17 +22,19 @@ import * as path from "path";
 import {
   BATCH_SIZE,
   PROCESSOR_TIMEOUT_MS,
-} from "../lambda/strava-processor/limits";
+} from "../lambda/strava-processor/limits.ts";
 
 const lambdaRuntime = Runtime.NODEJS_26_X;
 const logRetention = RetentionDays.THREE_MONTHS;
+const lambdaEntry = (file: string) =>
+  path.join(import.meta.dirname, "../lambda", file);
 
 export class BdtCdkStack extends Stack {
   constructor(scope: App, id: string, props?: StackProps) {
     super(scope, id, props);
 
     const overcastLambda = new NodejsFunction(this, "OvercastLambda", {
-      entry: path.join(__dirname, "../lambda/overcast.ts"),
+      entry: lambdaEntry("overcast.ts"),
       functionName: "overcastLambda",
       handler: "handler",
       memorySize: 512,
@@ -106,7 +108,7 @@ export class BdtCdkStack extends Stack {
       this,
       "StravaWebhookReceiverLambda",
       {
-        entry: path.join(__dirname, "../lambda/strava-receiver/index.ts"),
+        entry: lambdaEntry("strava-receiver/index.ts"),
         functionName: "stravaWebhookReceiverLambda",
         runtime: lambdaRuntime,
         logRetention,
@@ -135,7 +137,7 @@ export class BdtCdkStack extends Stack {
       this,
       "StravaEventProcessorLambda",
       {
-        entry: path.join(__dirname, "../lambda/strava-processor/index.ts"),
+        entry: lambdaEntry("strava-processor/index.ts"),
         functionName: "stravaEventProcessorLambda",
         runtime: lambdaRuntime,
         logRetention,

@@ -1,4 +1,8 @@
-import { SQSBatchItemFailure, SQSBatchResponse, SQSEvent } from "aws-lambda";
+import type {
+  SQSBatchItemFailure,
+  SQSBatchResponse,
+  SQSEvent,
+} from "aws-lambda";
 import {
   SSMClient,
   GetParametersCommand,
@@ -7,7 +11,7 @@ import {
 
 import axios from "axios";
 
-import { REQUEST_TIMEOUT_MS } from "./limits";
+import { REQUEST_TIMEOUT_MS } from "./limits.ts";
 
 const ssmClient = new SSMClient({});
 

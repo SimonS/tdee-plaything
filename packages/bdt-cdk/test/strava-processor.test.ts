@@ -14,15 +14,15 @@ import {
   handler,
   stravaToWordpress,
   postExerciseToWordpress,
-  StravaActivity,
-  WordPressExercisePayload,
-} from "../lambda/strava-processor/index";
-import { SQSEvent, SQSRecord } from "aws-lambda";
+  type StravaActivity,
+  type WordPressExercisePayload,
+} from "../lambda/strava-processor/index.ts";
+import type { SQSEvent, SQSRecord } from "aws-lambda";
 import {
   SSMClient,
   GetParametersCommand,
   GetParameterCommand,
-  Parameter,
+  type Parameter,
 } from "@aws-sdk/client-ssm";
 
 import axios, { AxiosError } from "axios";
