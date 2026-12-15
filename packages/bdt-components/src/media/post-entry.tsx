@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
-import { PublishedDate } from "../dates/published-date";
+import { dateCredit } from "../dates/published-date";
 import type { WPPost, WPTaxonomyTerm } from "@tdee/types/src/bdt";
 
 interface PostEntryProps {
@@ -14,6 +14,10 @@ function postPath(post: WPPost): string {
   return `/blog/${year}/${month}/${post.slug}/`;
 }
 
+export const PostCredits = ({ post }: PostEntryProps): JSX.Element => (
+  <Credits items={[dateCredit(post.date)]} />
+);
+
 export const PostEntry = ({ post }: PostEntryProps): JSX.Element => {
   return (
     <article className="stack compressed">
@@ -21,7 +25,7 @@ export const PostEntry = ({ post }: PostEntryProps): JSX.Element => {
         <h2>
           <a href={postPath(post)}>{post.title}</a>
         </h2>
-        <Credits items={[<PublishedDate key="date" date={post.date} />]} />
+        <PostCredits post={post} />
       </header>
       <div dangerouslySetInnerHTML={{ __html: post.excerpt }} />
       {post.categories.nodes.length > 0 && (

@@ -66,6 +66,11 @@ describe("LifeLogEntry type dispatch", () => {
     );
   });
 
+  it("leaves out a date that doesn't parse", () => {
+    render(<LifeLogEntry entry={{ ...weighin, weighinTime: "" }} />);
+    expect(screen.getByRole("paragraph")).toHaveTextContent(/^20% body fat$/);
+  });
+
   it.each([film, podcast, weighin])("labels no metadata in bold", (entry) => {
     const { container } = render(<LifeLogEntry entry={entry} />);
     expect(container.querySelector("dl")).toBeNull();

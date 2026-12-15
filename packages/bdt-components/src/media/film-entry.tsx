@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
-import { PublishedDate } from "../dates/published-date";
+import { dateCredit } from "../dates/published-date";
 import { FilmSummary } from "@tdee/types/src/bdt";
 
 interface FilmProps {
@@ -21,7 +21,7 @@ export const FilmEntry = ({ film }: FilmProps): JSX.Element => {
             <Credits
               items={[
                 "Watched",
-                <PublishedDate key="date" date={film.watchedDate} />,
+                dateCredit(film.watchedDate),
                 film.rating ? `Rated ${film.rating}/5` : undefined,
               ]}
             />

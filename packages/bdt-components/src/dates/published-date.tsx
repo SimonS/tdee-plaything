@@ -6,3 +6,8 @@ export const PublishedDate = ({ date }: { date: string }): JSX.Element => (
     {formatDate(date)}
   </time>
 );
+
+export const dateCredit = (date: string): JSX.Element | undefined =>
+  Number.isNaN(new Date(date).getTime()) ? undefined : (
+    <PublishedDate key="date" date={date} />
+  );

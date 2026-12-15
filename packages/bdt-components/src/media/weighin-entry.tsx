@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
-import { PublishedDate } from "../dates/published-date";
+import { dateCredit } from "../dates/published-date";
 import { Weighin } from "@tdee/types/src/bdt";
 
 interface WeighinProps {
@@ -18,7 +18,7 @@ export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => {
             </header>
             <Credits
               items={[
-                <PublishedDate key="date" date={weighin.weighinTime} />,
+                dateCredit(weighin.weighinTime),
                 `${weighin.bodyFatPercentage}% body fat`,
               ]}
             />
