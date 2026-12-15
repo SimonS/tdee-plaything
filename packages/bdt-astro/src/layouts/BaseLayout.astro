@@ -1,11 +1,11 @@
 ---
-import Nav from "@components/nav/nav";
+import Nav, { sectionFor } from "@components/nav/nav";
 import { AstroLogo } from "../components/AstroLogo";
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
 
 const { title } = Astro.props;
-const path = new URL(Astro.url.pathname, Astro.site);
+const section = sectionFor(Astro.url.pathname);
 ---
 
 <html lang="en">
@@ -27,38 +27,30 @@ const path = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <div class="shell">
-      <div class="sidebar left">
-        <div>
-          <div>
-            <div class="stack" >
-              <AstroLogo client:load />
-              <Nav url={path} />
-            </div>
-          </div>
-          <div>
-            <main class="stack">
-              <slot />
-              <footer>
-                <span class="footer-item">
-                  <a
-                    rel="license"
-                    href="http://creativecommons.org/licenses/by-sa/3.0/"
-                  >
-                    <img
-                      alt="This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 Unported License"
-                      src="https://i.creativecommons.org/l/by-sa/3.0/80x15.png"
-                      width="80"
-                      height="15"
-                    />
-                  </a>
-                </span>
+      <header class="site-header">
+        <AstroLogo client:load />
+        <Nav current={section} />
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer>
+        <span>
+          <a
+            rel="license"
+            href="http://creativecommons.org/licenses/by-sa/3.0/"
+          >
+            <img
+              alt="This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 Unported License"
+              src="https://i.creativecommons.org/l/by-sa/3.0/80x15.png"
+              width="80"
+              height="15"
+            />
+          </a>
+        </span>
 
-                <span class="footer-item">&copy; Simon Scarfe 2007-2022</span>
-              </footer>
-            </main>
-          </div>
-        </div>
-      </div>
+        <span>&copy; Simon Scarfe 2007-2022</span>
+      </footer>
     </div>
   </body>
 </html>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
 import getAllActivities from "@activity-fetcher/getAllActivities.ts";
 import { ActivityEntry } from "@components/media/activity-entry";
 
@@ -8,8 +9,8 @@ const recent = [...global.activities].reverse().slice(0, 10);
 ---
 
 <BaseLayout title="Activities">
+  <Masthead title="Activities" />
   <div class="stack listing">
-    <h1>Activities</h1>
     <p>
       These are activities I've completed recently, as logged in <a
         href="https://www.strava.com/athletes/2764169">Strava</a

@@ -35,7 +35,6 @@
     "@tdee/data-wranglers": "workspace:*",
     "@tdee/types": "workspace:*",
     "d3-interpolate": "^3.0.2",
-    "date-fns": "^4.4.0",
     "nanostores": "^1.5.5",
     "react-day-picker": "^10.0.2",
     "recharts": "^3.11.3"

@@ -13,6 +13,15 @@
   --s5: calc(var(--s4) * var(--ratio));
 
   --measure: 70ch;
+  --page-padding: 4rem;
+  --section-gap: 4rem;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --page-padding: 1.5rem;
+    --section-gap: 2.5rem;
+  }
 }
 
 * {
@@ -31,15 +40,39 @@ html {
 }
 
 body {
-  padding: var(--s2);
+  padding: var(--page-padding);
 }
 
 .shell {
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
   max-width: 1024px;
   margin-left: auto;
   margin-right: auto;
-  align-items: center;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.site-header {
+  align-items: flex-end;
+  display: flex;
+  gap: var(--s0) var(--s3);
+}
+
+.site-header > nav {
+  flex: 1 1 0;
+}
+
+@media (max-width: 599px) {
+  .site-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 
 img {
@@ -107,33 +140,15 @@ li:first-of-type {
   margin-top: 0;
 }
 
-dl {
-  display: grid;
-  grid-auto-columns: min-content max-content;
-  grid-auto-flow: column;
-  grid-gap: var(--s-3);
-  margin: 0;
-}
-
-dt {
-  grid-column: 1;
-}
-
-dd {
-  margin: 0;
-}
-
 footer {
   border-top: 4px var(--ink) solid;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  margin-top: var(--s3);
   padding-top: var(--s-1);
   text-align: right;
 }
 
-dt,
 footer *,
 .recharts-cartesian-axis-tick-value tspan {
   fill: var(--ink);

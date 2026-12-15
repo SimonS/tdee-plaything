@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { formatDate } from "../dates/format-date";
 import type { ReadableAtom } from "nanostores";
 import { useStore } from "@nanostores/react";
 import type { DayEntries } from "../stores/day-entries";
@@ -33,7 +34,7 @@ export function DaySelection<T>(props: DaySelectionProps<T>): JSX.Element {
 
   return (
     <div className="stack selected-media">
-      <h2>Date: {new Date(selected).toDateString()}</h2>
+      <h2>{formatDate(selected)}</h2>
       <EntriesForDay {...props} />
     </div>
   );

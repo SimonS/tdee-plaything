@@ -1,3 +1,10 @@
+export type Spot =
+  "films" | "podcasts" | "activities" | "weigh-ins" | "spare-one" | "spare-two";
+
+export const spotColour = (spot: Spot): string => `var(--spot-${spot})`;
+
+export const onSpotColour = (spot: Spot): string => `var(--spot-${spot}-on)`;
+
 const ink = "#0B0B0B";
 
 export const colours = {

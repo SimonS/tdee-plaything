@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
 import { LifeLogEntry } from "@components/media/lifelog-entry";
 import Pagination from "@components/pagination/pagination.tsx";
 import getAllPages from "@lifelog-fetcher/getAllPages.ts";
@@ -9,9 +10,8 @@ const data = global.lifelog.slice(0, 10);
 ---
 
 <BaseLayout title="LifeLog">
+  <Masthead title="LifeLog!" />
   <div class="stack listing">
-    <h1>LifeLog!</h1>
-
     <div class="content">
       <p>
         This is an aggregation of everything I log on this site. Like my own

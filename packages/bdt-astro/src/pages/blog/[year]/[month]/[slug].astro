@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
+import { PostCredits } from "@components/media/post-entry";
 import getAllPosts from "@wp-fetcher/getAllPosts";
 import type { WPPost } from "@tdee/types/src/bdt";
 
@@ -18,14 +20,6 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props as { post: WPPost };
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 ---
 
 <BaseLayout title={post.title}>
@@ -33,9 +27,9 @@ function formatDate(dateStr: string): string {
     @use "../../../../style/content.scss";
   </style>
 
-  <article>
-    <h1>{post.title}</h1>
-    <time datetime={post.date}>{formatDate(post.date)}</time>
+  <Masthead title={post.title} />
+  <article class="stack">
+    <PostCredits post={post} />
     {post.categories.nodes.length > 0 && (
       <ul class="categories">
         {post.categories.nodes.map((cat) => (

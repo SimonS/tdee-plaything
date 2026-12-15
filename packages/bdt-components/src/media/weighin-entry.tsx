@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { Credits } from "../credits/credits";
+import { dateCredit } from "../dates/published-date";
 import { Weighin } from "@tdee/types/src/bdt";
 
 interface WeighinProps {
@@ -14,18 +16,12 @@ export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => {
             <header>
               <h2>Weighed in at {weighin.weight} kg</h2>
             </header>
-            <dl>
-              <dt>Weigh in time</dt>
-              <dd>
-                <time className="dt-published" dateTime={weighin.weighinTime}>
-                  {new Date(weighin.weighinTime).toDateString()}
-                </time>
-              </dd>
-              <dt>Weight</dt>
-              <dd>{weighin.weight}</dd>
-              <dt>Bodyfat Percentage</dt>
-              <dd>{weighin.bodyFatPercentage}</dd>
-            </dl>
+            <Credits
+              items={[
+                dateCredit(weighin.weighinTime),
+                `${weighin.bodyFatPercentage}% body fat`,
+              ]}
+            />
           </div>
         </div>
         <div style={{ maxWidth: "154px" }} />

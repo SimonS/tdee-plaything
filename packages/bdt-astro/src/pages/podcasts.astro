@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
 import PodcastCalendar from "@components/interactions/podcasts.tsx";
 import Podcasts from "@components/media/podcasts.tsx";
 
@@ -16,8 +17,8 @@ const data = aggregatePodcasts(groupPodcastsByDate(sorted));
 ---
 
 <BaseLayout title="Podcasts I've been listening to">
+  <Masthead title="Podcasts" />
   <div class="stack listing">
-    <h1>Podcasts</h1>
     <p>
       These are the podcasts I've recently heard, it's all aggregated from <a
         href="https://overcast.fm"

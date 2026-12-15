@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { Credits } from "../credits/credits";
+import { dateCredit } from "../dates/published-date";
 import { Activity } from "@tdee/types/src/bdt";
 import { RoutePreview } from "./RoutePreview";
 
@@ -27,31 +29,18 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
             <header>
               <h2>{activity.title}</h2>
             </header>
-            <dl>
-              <dt>Date</dt>
-              <dd>
-                <time
-                  className="dt-published"
-                  dateTime={activity.startDateLocalIso}
-                >
-                  {new Date(activity.startDateLocalIso).toDateString()}
-                </time>
-              </dd>
-              <dt>Type</dt>
-              <dd>{activity.activityType}</dd>
-              {activity.distanceMeters ? (
-                <>
-                  <dt>Distance</dt>
-                  <dd>{formatDistance(activity.distanceMeters)}</dd>
-                </>
-              ) : null}
-              {activity.movingTimeSeconds ? (
-                <>
-                  <dt>Time</dt>
-                  <dd>{formatDuration(activity.movingTimeSeconds)}</dd>
-                </>
-              ) : null}
-            </dl>
+            <Credits
+              items={[
+                activity.activityType,
+                dateCredit(activity.startDateLocalIso),
+                activity.distanceMeters
+                  ? formatDistance(activity.distanceMeters)
+                  : undefined,
+                activity.movingTimeSeconds
+                  ? formatDuration(activity.movingTimeSeconds)
+                  : undefined,
+              ]}
+            />
             {activity.sourceId && (
               <a
                 href={`https://www.strava.com/activities/${activity.sourceId}`}

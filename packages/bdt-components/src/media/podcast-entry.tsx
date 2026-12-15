@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { Credits } from "../credits/credits";
+import { dateCredit } from "../dates/published-date";
 import { PodcastSummary } from "@tdee/types/src/bdt";
 
 interface PodcastProps {
@@ -14,18 +16,15 @@ export const PodcastEntry = ({ podcast }: PodcastProps): JSX.Element => {
             <header>
               <h2>{podcast.podcastTitle}</h2>
             </header>
-            <dl>
-              <dt>Listened</dt>
-              <dd>
-                <time className="dt-published" dateTime={podcast.listenDate}>
-                  {new Date(podcast.listenDate).toDateString()}
-                </time>
-              </dd>
-              <dt>Podcast</dt>
-              <dd>
-                <a href={podcast.episodeURL}>{podcast.feedTitle}</a>
-              </dd>
-            </dl>
+            <Credits
+              items={[
+                "Listened",
+                dateCredit(podcast.listenDate),
+                <a key="feed" href={podcast.episodeURL}>
+                  {podcast.feedTitle}
+                </a>,
+              ]}
+            />
           </div>
         </div>
         <div style={{ maxWidth: "154px" }}>

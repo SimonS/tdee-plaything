@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
 import getAllWeighins from "@weight-fetcher/getAllWeighins.ts";
 import WeightChart from "@components/visualisations/weight-graph.tsx";
 
@@ -13,9 +14,8 @@ weekAgo.setHours(0, 0, 0, 0);
   <style slot="head_after" lang="scss" is:global>
     @use "../style/content.scss";
   </style>
+  <Masthead title="Weigh ins" />
   <div class="stack listing">
-    <h1>Weigh ins</h1>
-
     <div class="content">
       <p>
         Data from Withings, tracking my weight. It only displays dates with

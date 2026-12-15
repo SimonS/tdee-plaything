@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { ActivityEntry } from "./activity-entry";
 
 const baseActivity = {
@@ -29,9 +29,11 @@ describe("ActivityEntry distance display", () => {
     expect(container).toHaveTextContent("12.35 km");
   });
 
-  it("does not display Distance section when distanceMeters is not provided", () => {
-    const { container } = render(<ActivityEntry activity={baseActivity} />);
-    expect(container).not.toHaveTextContent("Distance");
+  it("leaves the distance out of the credits when distanceMeters is not provided", () => {
+    render(<ActivityEntry activity={baseActivity} />);
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      /^Run · Sun 5 May 2024$/,
+    );
   });
 });
 
@@ -64,9 +66,20 @@ describe("ActivityEntry time display", () => {
     expect(container).toHaveTextContent("1:00:00");
   });
 
-  it("does not display Time section when movingTimeSeconds is not provided", () => {
-    const { container } = render(<ActivityEntry activity={baseActivity} />);
-    expect(container).not.toHaveTextContent("Time");
+  it("puts the type, date, distance and time in one credits line", () => {
+    const { container } = render(
+      <ActivityEntry
+        activity={{
+          ...baseActivity,
+          distanceMeters: 5000,
+          movingTimeSeconds: 1500,
+        }}
+      />,
+    );
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      /^Run · Sun 5 May 2024 · 5.00 km · 25:00$/,
+    );
+    expect(container.querySelector("dl")).toBeNull();
   });
 });
 

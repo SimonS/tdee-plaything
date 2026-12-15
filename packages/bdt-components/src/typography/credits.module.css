@@ -1,0 +1,9 @@
+.credits,
+.credits * {
+  font-size: var(--credits-size);
+  font-stretch: var(--credits-stretch);
+  font-weight: 700;
+  letter-spacing: var(--credits-tracking);
+  line-height: 1.4;
+  text-transform: uppercase;
+}
