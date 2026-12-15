@@ -1,6 +1,7 @@
 import { CalendarDatum } from "@nivo/calendar";
 import Calendar from "../visualisations/calendar";
 import { podcasts } from "../stores/podcasts";
+import { colours } from "../tokens/tokens";
 
 const PodcastCalendar = ({
   aggregated,
@@ -11,6 +12,7 @@ const PodcastCalendar = ({
 }) => (
   <Calendar
     data={aggregated}
+    colour={colours.spotPodcastsDeep}
     responsive={responsive}
     from={aggregated[0].day}
     to={aggregated[aggregated.length - 1].day}

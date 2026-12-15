@@ -38,12 +38,12 @@ describe("RoutePreview", () => {
     ).toBe("xMidYMid meet");
   });
 
-  it("strokes the route in the red token", () => {
+  it("strokes the route in the activities deep shade", () => {
     const { container } = render(
       <RoutePreview encodedPolyline={EXAMPLE_POLYLINE} />,
     );
     expect(container.querySelector("polyline")?.getAttribute("stroke")).toBe(
-      colours.bdtRed,
+      colours.spotActivitiesDeep,
     );
   });
 

@@ -32,7 +32,7 @@ export const RoutePreview = ({
       <polyline
         points={pointsAttr}
         fill="none"
-        stroke={colours.bdtRed}
+        stroke={colours.spotActivitiesDeep}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

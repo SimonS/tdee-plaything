@@ -19,5 +19,5 @@
 .sidebar.right > * > :first-child {
   flex-basis: 0;
   flex-grow: 999;
-  min-width: calc(50% - var(--space));
+  min-width: max(50% - var(--space), min(100% - var(--space), 20rem));
 }

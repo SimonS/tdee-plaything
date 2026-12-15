@@ -1,6 +1,5 @@
 .mainMenu a {
-  color: var(--bdt-blue);
-  text-decoration-color: var(--bdt-red);
+  color: var(--ink);
   text-underline-offset: var(--s-4);
 }
 

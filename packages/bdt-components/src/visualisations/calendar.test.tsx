@@ -1,5 +1,7 @@
 import { render, fireEvent } from "@testing-library/react";
 import Calendar from "./calendar";
+import { colours } from "../tokens/tokens";
+import { asDomColour } from "../test-support/as-dom-colour";
 
 it("renders the calendar", () => {
   const { container } = render(
@@ -7,6 +9,7 @@ it("renders the calendar", () => {
       data={[]}
       from={new Date("2020-01-01")}
       to={new Date("2022-01-01")}
+      colour="currentColor"
       responsive={false}
     />,
   );
@@ -21,6 +24,7 @@ it("fires onclick event", () => {
       data={[]}
       from={new Date("2020-01-01")}
       to={new Date("2022-01-01")}
+      colour="currentColor"
       responsive={false}
       onClick={mockFn}
     />,
@@ -45,6 +49,7 @@ it.each(data)(
         data={[]}
         from={new Date("2020-01-01")}
         to={new Date(`${2019 + years}-12-31`)}
+        colour="currentColor"
         responsive={false}
       />,
     );
@@ -55,3 +60,19 @@ it.each(data)(
     });
   },
 );
+
+it("labels the months in the text face and ink", () => {
+  const { getByText } = render(
+    <Calendar
+      data={[]}
+      from={new Date("2020-01-01")}
+      to={new Date("2020-12-31")}
+      colour="currentColor"
+      responsive={false}
+    />,
+  );
+
+  const { fontFamily, fill } = getByText("Jun").style;
+  expect(fontFamily).toBe("var(--face-text)");
+  expect(fill).toBe(asDomColour(colours.ink));
+});

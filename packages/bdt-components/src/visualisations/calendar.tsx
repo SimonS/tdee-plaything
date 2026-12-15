@@ -7,24 +7,22 @@ import {
 } from "@nivo/calendar";
 import { colours } from "../tokens/tokens";
 
-const gradients = [
-  colours.bdtYellow,
-  colours.heat1,
-  colours.heat2,
-  colours.heat3,
-  colours.bdtRed,
-];
+const theme = {
+  text: { fontFamily: "var(--face-text)", fill: colours.ink },
+};
 
 const Calendar = ({
   data,
   from,
   to,
+  colour,
   responsive = true,
   onClick,
 }: {
   data: CalendarDatum[];
   from: Date | string;
   to: Date | string;
+  colour: string;
   responsive?: boolean;
   onClick?: (
     datum: Datum,
@@ -53,11 +51,12 @@ const Calendar = ({
           from={from}
           to={to}
           margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor={colours.white}
+          monthBorderColor={colours.muted}
           dayBorderWidth={2}
-          dayBorderColor={colours.white}
-          emptyColor={colours.grey}
-          colors={gradients}
+          dayBorderColor={colours.ground}
+          emptyColor={colours.ground}
+          colors={[colour]}
+          theme={theme}
           onClick={onClick}
         />
       ) : (
@@ -68,11 +67,12 @@ const Calendar = ({
           height={600}
           width={600}
           margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor={colours.white}
+          monthBorderColor={colours.muted}
           dayBorderWidth={2}
-          dayBorderColor={colours.white}
-          emptyColor={colours.grey}
-          colors={gradients}
+          dayBorderColor={colours.ground}
+          emptyColor={colours.ground}
+          colors={[colour]}
+          theme={theme}
           onClick={onClick}
         />
       )}

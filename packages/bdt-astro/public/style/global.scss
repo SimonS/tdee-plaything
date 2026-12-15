@@ -20,9 +20,14 @@
   box-sizing: border-box;
   color: var(--ink);
   font-family: var(--face-text);
-  font-size: var(--s0);
+  font-size: var(--type-body);
   margin: 0;
   padding: 0;
+}
+
+html {
+  accent-color: var(--ink);
+  font-size: 100%;
 }
 
 body {
@@ -43,11 +48,12 @@ img {
 
 a,
 button {
-  color: var(--bdt-red);
+  color: var(--ink);
 }
 
-a:visited {
-  color: var(--bdt-blue);
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 nav button {
@@ -58,26 +64,26 @@ nav button {
 h1,
 h2,
 h3 {
-  font-family: var(--face-display);
   margin: 0;
   padding: 0;
 }
 
 h1 {
-  font-size: var(--s3);
-  line-height: 1;
+  font-family: var(--face-display);
+  font-size: var(--type-headline);
+  font-weight: 400;
+  line-height: 0.9;
+  text-transform: uppercase;
 }
 
-h2 {
-  font-size: var(--s2);
-}
-
-.listing h2 {
-  font-size: var(--s1);
+h2,
+h3 {
+  font-size: var(--type-lede);
+  font-weight: 700;
 }
 
 .selected-media h2 {
-  border-bottom: 2px var(--bdt-yellow) solid;
+  border-bottom: 2px var(--ink) solid;
   padding-bottom: var(--s0);
 }
 
@@ -88,13 +94,9 @@ h2 {
   justify-content: center;
 }
 
-h3 {
-  font-size: var(--s1);
-}
-
 p,
 li {
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 li {
@@ -114,7 +116,6 @@ dl {
 }
 
 dt {
-  font-weight: bold;
   grid-column: 1;
 }
 
@@ -123,7 +124,7 @@ dd {
 }
 
 footer {
-  border-top: 4px var(--bdt-yellow) solid;
+  border-top: 4px var(--ink) solid;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -132,14 +133,19 @@ footer {
   text-align: right;
 }
 
-footer * {
-  font-size: var(--s-1);
+dt,
+footer *,
+.recharts-cartesian-axis-tick-value tspan {
+  font-size: var(--credits-size);
+  font-stretch: var(--credits-stretch);
+  font-weight: 700;
+  letter-spacing: var(--credits-tracking);
+  text-transform: uppercase;
 }
 
 /* SVG overrides for recharts */
 .recharts-cartesian-axis-tick-value tspan {
   fill: var(--ink);
-  font-size: var(--s-1);
 }
 
 /* datepicker form */
@@ -179,6 +185,13 @@ footer * {
   padding: var(--s-4);
   width: var(--s3);
   flex: 1;
+}
+
+.rdp-root {
+  --rdp-accent-color: var(--ink);
+  --rdp-accent-background-color: var(--spot-weigh-ins);
+  --rdp-range_start-color: var(--ground);
+  --rdp-range_end-color: var(--ground);
 }
 
 .rdp {

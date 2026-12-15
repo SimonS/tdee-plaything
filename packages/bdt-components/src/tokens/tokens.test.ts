@@ -1,5 +1,6 @@
 import css from "./tokens.css?raw";
 import { colours } from "./tokens";
+import { contrastRatio } from "../test-support/contrast";
 
 const customProperties = new Map(
   (css.match(/--[\w-]+:[^;]+;/g) ?? []).map((declaration) => {
@@ -37,6 +38,36 @@ describe("tokens", () => {
 
     expect(cssColours).toEqual(
       Object.keys(colours).map(toCustomProperty).sort(),
+    );
+  });
+});
+
+describe("palette contrast (WCAG)", () => {
+  const colour = (key: string): string =>
+    (colours as Record<string, string>)[key];
+  const spots = Object.keys(colours).filter(
+    (key) => key.startsWith("spot") && !/(Deep|On)$/.test(key),
+  );
+
+  it("has six spots", () => {
+    expect(spots).toHaveLength(6);
+  });
+
+  it.each(spots)("text on %s passes 4.5:1", (spot) => {
+    expect(
+      contrastRatio(colour(`${spot}On`), colour(spot)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(spots)("%sDeep passes 3:1 against the ground", (spot) => {
+    expect(
+      contrastRatio(colour(`${spot}Deep`), colours.ground),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it("muted text passes 4.5:1 against the ground", () => {
+    expect(contrastRatio(colours.muted, colours.ground)).toBeGreaterThanOrEqual(
+      4.5,
     );
   });
 });

@@ -208,7 +208,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="weight"
-                stroke={colours.bdtRed}
+                stroke={colours.spotWeighInsDeep}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 isAnimationActive={responsive}
@@ -220,7 +220,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="weightTrend"
-                stroke={colours.bdtBlue}
+                stroke={colours.muted}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 strokeDasharray="12 4"
@@ -233,7 +233,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="bodyFatPercentage"
-                stroke={colours.bdtYellow}
+                stroke={colours.spotSpareOneDeep}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 dot={formatted.length <= 31}
