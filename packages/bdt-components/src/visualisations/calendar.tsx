@@ -36,6 +36,19 @@ const Calendar = ({
   // this gives a crude approximation of the height. It's not perfect.
   // will need adjusting if and when we modify the sizing.
   const height = yearsToDisplay * baseSize - (yearsToDisplay - 1) * 10;
+  const calendarProps = {
+    data,
+    from,
+    to,
+    margin: { top: 20, right: 0, bottom: 20, left: 20 },
+    monthBorderColor: colours.muted,
+    dayBorderWidth: 2,
+    dayBorderColor: colours.ground,
+    emptyColor: colours.ground,
+    colors: [colour],
+    theme,
+    onClick,
+  };
 
   return (
     <div
@@ -46,35 +59,9 @@ const Calendar = ({
       data-testid="calendar-root"
     >
       {responsive ? (
-        <ResponsiveCalendar
-          data={data}
-          from={from}
-          to={to}
-          margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor={colours.muted}
-          dayBorderWidth={2}
-          dayBorderColor={colours.ground}
-          emptyColor={colours.ground}
-          colors={[colour]}
-          theme={theme}
-          onClick={onClick}
-        />
+        <ResponsiveCalendar {...calendarProps} />
       ) : (
-        <NivoCalendar
-          data={data}
-          from={from}
-          to={to}
-          height={600}
-          width={600}
-          margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor={colours.muted}
-          dayBorderWidth={2}
-          dayBorderColor={colours.ground}
-          emptyColor={colours.ground}
-          colors={[colour]}
-          theme={theme}
-          onClick={onClick}
-        />
+        <NivoCalendar {...calendarProps} height={600} width={600} />
       )}
     </div>
   );

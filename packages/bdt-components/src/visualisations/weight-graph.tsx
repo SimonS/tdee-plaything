@@ -15,6 +15,12 @@ import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { colours } from "../tokens/tokens";
 
+const lineColours = {
+  weight: colours.spotWeighInsDeep,
+  weightTrend: colours.muted,
+  bodyFatPercentage: colours.spotSpareOneDeep,
+};
+
 const WeightGraph = ({
   weighins,
   responsive = true,
@@ -208,7 +214,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="weight"
-                stroke={colours.spotWeighInsDeep}
+                stroke={lineColours.weight}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 isAnimationActive={responsive}
@@ -220,7 +226,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="weightTrend"
-                stroke={colours.muted}
+                stroke={lineColours.weightTrend}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 strokeDasharray="12 4"
@@ -233,7 +239,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="bodyFatPercentage"
-                stroke={colours.spotSpareOneDeep}
+                stroke={lineColours.bodyFatPercentage}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 dot={formatted.length <= 31}

@@ -4,6 +4,7 @@ import { films } from "../stores/films";
 import FilmCalendar from "./films";
 import { colours } from "../tokens/tokens";
 import { asDomColour } from "../test-support/as-dom-colour";
+import { dayFills } from "../test-support/day-fills";
 
 const fetchMock = stubFetch();
 
@@ -52,8 +53,5 @@ it("fills days with entries in the films deep shade", () => {
     />,
   );
 
-  const fills = Array.from(container.querySelectorAll("rect")).map(
-    (day) => day.style.fill,
-  );
-  expect(fills).toContain(asDomColour(colours.spotFilmsDeep));
+  expect(dayFills(container)).toContain(asDomColour(colours.spotFilmsDeep));
 });

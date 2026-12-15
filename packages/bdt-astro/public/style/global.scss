@@ -136,16 +136,12 @@ footer {
 dt,
 footer *,
 .recharts-cartesian-axis-tick-value tspan {
+  fill: var(--ink);
   font-size: var(--credits-size);
   font-stretch: var(--credits-stretch);
   font-weight: 700;
   letter-spacing: var(--credits-tracking);
   text-transform: uppercase;
-}
-
-/* SVG overrides for recharts */
-.recharts-cartesian-axis-tick-value tspan {
-  fill: var(--ink);
 }
 
 /* datepicker form */
