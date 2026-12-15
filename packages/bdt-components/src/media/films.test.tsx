@@ -63,7 +63,7 @@ describe("Films content", () => {
     act(() =>
       filmsStore.set({ selected: "2022-01-01", status: "loaded", entries: [] }),
     );
-    expect(container).toHaveTextContent("Date: Sat Jan 01 2022");
+    expect(container.querySelector("h2")).toHaveTextContent(/^Sat 1 Jan 2022$/);
   });
 
   it("says the day is loading while its films are fetched", () => {
@@ -75,7 +75,7 @@ describe("Films content", () => {
         entries: [],
       }),
     );
-    expect(container).toHaveTextContent("Date: Sat Jan 01 2022");
+    expect(container.querySelector("h2")).toHaveTextContent(/^Sat 1 Jan 2022$/);
     expect(container).toHaveTextContent("Loading…");
     expect(container).not.toHaveTextContent("No films watched");
   });

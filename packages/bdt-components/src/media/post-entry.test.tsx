@@ -30,7 +30,7 @@ test("renders the post title as a link", () => {
 
 test("renders the post date", () => {
   render(<PostEntry post={mockPost} />);
-  expect(screen.getByText(/15 February 2016/i)).toBeInTheDocument();
+  expect(screen.getByText("Mon 15 Feb 2016")).toBeInTheDocument();
 });
 
 test("renders the excerpt as HTML", () => {

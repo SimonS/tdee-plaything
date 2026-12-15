@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import Masthead from "@components/masthead/masthead";
 import {getPage} from "@wp-fetcher/getPages.ts";
 import getAllWordPressPages from "@wp-fetcher/getAllWordPressPages.ts";
 
@@ -20,7 +21,7 @@ const {title, content} = await getPage(id);
         @use '../style/content.scss';
     </style>
     
-    <h1>{title}</h1>
+    <Masthead title={title} />
     <div class="content">    
         <Fragment set:html={content} />
     </div>

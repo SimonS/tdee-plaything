@@ -1,0 +1,56 @@
+.masthead {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+}
+
+.title {
+  flex: 1 1 auto;
+  font-family: var(--face-display);
+  font-size: var(--type-masthead);
+  font-weight: 400;
+  line-height: 0.85;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.aside {
+  display: flex;
+  flex: 0 1 20rem;
+  flex-direction: column;
+  gap: var(--s0);
+}
+
+.lede,
+.lede * {
+  font-size: var(--type-lede);
+}
+
+.figure,
+.figure * {
+  font-family: var(--face-display);
+  font-size: var(--type-figure);
+  line-height: 1;
+}
+
+.spotBlock {
+  padding: var(--s2);
+}
+
+.spotBlock,
+.spotBlock * {
+  background-color: var(--masthead-spot);
+  color: var(--masthead-on);
+}
+
+@media (max-width: 599px) {
+  .masthead {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .aside {
+    flex-basis: auto;
+  }
+}

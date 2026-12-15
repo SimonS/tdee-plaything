@@ -32,8 +32,19 @@ const weighin: Weighin = {
 describe("LifeLogEntry type dispatch", () => {
   it("renders FilmEntry for a Film entry", () => {
     const { container } = render(<LifeLogEntry entry={film} />);
-    expect(container).toHaveTextContent("Viewed");
+    expect(container.querySelector(".credits")).toHaveTextContent(
+      /^Watched · Mon 15 Jan 2024 · Rated 4\/5$/,
+    );
     expect(container).toHaveTextContent("Test Film");
+  });
+
+  it("leaves the rating out of an unrated film's credits", () => {
+    const { container } = render(
+      <LifeLogEntry entry={{ ...film, rating: 0 }} />,
+    );
+    expect(container.querySelector(".credits")).toHaveTextContent(
+      /^Watched · Mon 15 Jan 2024$/,
+    );
   });
 
   it("links to a film's review when it has one", () => {
@@ -43,13 +54,23 @@ describe("LifeLogEntry type dispatch", () => {
 
   it("renders PodcastEntry for a Podcast entry", () => {
     const { container } = render(<LifeLogEntry entry={podcast} />);
-    expect(container).toHaveTextContent("Listened");
+    expect(container.querySelector(".credits")).toHaveTextContent(
+      /^Listened · Mon 15 Jan 2024 · Test Podcast$/,
+    );
     expect(container).toHaveTextContent("Test Episode");
   });
 
   it("renders WeighinEntry for a Weighin entry", () => {
     const { container } = render(<LifeLogEntry entry={weighin} />);
     expect(container).toHaveTextContent("Weighed in at 80 kg");
+    expect(container.querySelector(".credits")).toHaveTextContent(
+      /^Mon 15 Jan 2024 · 20% body fat$/,
+    );
+  });
+
+  it.each([film, podcast, weighin])("labels no metadata in bold", (entry) => {
+    const { container } = render(<LifeLogEntry entry={entry} />);
+    expect(container.querySelector("dl")).toBeNull();
   });
 
   it("throws error for unrecognised entry type", () => {

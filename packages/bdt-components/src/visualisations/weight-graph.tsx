@@ -13,6 +13,7 @@ import {
 import { format } from "date-fns";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
+import { formatDate } from "../dates/format-date";
 import { colours } from "../tokens/tokens";
 
 const lineColours = {
@@ -204,11 +205,7 @@ const WeightGraph = ({
               yAxisId="bfp"
               orientation="right"
             />
-            <Tooltip
-              labelFormatter={(value) =>
-                new Date(value as string).toLocaleDateString("en-gb")
-              }
-            />
+            <Tooltip labelFormatter={(value) => formatDate(value as string)} />
             <Legend />
             {filters.weight && (
               <Line

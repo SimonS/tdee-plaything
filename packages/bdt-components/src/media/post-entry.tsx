@@ -1,4 +1,6 @@
 import type { JSX } from "react";
+import { Credits } from "../credits/credits";
+import { formatDate } from "../dates/format-date";
 import type { WPPost, WPTaxonomyTerm } from "@tdee/types/src/bdt";
 
 interface PostEntryProps {
@@ -12,14 +14,6 @@ function postPath(post: WPPost): string {
   return `/blog/${year}/${month}/${post.slug}/`;
 }
 
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 export const PostEntry = ({ post }: PostEntryProps): JSX.Element => {
   return (
     <article className="stack compressed">
@@ -27,7 +21,13 @@ export const PostEntry = ({ post }: PostEntryProps): JSX.Element => {
         <h2>
           <a href={postPath(post)}>{post.title}</a>
         </h2>
-        <time dateTime={post.date}>{formatDate(post.date)}</time>
+        <Credits
+          items={[
+            <time key="date" dateTime={post.date}>
+              {formatDate(post.date)}
+            </time>,
+          ]}
+        />
       </header>
       <div dangerouslySetInnerHTML={{ __html: post.excerpt }} />
       {post.categories.nodes.length > 0 && (

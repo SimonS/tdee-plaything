@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
 import FilmCalendar from "@components/interactions/films.tsx";
 import Films from "@components/media/films.tsx";
 
@@ -17,8 +18,8 @@ const data = aggregateFilms(groupFilmsByDate(allFilms));
 ---
 
 <BaseLayout title="Films I've seen recently">
+  <Masthead title="Films" />
   <div class="stack listing">
-    <h1>Films</h1>
     <p>
       These are films I've watched recently, as logged in <a
         href="https://letterboxd.com/simonscarfe/">Letterboxd</a

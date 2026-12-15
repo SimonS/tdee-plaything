@@ -1,3 +1,6 @@
+export type Spot =
+  "films" | "podcasts" | "activities" | "weigh-ins" | "spare-one" | "spare-two";
+
 const ink = "#0B0B0B";
 
 export const colours = {
