@@ -12,7 +12,7 @@ const FilmCalendar = ({
 }) => (
   <Calendar
     data={aggregated}
-    colour={colours.spotFilmsDeep}
+    shades={[colours.spotFilms, colours.spotFilmsDeep]}
     responsive={responsive}
     from={aggregated[0].day}
     to={aggregated[aggregated.length - 1].day}

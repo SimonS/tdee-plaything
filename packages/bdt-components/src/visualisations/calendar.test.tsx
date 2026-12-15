@@ -1,7 +1,9 @@
 import { render, fireEvent } from "@testing-library/react";
-import Calendar from "./calendar";
+import Color from "colorjs.io";
+import Calendar, { heatSteps } from "./calendar";
 import { colours } from "../tokens/tokens";
 import { asDomColour } from "../test-support/as-dom-colour";
+import { dayFills } from "../test-support/day-fills";
 
 it("renders the calendar", () => {
   const { container } = render(
@@ -9,7 +11,7 @@ it("renders the calendar", () => {
       data={[]}
       from={new Date("2020-01-01")}
       to={new Date("2022-01-01")}
-      colour="currentColor"
+      shades={["#FFCC00", "#A38300"]}
       responsive={false}
     />,
   );
@@ -24,7 +26,7 @@ it("fires onclick event", () => {
       data={[]}
       from={new Date("2020-01-01")}
       to={new Date("2022-01-01")}
-      colour="currentColor"
+      shades={["#FFCC00", "#A38300"]}
       responsive={false}
       onClick={mockFn}
     />,
@@ -49,7 +51,7 @@ it.each(data)(
         data={[]}
         from={new Date("2020-01-01")}
         to={new Date(`${2019 + years}-12-31`)}
-        colour="currentColor"
+        shades={["#FFCC00", "#A38300"]}
         responsive={false}
       />,
     );
@@ -67,7 +69,7 @@ it("labels the months in the text face and ink", () => {
       data={[]}
       from={new Date("2020-01-01")}
       to={new Date("2020-12-31")}
-      colour="currentColor"
+      shades={["#FFCC00", "#A38300"]}
       responsive={false}
     />,
   );
@@ -75,4 +77,75 @@ it("labels the months in the text face and ink", () => {
   const { fontFamily, fill } = getByText("Jun").style;
   expect(fontFamily).toBe("var(--face-text)");
   expect(fill).toBe(asDomColour(colours.ink));
+});
+
+it("fills empty days in the wash grey", () => {
+  const { container } = render(
+    <Calendar
+      data={[]}
+      from={new Date("2020-01-01")}
+      to={new Date("2020-12-31")}
+      shades={["#FFCC00", "#A38300"]}
+      responsive={false}
+    />,
+  );
+
+  expect(new Set(dayFills(container))).toEqual(
+    new Set([asDomColour(colours.wash)]),
+  );
+});
+
+it("shades days in the five heat steps", () => {
+  const { container } = render(
+    <Calendar
+      data={[1, 2, 3, 4, 5].map((value) => ({
+        day: `2020-01-0${value}`,
+        value,
+      }))}
+      from={new Date("2020-01-01")}
+      to={new Date("2020-12-31")}
+      shades={["#FFCC00", "#A38300"]}
+      responsive={false}
+    />,
+  );
+
+  expect(new Set(dayFills(container))).toEqual(
+    new Set(
+      [colours.wash, ...heatSteps("#FFCC00", "#A38300")].map(asDomColour),
+    ),
+  );
+});
+
+describe("heatSteps", () => {
+  const steps = heatSteps("#FFCC00", "#A38300");
+  const luminance = (colour: string) => new Color(colour).luminance;
+
+  it("starts at the spot", () => {
+    expect(asDomColour(steps[0])).toBe(asDomColour("#FFCC00"));
+  });
+
+  it("darkens step by step to beyond the deep shade", () => {
+    expect(steps).toHaveLength(5);
+    const luminances = steps.map(luminance);
+    expect(luminances).toEqual([...luminances].sort((a, b) => b - a));
+    expect(luminances[4]).toBeLessThan(luminance("#A38300"));
+  });
+});
+
+it("outlines months in the ground colour, so only the day grid shows", () => {
+  const { container } = render(
+    <Calendar
+      data={[]}
+      from={new Date("2020-01-01")}
+      to={new Date("2020-12-31")}
+      shades={["#FFCC00", "#A38300"]}
+      responsive={false}
+    />,
+  );
+
+  const outlines = Array.from(container.querySelectorAll("path")).map(
+    (month) => month.style.stroke,
+  );
+  expect(outlines.length).toBeGreaterThan(0);
+  expect(new Set(outlines)).toEqual(new Set([asDomColour(colours.ground)]));
 });

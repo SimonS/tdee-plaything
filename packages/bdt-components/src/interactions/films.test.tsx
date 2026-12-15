@@ -3,6 +3,7 @@ import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { films } from "../stores/films";
 import FilmCalendar from "./films";
 import { colours } from "../tokens/tokens";
+import { heatSteps } from "../visualisations/calendar";
 import { asDomColour } from "../test-support/as-dom-colour";
 import { dayFills } from "../test-support/day-fills";
 
@@ -45,13 +46,23 @@ it("loads the clicked day's films and selects that day", async () => {
   });
 });
 
-it("fills days with entries in the films deep shade", () => {
+it("shades days in the films heat steps", () => {
   const { container } = render(
     <FilmCalendar
-      aggregated={[{ day: "2022-01-01", value: 2 }]}
+      aggregated={[1, 2, 3, 4, 5].map((value) => ({
+        day: `2022-01-0${value}`,
+        value,
+      }))}
       responsive={false}
     />,
   );
 
-  expect(dayFills(container)).toContain(asDomColour(colours.spotFilmsDeep));
+  expect(new Set(dayFills(container))).toEqual(
+    new Set(
+      [
+        colours.wash,
+        ...heatSteps(colours.spotFilms, colours.spotFilmsDeep),
+      ].map(asDomColour),
+    ),
+  );
 });

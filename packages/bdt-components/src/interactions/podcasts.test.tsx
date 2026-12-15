@@ -3,6 +3,7 @@ import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { podcasts } from "../stores/podcasts";
 import PodcastCalendar from "./podcasts";
 import { colours } from "../tokens/tokens";
+import { heatSteps } from "../visualisations/calendar";
 import { asDomColour } from "../test-support/as-dom-colour";
 import { dayFills } from "../test-support/day-fills";
 
@@ -45,13 +46,23 @@ it("loads the clicked day's podcasts and selects that day", async () => {
   });
 });
 
-it("fills days with entries in the podcasts deep shade", () => {
+it("shades days in the podcasts heat steps", () => {
   const { container } = render(
     <PodcastCalendar
-      aggregated={[{ day: "2022-01-01", value: 2 }]}
+      aggregated={[1, 2, 3, 4, 5].map((value) => ({
+        day: `2022-01-0${value}`,
+        value,
+      }))}
       responsive={false}
     />,
   );
 
-  expect(dayFills(container)).toContain(asDomColour(colours.spotPodcastsDeep));
+  expect(new Set(dayFills(container))).toEqual(
+    new Set(
+      [
+        colours.wash,
+        ...heatSteps(colours.spotPodcasts, colours.spotPodcastsDeep),
+      ].map(asDomColour),
+    ),
+  );
 });

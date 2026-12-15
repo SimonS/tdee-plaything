@@ -4,6 +4,7 @@ export const colours = {
   ground: "#FFFFFF",
   ink,
   muted: "#55555A",
+  wash: "#EEEEEE",
 
   spotFilms: "#FFCC00",
   spotFilmsDeep: "#A38300",

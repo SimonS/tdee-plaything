@@ -12,7 +12,7 @@ const PodcastCalendar = ({
 }) => (
   <Calendar
     data={aggregated}
-    colour={colours.spotPodcastsDeep}
+    shades={[colours.spotPodcasts, colours.spotPodcastsDeep]}
     responsive={responsive}
     from={aggregated[0].day}
     to={aggregated[aggregated.length - 1].day}

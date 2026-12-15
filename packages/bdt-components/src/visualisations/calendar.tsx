@@ -5,24 +5,28 @@ import {
   Calendar as NivoCalendar,
   Datum,
 } from "@nivo/calendar";
+import { interpolateRgb, quantize } from "d3-interpolate";
 import { colours } from "../tokens/tokens";
 
 const theme = {
   text: { fontFamily: "var(--face-text)", fill: colours.ink },
 };
 
+export const heatSteps = (spot: string, deep: string): string[] =>
+  quantize(interpolateRgb(spot, interpolateRgb(deep, colours.ink)(0.5)), 5);
+
 const Calendar = ({
   data,
   from,
   to,
-  colour,
+  shades,
   responsive = true,
   onClick,
 }: {
   data: CalendarDatum[];
   from: Date | string;
   to: Date | string;
-  colour: string;
+  shades: [spot: string, deep: string];
   responsive?: boolean;
   onClick?: (
     datum: Datum,
@@ -41,11 +45,12 @@ const Calendar = ({
     from,
     to,
     margin: { top: 20, right: 0, bottom: 20, left: 20 },
-    monthBorderColor: colours.muted,
+    monthBorderColor: colours.ground,
     dayBorderWidth: 2,
     dayBorderColor: colours.ground,
-    emptyColor: colours.ground,
-    colors: [colour],
+    emptyColor: colours.wash,
+    colors: heatSteps(...shades),
+    minValue: 1,
     theme,
     onClick,
   };
