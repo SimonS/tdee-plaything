@@ -51,6 +51,8 @@ const Calendar = ({
     emptyColor: colours.wash,
     colors: heatSteps(...shades),
     minValue: 1,
+    // nivo's scale puts every day in the last step when min and max are equal.
+    maxValue: Math.max(2, ...data.map(({ value }) => value)),
     theme,
     onClick,
   };

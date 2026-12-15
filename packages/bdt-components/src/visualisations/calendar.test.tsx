@@ -98,7 +98,7 @@ it("fills empty days in the wash grey", () => {
 it("shades days in the five heat steps", () => {
   const { container } = render(
     <Calendar
-      data={[1, 2, 3, 4, 5].map((value) => ({
+      data={[1, 3, 5, 7, 9].map((value) => ({
         day: `2020-01-0${value}`,
         value,
       }))}
@@ -113,6 +113,22 @@ it("shades days in the five heat steps", () => {
     new Set(
       [colours.wash, ...heatSteps("#FFCC00", "#A38300")].map(asDomColour),
     ),
+  );
+});
+
+it("shades days in the spot when the busiest day has one entry", () => {
+  const { container } = render(
+    <Calendar
+      data={[{ day: "2020-01-01", value: 1 }]}
+      from={new Date("2020-01-01")}
+      to={new Date("2020-12-31")}
+      shades={["#FFCC00", "#A38300"]}
+      responsive={false}
+    />,
+  );
+
+  expect(new Set(dayFills(container))).toEqual(
+    new Set([colours.wash, "#FFCC00"].map(asDomColour)),
   );
 });
 
