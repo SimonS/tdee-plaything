@@ -1,6 +1,6 @@
 import css from "./tokens.css?raw";
 import { colours } from "./tokens";
-import { contrastRatio } from "../test-support/contrast";
+import Color from "colorjs.io";
 
 const customProperties = new Map(
   (css.match(/--[\w-]+:[^;]+;/g) ?? []).map((declaration) => {
@@ -43,6 +43,8 @@ describe("tokens", () => {
 });
 
 describe("palette contrast (WCAG)", () => {
+  const contrastRatio = (a: string, b: string): number =>
+    Color.contrast(a, b, "WCAG21");
   const colour = (key: string): string =>
     (colours as Record<string, string>)[key];
   const spots = Object.keys(colours).filter(
