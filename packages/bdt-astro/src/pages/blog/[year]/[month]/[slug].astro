@@ -2,7 +2,7 @@
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { Credits } from "@components/credits/credits";
-import { formatDate } from "@components/dates/format-date";
+import { PublishedDate } from "@components/dates/published-date";
 import getAllPosts from "@wp-fetcher/getAllPosts";
 import type { WPPost } from "@tdee/types/src/bdt";
 
@@ -30,7 +30,7 @@ const { post } = Astro.props as { post: WPPost };
 
   <Masthead title={post.title} />
   <article class="stack">
-    <Credits items={[<time datetime={post.date}>{formatDate(post.date)}</time>]} />
+    <Credits items={[<PublishedDate date={post.date} />]} />
     {post.categories.nodes.length > 0 && (
       <ul class="categories">
         {post.categories.nodes.map((cat) => (

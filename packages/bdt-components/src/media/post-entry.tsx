@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
-import { formatDate } from "../dates/format-date";
+import { PublishedDate } from "../dates/published-date";
 import type { WPPost, WPTaxonomyTerm } from "@tdee/types/src/bdt";
 
 interface PostEntryProps {
@@ -21,13 +21,7 @@ export const PostEntry = ({ post }: PostEntryProps): JSX.Element => {
         <h2>
           <a href={postPath(post)}>{post.title}</a>
         </h2>
-        <Credits
-          items={[
-            <time key="date" dateTime={post.date}>
-              {formatDate(post.date)}
-            </time>,
-          ]}
-        />
+        <Credits items={[<PublishedDate key="date" date={post.date} />]} />
       </header>
       <div dangerouslySetInnerHTML={{ __html: post.excerpt }} />
       {post.categories.nodes.length > 0 && (

@@ -10,7 +10,6 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { format } from "date-fns";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { formatDate } from "../dates/format-date";
@@ -97,7 +96,7 @@ const WeightGraph = ({
           <input
             type="text"
             id="date-from"
-            value={range?.from ? format(range?.from, "dd/MM/yyyy") : ""}
+            value={range?.from ? formatDate(range.from) : ""}
             readOnly
           />
         </div>
@@ -106,7 +105,7 @@ const WeightGraph = ({
           <input
             type="text"
             id="date-to"
-            value={range?.to ? format(range?.to, "dd/MM/yyyy") : ""}
+            value={range?.to ? formatDate(range.to) : ""}
             readOnly
           />
         </div>
@@ -205,7 +204,7 @@ const WeightGraph = ({
               yAxisId="bfp"
               orientation="right"
             />
-            <Tooltip labelFormatter={(value) => formatDate(value as string)} />
+            <Tooltip labelFormatter={(value) => formatDate(value as number)} />
             <Legend />
             {filters.weight && (
               <Line

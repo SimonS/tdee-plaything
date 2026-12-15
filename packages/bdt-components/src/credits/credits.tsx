@@ -1,5 +1,5 @@
 import { Fragment, type JSX, type ReactNode } from "react";
-import { credits } from "./credits.module.css";
+import { credits } from "../typography/credits.module.css";
 
 const isPresent = (item: ReactNode): boolean =>
   item !== undefined && item !== null && item !== false && item !== "";

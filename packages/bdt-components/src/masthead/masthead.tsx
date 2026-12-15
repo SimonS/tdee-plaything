@@ -1,5 +1,5 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
-import type { Spot } from "../tokens/tokens";
+import { onSpotColour, spotColour, type Spot } from "../tokens/tokens";
 import * as styles from "./masthead.module.css";
 
 type MastheadProps = {
@@ -11,8 +11,8 @@ type MastheadProps = {
 
 const spotColours = (spot: Spot) =>
   ({
-    "--masthead-spot": `var(--spot-${spot})`,
-    "--masthead-on": `var(--spot-${spot}-on)`,
+    "--masthead-spot": spotColour(spot),
+    "--masthead-on": onSpotColour(spot),
   }) as CSSProperties;
 
 export const Masthead = ({

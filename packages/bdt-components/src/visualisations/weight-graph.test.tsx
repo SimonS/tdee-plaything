@@ -271,8 +271,8 @@ describe("date selector", () => {
       />,
     );
 
-    expect(getByLabelText("From")).toHaveValue("02/01/2020");
-    expect(getByLabelText("To")).toHaveValue("05/01/2020");
+    expect(getByLabelText("From")).toHaveValue("Thu 2 Jan 2020");
+    expect(getByLabelText("To")).toHaveValue("Sun 5 Jan 2020");
   });
 
   it("date selector focused on current month", () => {
@@ -313,8 +313,8 @@ describe("date selector", () => {
     fireEvent.click(getByText("1"));
     fireEvent.click(getByText("16"));
 
-    expect(getByLabelText("From")).toHaveValue("01/01/2020");
-    expect(getByLabelText("To")).toHaveValue("16/01/2020");
+    expect(getByLabelText("From")).toHaveValue("Wed 1 Jan 2020");
+    expect(getByLabelText("To")).toHaveValue("Thu 16 Jan 2020");
   });
 
   it("hides date selector initially", () => {

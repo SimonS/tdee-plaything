@@ -5,7 +5,7 @@ const enGB = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-export const formatDate = (date: Date | string): string => {
+export const formatDate = (date: Date | string | number): string => {
   const parts = enGB.formatToParts(new Date(date));
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((p) => p.type === type)?.value ?? "";

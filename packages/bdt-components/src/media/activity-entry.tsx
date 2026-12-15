@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
-import { formatDate } from "../dates/format-date";
+import { PublishedDate } from "../dates/published-date";
 import { Activity } from "@tdee/types/src/bdt";
 import { RoutePreview } from "./RoutePreview";
 
@@ -32,13 +32,7 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
             <Credits
               items={[
                 activity.activityType,
-                <time
-                  key="date"
-                  className="dt-published"
-                  dateTime={activity.startDateLocalIso}
-                >
-                  {formatDate(activity.startDateLocalIso)}
-                </time>,
+                <PublishedDate key="date" date={activity.startDateLocalIso} />,
                 activity.distanceMeters
                   ? formatDistance(activity.distanceMeters)
                   : undefined,

@@ -1,47 +1,43 @@
 import type { CSSProperties, JSX } from "react";
-import { credits } from "../credits/credits.module.css";
+import { spotColour, type Spot } from "../tokens/tokens";
+import { credits } from "../typography/credits.module.css";
 import { mainMenu, square } from "./nav.module.css";
 
 export type Section =
   "everything" | "films" | "podcasts" | "activities" | "weigh-ins" | "now";
 
+type Mark = Spot | "ink" | "muted";
+
+const markColour = (mark: Mark): string =>
+  mark === "ink" || mark === "muted" ? `var(--${mark})` : spotColour(mark);
+
 const sections: {
   section: Section;
   path: string;
   label: string;
-  colour: string;
+  mark: Mark;
 }[] = [
-  {
-    section: "everything",
-    path: "lifelog",
-    label: "Everything",
-    colour: "var(--ink)",
-  },
-  {
-    section: "films",
-    path: "films",
-    label: "Films",
-    colour: "var(--spot-films)",
-  },
+  { section: "everything", path: "lifelog", label: "Everything", mark: "ink" },
+  { section: "films", path: "films", label: "Films", mark: "films" },
   {
     section: "podcasts",
     path: "podcasts",
     label: "Podcasts",
-    colour: "var(--spot-podcasts)",
+    mark: "podcasts",
   },
   {
     section: "activities",
     path: "activities",
     label: "Activities",
-    colour: "var(--spot-activities)",
+    mark: "activities",
   },
   {
     section: "weigh-ins",
     path: "weight",
     label: "Weigh ins",
-    colour: "var(--spot-weigh-ins)",
+    mark: "weigh-ins",
   },
-  { section: "now", path: "now", label: "Now", colour: "var(--muted)" },
+  { section: "now", path: "now", label: "Now", mark: "muted" },
 ];
 
 export const sectionFor = (pathname: string): Section | undefined => {
@@ -52,12 +48,12 @@ export const sectionFor = (pathname: string): Section | undefined => {
 export const Nav = ({ current }: { current?: Section }): JSX.Element => (
   <nav className={mainMenu} aria-label="Sections">
     <ul>
-      {sections.map(({ section, path, label, colour }) => (
+      {sections.map(({ section, path, label, mark }) => (
         <li key={section}>
           <a
             href={`/${path}/`}
             aria-current={section === current ? "page" : undefined}
-            style={{ "--nav-spot": colour } as CSSProperties}
+            style={{ "--nav-spot": markColour(mark) } as CSSProperties}
           >
             <span className={square} aria-hidden="true" />
             <span className={credits}>{label}</span>

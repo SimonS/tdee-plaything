@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { ActivityEntry } from "./activity-entry";
 
 const baseActivity = {
@@ -30,8 +30,8 @@ describe("ActivityEntry distance display", () => {
   });
 
   it("leaves the distance out of the credits when distanceMeters is not provided", () => {
-    const { container } = render(<ActivityEntry activity={baseActivity} />);
-    expect(container.querySelector(".credits")).toHaveTextContent(
+    render(<ActivityEntry activity={baseActivity} />);
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Run · Sun 5 May 2024$/,
     );
   });
@@ -76,7 +76,7 @@ describe("ActivityEntry time display", () => {
         }}
       />,
     );
-    expect(container.querySelector(".credits")).toHaveTextContent(
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Run · Sun 5 May 2024 · 5.00 km · 25:00$/,
     );
     expect(container.querySelector("dl")).toBeNull();
