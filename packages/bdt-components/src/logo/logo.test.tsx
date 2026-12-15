@@ -1,45 +1,72 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import Logo from "./logo";
-import { highlighted } from "./logo.module.css";
+import { solid } from "./logo.module.css";
 
-describe("Logo component", () => {
-  it("highlights the correct word when appropriate", () => {
-    const { getByText } = render(<Logo highlight="Breakfast" />);
-    expect(getByText("Breakfast")).toHaveClass(highlighted);
+const renderAt = (time: string) => {
+  vi.setSystemTime(new Date(`2026-12-13T${time}:00`));
+  render(<Logo />);
+};
+
+describe("Logo", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
   });
 
-  it("doesn't highlight other words", () => {
-    const { getByText } = render(<Logo highlight="Dinner" />);
-    expect(getByText("Breakfast")).not.toHaveClass(highlighted);
-    expect(getByText("Tea")).not.toHaveClass(highlighted);
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("highlights breakfast if morning by default", () => {
-    vi.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 9);
+  it("fills in breakfast at 07:40", () => {
+    renderAt("07:40");
 
-    const { getByText } = render(<Logo />);
-
-    expect(getByText("Breakfast")).toHaveClass(highlighted);
+    expect(screen.getByText("Breakfast")).toHaveClass(solid);
+    expect(screen.getByText("Dinner")).not.toHaveClass(solid);
+    expect(screen.getByText("Tea")).not.toHaveClass(solid);
   });
 
-  it("highlights dinner at the correct time", () => {
-    vi.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 12);
+  it("fills in dinner at 13:05", () => {
+    renderAt("13:05");
 
-    const { getByText } = render(<Logo />);
-
-    expect(getByText("Dinner")).toHaveClass(highlighted);
+    expect(screen.getByText("Breakfast")).not.toHaveClass(solid);
+    expect(screen.getByText("Dinner")).toHaveClass(solid);
+    expect(screen.getByText("Tea")).not.toHaveClass(solid);
   });
 
-  it("highlights tea at the correct time", () => {
-    vi.spyOn(Date.prototype, "getHours").mockImplementationOnce(() => 18);
+  it("fills in tea at 18:30", () => {
+    renderAt("18:30");
 
-    const { getByText } = render(<Logo />);
-
-    expect(getByText("Tea")).toHaveClass(highlighted);
+    expect(screen.getByText("Breakfast")).not.toHaveClass(solid);
+    expect(screen.getByText("Dinner")).not.toHaveClass(solid);
+    expect(screen.getByText("Tea")).toHaveClass(solid);
   });
+
+  it.each([
+    ["00:30", "Breakfast"],
+    ["10:59", "Breakfast"],
+    ["11:00", "Dinner"],
+    ["16:59", "Dinner"],
+    ["17:00", "Tea"],
+    ["23:59", "Tea"],
+  ])("at %s fills in %s", (time, meal) => {
+    renderAt(time);
+
+    expect(screen.getByText(meal)).toHaveClass(solid);
+  });
+
+  it.each(["07:40", "13:05", "18:30"])(
+    "is named Breakfast Dinner Tea at %s",
+    (time) => {
+      renderAt(time);
+
+      expect(
+        screen.getByRole("link", { name: "Breakfast Dinner Tea" }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it("links to the homepage", () => {
-    const { getByText } = render(<Logo />);
-    expect(getByText("Breakfast").closest("a")).toHaveAttribute("href", "/");
+    renderAt("07:40");
+
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/");
   });
 });

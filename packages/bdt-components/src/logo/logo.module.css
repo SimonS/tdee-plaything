@@ -1,21 +1,26 @@
 .logo {
-  border-bottom: 4px var(--ink) solid;
   display: block;
-  font-size: var(--type-logo);
-  max-width: 3.35em;
-  padding-bottom: var(--s1);
   text-decoration: none;
+  width: fit-content;
 }
 
 .logo * {
-  color: var(--muted);
+  color: transparent;
+  display: block;
   font-family: var(--face-display);
   font-size: var(--type-logo);
-  line-height: 1;
+  line-height: 0.86;
   text-transform: uppercase;
-  overflow-wrap: break-word;
+  transition: color 300ms ease-in;
+  -webkit-text-stroke: 1px var(--ink);
 }
 
-.logo .highlighted {
+.logo .solid {
   color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo * {
+    transition: none;
+  }
 }

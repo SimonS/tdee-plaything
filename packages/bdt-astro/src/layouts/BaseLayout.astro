@@ -1,6 +1,6 @@
 ---
 import Nav, { sectionFor } from "@components/nav/nav";
-import { AstroLogo } from "../components/AstroLogo";
+import Logo from "@components/logo/logo";
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
 
@@ -28,7 +28,7 @@ const section = sectionFor(Astro.url.pathname);
   <body>
     <div class="shell">
       <header class="site-header">
-        <AstroLogo client:load />
+        <Logo client:load transition:persist />
         <Nav current={section} />
       </header>
       <main>
