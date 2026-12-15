@@ -1,0 +1,50 @@
+:root {
+  --ground: #ffffff;
+  --ink: #0b0b0b;
+  --muted: #55555a;
+  --wash: #eeeeee;
+
+  --spot-films: #ffcc00;
+  --spot-films-deep: #a38300;
+  --spot-films-on: var(--ink);
+  --spot-podcasts: #00a3e0;
+  --spot-podcasts-deep: #0090c6;
+  --spot-podcasts-on: var(--ink);
+  --spot-activities: #ff3d9a;
+  --spot-activities-deep: #ff1e8a;
+  --spot-activities-on: var(--ink);
+  --spot-weigh-ins: #7ab800;
+  --spot-weigh-ins-deep: #629400;
+  --spot-weigh-ins-on: var(--ink);
+  --spot-spare-one: #ff6a13;
+  --spot-spare-one-deep: #e95600;
+  --spot-spare-one-on: var(--ink);
+  --spot-spare-two: #9b8cff;
+  --spot-spare-two-deep: #806dff;
+  --spot-spare-two-on: var(--ink);
+
+  --shadow: 0px 3px 8px rgba(0, 0, 0, 0.24);
+
+  --face-display: var(--font-league-gothic);
+  --face-text: var(--font-archivo);
+  --face-flourish: var(--font-bodoni-moda);
+
+  --type-masthead: clamp(5rem, 0.62rem + 17.98vw, 15rem);
+  --type-numeral: clamp(4rem, 1.81rem + 8.99vw, 9rem);
+  --type-figure: clamp(2.5rem, 1.51rem + 4.04vw, 4.75rem);
+  --type-headline: clamp(2rem, 1.12rem + 3.6vw, 4rem);
+  --type-logo: clamp(1.875rem, 1.6rem + 1.12vw, 2.5rem);
+  --type-lede: clamp(1.25rem, 1.09rem + 0.67vw, 1.625rem);
+  --type-body: clamp(1rem, 0.97rem + 0.11vw, 1.0625rem);
+
+  --credits-size: 0.75rem;
+  --credits-stretch: 125%;
+  --credits-tracking: 0.12em;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --credits-stretch: 110%;
+    --credits-tracking: 0.08em;
+  }
+}

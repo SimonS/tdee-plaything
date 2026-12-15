@@ -12,9 +12,24 @@ export default defineConfig ({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Actor',
-      cssVariable: '--font-actor',
-      fallbacks: ['sans-serif'],
+      name: 'League Gothic',
+      cssVariable: '--font-league-gothic',
+      styles: ['normal'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Archivo',
+      cssVariable: '--font-archivo',
+      weights: ['400 700'],
+      styles: ['normal'],
+      options: { experimental: { variableAxis: { wdth: [[62, 125]] } } },
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Bodoni Moda',
+      cssVariable: '--font-bodoni-moda',
+      styles: ['italic'],
+      fallbacks: ['serif'],
     },
   ],
 });

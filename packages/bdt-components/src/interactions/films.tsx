@@ -1,6 +1,7 @@
 import { CalendarDatum } from "@nivo/calendar";
 import Calendar from "../visualisations/calendar";
 import { films } from "../stores/films";
+import { colours } from "../tokens/tokens";
 
 const FilmCalendar = ({
   aggregated,
@@ -11,6 +12,7 @@ const FilmCalendar = ({
 }) => (
   <Calendar
     data={aggregated}
+    shades={[colours.spotFilms, colours.spotFilmsDeep]}
     responsive={responsive}
     from={aggregated[0].day}
     to={aggregated[aggregated.length - 1].day}

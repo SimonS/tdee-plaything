@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react";
 import WeightGraph from "./weight-graph";
+import { colours } from "../tokens/tokens";
 import { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
 
 vi.mock("recharts", async (importOriginal) => {
@@ -423,5 +424,24 @@ describe("line picker", () => {
 
     expect(hasLegendText(container, "weight")).toBeFalsy();
     expect(hasLegendText(container, "weightTrend")).toBeFalsy();
+  });
+});
+
+describe("line colours", () => {
+  it("draws weight, trend and body fat in their own colours", () => {
+    const { getByLabelText, container } = render(
+      <WeightGraph weighins={generateWeighins(10)} responsive={false} />,
+    );
+
+    fireEvent.click(getByLabelText("Bodyfat"));
+
+    const strokes = Array.from(
+      container.querySelectorAll(".recharts-line path.recharts-line-curve"),
+    ).map((line) => line.getAttribute("stroke"));
+    expect(strokes).toEqual([
+      colours.spotWeighInsDeep,
+      colours.muted,
+      colours.spotSpareOneDeep,
+    ]);
   });
 });

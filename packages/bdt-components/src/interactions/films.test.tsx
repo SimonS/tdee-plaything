@@ -2,6 +2,8 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { films } from "../stores/films";
 import FilmCalendar from "./films";
+import { colours } from "../tokens/tokens";
+import { dayFills, heatmapFills, risingCounts } from "../test-support/heatmap";
 
 const fetchMock = stubFetch();
 
@@ -40,4 +42,14 @@ it("loads the clicked day's films and selects that day", async () => {
     status: "loaded",
     entries: [{ title: "Film #1" }],
   });
+});
+
+it("shades days in the films heat steps", () => {
+  const { container } = render(
+    <FilmCalendar aggregated={risingCounts(2022)} responsive={false} />,
+  );
+
+  expect(dayFills(container)).toEqual(
+    heatmapFills(colours.spotFilms, colours.spotFilmsDeep),
+  );
 });

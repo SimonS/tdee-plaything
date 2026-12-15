@@ -5,20 +5,32 @@ import {
   Calendar as NivoCalendar,
   Datum,
 } from "@nivo/calendar";
-import { BDT_RED, BDT_YELLOW } from "../media/colours";
+import { interpolateRgb, quantize } from "d3-interpolate";
+import { colours } from "../tokens/tokens";
 
-const gradients = [BDT_YELLOW, "#daa525", "#d27d01", "#c75100", BDT_RED];
+const theme = {
+  text: { fontFamily: "var(--face-text)", fill: colours.ink },
+};
+
+const heatStepCount = 5;
+
+export const heatSteps = (spot: string, deep: string): string[] => {
+  const darkest = interpolateRgb(deep, colours.ink)(0.5);
+  return quantize(interpolateRgb(spot, darkest), heatStepCount);
+};
 
 const Calendar = ({
   data,
   from,
   to,
+  shades,
   responsive = true,
   onClick,
 }: {
   data: CalendarDatum[];
   from: Date | string;
   to: Date | string;
+  shades: [spot: string, deep: string];
   responsive?: boolean;
   onClick?: (
     datum: Datum,
@@ -32,6 +44,22 @@ const Calendar = ({
   // this gives a crude approximation of the height. It's not perfect.
   // will need adjusting if and when we modify the sizing.
   const height = yearsToDisplay * baseSize - (yearsToDisplay - 1) * 10;
+  const calendarProps = {
+    data,
+    from,
+    to,
+    margin: { top: 20, right: 0, bottom: 20, left: 20 },
+    monthBorderColor: colours.ground,
+    dayBorderWidth: 2,
+    dayBorderColor: colours.ground,
+    emptyColor: colours.wash,
+    colors: heatSteps(...shades),
+    minValue: 1,
+    // nivo's scale puts every day in the last step when min and max are equal.
+    maxValue: Math.max(2, ...data.map(({ value }) => value)),
+    theme,
+    onClick,
+  };
 
   return (
     <div
@@ -42,33 +70,9 @@ const Calendar = ({
       data-testid="calendar-root"
     >
       {responsive ? (
-        <ResponsiveCalendar
-          data={data}
-          from={from}
-          to={to}
-          margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor="#fff"
-          dayBorderWidth={2}
-          dayBorderColor="#ffffff"
-          emptyColor="#eeeeee"
-          colors={gradients}
-          onClick={onClick}
-        />
+        <ResponsiveCalendar {...calendarProps} />
       ) : (
-        <NivoCalendar
-          data={data}
-          from={from}
-          to={to}
-          height={600}
-          width={600}
-          margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor="#fff"
-          dayBorderWidth={2}
-          dayBorderColor="#ffffff"
-          emptyColor="#eeeeee"
-          colors={gradients}
-          onClick={onClick}
-        />
+        <NivoCalendar {...calendarProps} height={600} width={600} />
       )}
     </div>
   );

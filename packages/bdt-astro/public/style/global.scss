@@ -16,14 +16,18 @@
 }
 
 * {
-  background-color: #f7f5e8;
+  background-color: var(--ground);
   box-sizing: border-box;
-  color: #050704;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  font-size: var(--s0);
+  color: var(--ink);
+  font-family: var(--face-text);
+  font-size: var(--type-body);
   margin: 0;
   padding: 0;
+}
+
+html {
+  accent-color: var(--ink);
+  font-size: 100%;
 }
 
 body {
@@ -44,11 +48,12 @@ img {
 
 a,
 button {
-  color: #b81007;
+  color: var(--ink);
 }
 
-a:visited {
-  color: #345693;
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 nav button {
@@ -59,26 +64,26 @@ nav button {
 h1,
 h2,
 h3 {
-  font-family: var(--font-actor);
   margin: 0;
   padding: 0;
 }
 
 h1 {
-  font-size: var(--s3);
-  line-height: 1;
+  font-family: var(--face-display);
+  font-size: var(--type-headline);
+  font-weight: 400;
+  line-height: 0.9;
+  text-transform: uppercase;
 }
 
-h2 {
-  font-size: var(--s2);
-}
-
-.listing h2 {
-  font-size: var(--s1);
+h2,
+h3 {
+  font-size: var(--type-lede);
+  font-weight: 700;
 }
 
 .selected-media h2 {
-  border-bottom: 2px #dfcc4c solid;
+  border-bottom: 2px var(--ink) solid;
   padding-bottom: var(--s0);
 }
 
@@ -89,13 +94,9 @@ h2 {
   justify-content: center;
 }
 
-h3 {
-  font-size: var(--s1);
-}
-
 p,
 li {
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 li {
@@ -115,7 +116,6 @@ dl {
 }
 
 dt {
-  font-weight: bold;
   grid-column: 1;
 }
 
@@ -124,7 +124,7 @@ dd {
 }
 
 footer {
-  border-top: 4px #dfcc4c solid;
+  border-top: 4px var(--ink) solid;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -133,14 +133,15 @@ footer {
   text-align: right;
 }
 
-footer * {
-  font-size: var(--s-1);
-}
-
-/* SVG overrides for recharts */
+dt,
+footer *,
 .recharts-cartesian-axis-tick-value tspan {
-  fill: #050704;
-  font-size: var(--s-1);
+  fill: var(--ink);
+  font-size: var(--credits-size);
+  font-stretch: var(--credits-stretch);
+  font-weight: 700;
+  letter-spacing: var(--credits-tracking);
+  text-transform: uppercase;
 }
 
 /* datepicker form */
@@ -182,12 +183,19 @@ footer * {
   flex: 1;
 }
 
+.rdp-root {
+  --rdp-accent-color: var(--ink);
+  --rdp-accent-background-color: var(--spot-weigh-ins);
+  --rdp-range_start-color: var(--ground);
+  --rdp-range_end-color: var(--ground);
+}
+
 .rdp {
   position: absolute;
   z-index: 1;
   top: 20px;
   right: -15px;
-  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  box-shadow: var(--shadow);
 }
 
 .picker {

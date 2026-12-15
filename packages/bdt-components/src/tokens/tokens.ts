@@ -1,0 +1,27 @@
+const ink = "#0B0B0B";
+
+export const colours = {
+  ground: "#FFFFFF",
+  ink,
+  muted: "#55555A",
+  wash: "#EEEEEE",
+
+  spotFilms: "#FFCC00",
+  spotFilmsDeep: "#A38300",
+  spotFilmsOn: ink,
+  spotPodcasts: "#00A3E0",
+  spotPodcastsDeep: "#0090C6",
+  spotPodcastsOn: ink,
+  spotActivities: "#FF3D9A",
+  spotActivitiesDeep: "#FF1E8A",
+  spotActivitiesOn: ink,
+  spotWeighIns: "#7AB800",
+  spotWeighInsDeep: "#629400",
+  spotWeighInsOn: ink,
+  spotSpareOne: "#FF6A13",
+  spotSpareOneDeep: "#E95600",
+  spotSpareOneOn: ink,
+  spotSpareTwo: "#9B8CFF",
+  spotSpareTwoDeep: "#806DFF",
+  spotSpareTwoOn: ink,
+} as const;

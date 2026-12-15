@@ -2,6 +2,8 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { podcasts } from "../stores/podcasts";
 import PodcastCalendar from "./podcasts";
+import { colours } from "../tokens/tokens";
+import { dayFills, heatmapFills, risingCounts } from "../test-support/heatmap";
 
 const fetchMock = stubFetch();
 
@@ -40,4 +42,14 @@ it("loads the clicked day's podcasts and selects that day", async () => {
     status: "loaded",
     entries: [{ title: "Podcast #1" }],
   });
+});
+
+it("shades days in the podcasts heat steps", () => {
+  const { container } = render(
+    <PodcastCalendar aggregated={risingCounts(2022)} responsive={false} />,
+  );
+
+  expect(dayFills(container)).toEqual(
+    heatmapFills(colours.spotPodcasts, colours.spotPodcastsDeep),
+  );
 });
