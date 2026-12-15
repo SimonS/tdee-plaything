@@ -2,14 +2,11 @@
   --space: 1.75rem;
   display: flex;
   flex-direction: column;
+  gap: var(--space);
   justify-content: flex-start;
   border-bottom: 0;
 }
 
-.stack > * + * {
-  margin-top: var(--space);
-}
-
-.compressed > * + * {
-  margin-top: var(--s1);
+.compressed {
+  --space: var(--s1);
 }
