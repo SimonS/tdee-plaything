@@ -1,36 +1,38 @@
+import { ComponentProps } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import Color from "colorjs.io";
 import Calendar, { heatSteps } from "./calendar";
 import { colours } from "../tokens/tokens";
 import { asDomColour } from "../test-support/as-dom-colour";
-import { dayFills } from "../test-support/day-fills";
+import { dayFills, heatmapFills, risingCounts } from "../test-support/heatmap";
 
-it("renders the calendar", () => {
-  const { container } = render(
+const spot = "#FFCC00";
+const deep = "#A38300";
+
+const renderCalendar = (props: Partial<ComponentProps<typeof Calendar>> = {}) =>
+  render(
     <Calendar
       data={[]}
       from={new Date("2020-01-01")}
-      to={new Date("2022-01-01")}
-      shades={["#FFCC00", "#A38300"]}
+      to={new Date("2020-12-31")}
+      shades={[spot, deep]}
       responsive={false}
+      {...props}
     />,
   );
+
+it("renders the calendar", () => {
+  const { container } = renderCalendar({ to: new Date("2022-01-01") });
 
   expect(container).toHaveTextContent("Jun");
 });
 
 it("fires onclick event", () => {
   const mockFn = vi.fn();
-  const { container } = render(
-    <Calendar
-      data={[]}
-      from={new Date("2020-01-01")}
-      to={new Date("2022-01-01")}
-      shades={["#FFCC00", "#A38300"]}
-      responsive={false}
-      onClick={mockFn}
-    />,
-  );
+  const { container } = renderCalendar({
+    to: new Date("2022-01-01"),
+    onClick: mockFn,
+  });
 
   const firstDate = container.querySelector("g rect");
 
@@ -46,15 +48,9 @@ const data = [
 it.each(data)(
   "when there are %i years in the calendar, height is %ipx",
   (years, height) => {
-    const { getByTestId } = render(
-      <Calendar
-        data={[]}
-        from={new Date("2020-01-01")}
-        to={new Date(`${2019 + years}-12-31`)}
-        shades={["#FFCC00", "#A38300"]}
-        responsive={false}
-      />,
-    );
+    const { getByTestId } = renderCalendar({
+      to: new Date(`${2019 + years}-12-31`),
+    });
 
     expect(getByTestId("calendar-root")).toHaveStyle({
       height: `${height}px`,
@@ -64,15 +60,7 @@ it.each(data)(
 );
 
 it("labels the months in the text face and ink", () => {
-  const { getByText } = render(
-    <Calendar
-      data={[]}
-      from={new Date("2020-01-01")}
-      to={new Date("2020-12-31")}
-      shades={["#FFCC00", "#A38300"]}
-      responsive={false}
-    />,
-  );
+  const { getByText } = renderCalendar();
 
   const { fontFamily, fill } = getByText("Jun").style;
   expect(fontFamily).toBe("var(--face-text)");
@@ -80,84 +68,45 @@ it("labels the months in the text face and ink", () => {
 });
 
 it("fills empty days in the wash grey", () => {
-  const { container } = render(
-    <Calendar
-      data={[]}
-      from={new Date("2020-01-01")}
-      to={new Date("2020-12-31")}
-      shades={["#FFCC00", "#A38300"]}
-      responsive={false}
-    />,
-  );
+  const { container } = renderCalendar();
 
-  expect(new Set(dayFills(container))).toEqual(
-    new Set([asDomColour(colours.wash)]),
-  );
+  expect(dayFills(container)).toEqual(new Set([asDomColour(colours.wash)]));
 });
 
 it("shades days in the five heat steps", () => {
-  const { container } = render(
-    <Calendar
-      data={[1, 3, 5, 7, 9].map((value) => ({
-        day: `2020-01-0${value}`,
-        value,
-      }))}
-      from={new Date("2020-01-01")}
-      to={new Date("2020-12-31")}
-      shades={["#FFCC00", "#A38300"]}
-      responsive={false}
-    />,
-  );
+  const { container } = renderCalendar({ data: risingCounts(2020) });
 
-  expect(new Set(dayFills(container))).toEqual(
-    new Set(
-      [colours.wash, ...heatSteps("#FFCC00", "#A38300")].map(asDomColour),
-    ),
-  );
+  expect(dayFills(container)).toEqual(heatmapFills(spot, deep));
 });
 
 it("shades days in the spot when the busiest day has one entry", () => {
-  const { container } = render(
-    <Calendar
-      data={[{ day: "2020-01-01", value: 1 }]}
-      from={new Date("2020-01-01")}
-      to={new Date("2020-12-31")}
-      shades={["#FFCC00", "#A38300"]}
-      responsive={false}
-    />,
-  );
+  const { container } = renderCalendar({
+    data: [{ day: "2020-01-01", value: 1 }],
+  });
 
-  expect(new Set(dayFills(container))).toEqual(
-    new Set([colours.wash, "#FFCC00"].map(asDomColour)),
+  expect(dayFills(container)).toEqual(
+    new Set([colours.wash, spot].map(asDomColour)),
   );
 });
 
 describe("heatSteps", () => {
-  const steps = heatSteps("#FFCC00", "#A38300");
+  const steps = heatSteps(spot, deep);
   const luminance = (colour: string) => new Color(colour).luminance;
 
   it("starts at the spot", () => {
-    expect(asDomColour(steps[0])).toBe(asDomColour("#FFCC00"));
+    expect(asDomColour(steps[0])).toBe(asDomColour(spot));
   });
 
   it("darkens step by step to beyond the deep shade", () => {
     expect(steps).toHaveLength(5);
     const luminances = steps.map(luminance);
     expect(luminances).toEqual([...luminances].sort((a, b) => b - a));
-    expect(luminances[4]).toBeLessThan(luminance("#A38300"));
+    expect(luminances[4]).toBeLessThan(luminance(deep));
   });
 });
 
 it("outlines months in the ground colour, so only the day grid shows", () => {
-  const { container } = render(
-    <Calendar
-      data={[]}
-      from={new Date("2020-01-01")}
-      to={new Date("2020-12-31")}
-      shades={["#FFCC00", "#A38300"]}
-      responsive={false}
-    />,
-  );
+  const { container } = renderCalendar();
 
   const outlines = Array.from(container.querySelectorAll("path")).map(
     (month) => month.style.stroke,

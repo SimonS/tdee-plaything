@@ -12,8 +12,12 @@ const theme = {
   text: { fontFamily: "var(--face-text)", fill: colours.ink },
 };
 
-export const heatSteps = (spot: string, deep: string): string[] =>
-  quantize(interpolateRgb(spot, interpolateRgb(deep, colours.ink)(0.5)), 5);
+const heatStepCount = 5;
+
+export const heatSteps = (spot: string, deep: string): string[] => {
+  const darkest = interpolateRgb(deep, colours.ink)(0.5);
+  return quantize(interpolateRgb(spot, darkest), heatStepCount);
+};
 
 const Calendar = ({
   data,

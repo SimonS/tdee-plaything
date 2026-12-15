@@ -3,9 +3,7 @@ import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { podcasts } from "../stores/podcasts";
 import PodcastCalendar from "./podcasts";
 import { colours } from "../tokens/tokens";
-import { heatSteps } from "../visualisations/calendar";
-import { asDomColour } from "../test-support/as-dom-colour";
-import { dayFills } from "../test-support/day-fills";
+import { dayFills, heatmapFills, risingCounts } from "../test-support/heatmap";
 
 const fetchMock = stubFetch();
 
@@ -48,21 +46,10 @@ it("loads the clicked day's podcasts and selects that day", async () => {
 
 it("shades days in the podcasts heat steps", () => {
   const { container } = render(
-    <PodcastCalendar
-      aggregated={[1, 2, 3, 4, 5].map((value) => ({
-        day: `2022-01-0${value}`,
-        value,
-      }))}
-      responsive={false}
-    />,
+    <PodcastCalendar aggregated={risingCounts(2022)} responsive={false} />,
   );
 
-  expect(new Set(dayFills(container))).toEqual(
-    new Set(
-      [
-        colours.wash,
-        ...heatSteps(colours.spotPodcasts, colours.spotPodcastsDeep),
-      ].map(asDomColour),
-    ),
+  expect(dayFills(container)).toEqual(
+    heatmapFills(colours.spotPodcasts, colours.spotPodcastsDeep),
   );
 });
