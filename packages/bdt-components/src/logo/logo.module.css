@@ -2,8 +2,7 @@
   border-bottom: 4px var(--ink) solid;
   display: block;
   font-size: var(--type-logo);
-  max-width: 3.35em; /* Yes, this is hacky as fuck (and probably brittle), 
-                        I just like the way the type falls. */
+  max-width: 3.35em;
   padding-bottom: var(--s1);
   text-decoration: none;
 }
