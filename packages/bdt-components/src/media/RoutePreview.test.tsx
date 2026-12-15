@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { RoutePreview } from "./RoutePreview";
+import { colours } from "../tokens/tokens";
 
 // Google example: [[38.5,-120.2],[40.7,-120.95],[43.252,-126.453]]
 const EXAMPLE_POLYLINE = "_p~iF~ps|U_ulLnnqC_mqNvxq`@";
@@ -37,12 +38,12 @@ describe("RoutePreview", () => {
     ).toBe("xMidYMid meet");
   });
 
-  it("uses BDT_RED as the stroke colour", () => {
+  it("strokes the route in the red token", () => {
     const { container } = render(
       <RoutePreview encodedPolyline={EXAMPLE_POLYLINE} />,
     );
     expect(container.querySelector("polyline")?.getAttribute("stroke")).toBe(
-      "#b81007",
+      colours.bdtRed,
     );
   });
 

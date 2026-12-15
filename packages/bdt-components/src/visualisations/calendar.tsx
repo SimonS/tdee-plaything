@@ -5,9 +5,15 @@ import {
   Calendar as NivoCalendar,
   Datum,
 } from "@nivo/calendar";
-import { BDT_RED, BDT_YELLOW } from "../media/colours";
+import { colours } from "../tokens/tokens";
 
-const gradients = [BDT_YELLOW, "#daa525", "#d27d01", "#c75100", BDT_RED];
+const gradients = [
+  colours.bdtYellow,
+  colours.heat1,
+  colours.heat2,
+  colours.heat3,
+  colours.bdtRed,
+];
 
 const Calendar = ({
   data,
@@ -47,10 +53,10 @@ const Calendar = ({
           from={from}
           to={to}
           margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor="#fff"
+          monthBorderColor={colours.white}
           dayBorderWidth={2}
-          dayBorderColor="#ffffff"
-          emptyColor="#eeeeee"
+          dayBorderColor={colours.white}
+          emptyColor={colours.grey}
           colors={gradients}
           onClick={onClick}
         />
@@ -62,10 +68,10 @@ const Calendar = ({
           height={600}
           width={600}
           margin={{ top: 20, right: 0, bottom: 20, left: 20 }}
-          monthBorderColor="#fff"
+          monthBorderColor={colours.white}
           dayBorderWidth={2}
-          dayBorderColor="#ffffff"
-          emptyColor="#eeeeee"
+          dayBorderColor={colours.white}
+          emptyColor={colours.grey}
           colors={gradients}
           onClick={onClick}
         />

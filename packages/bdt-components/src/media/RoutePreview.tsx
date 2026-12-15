@@ -3,7 +3,7 @@ import { chaikinSmooth } from "./chaikin";
 import { decodePolyline } from "./decodePolyline";
 import { normalisePolyline } from "./normalisePolyline";
 import { ramerDouglasPeucker } from "./ramerDouglasPeucker";
-import { BDT_RED } from "./colours";
+import { colours } from "../tokens/tokens";
 
 interface RoutePreviewProps {
   encodedPolyline: string;
@@ -32,7 +32,7 @@ export const RoutePreview = ({
       <polyline
         points={pointsAttr}
         fill="none"
-        stroke={BDT_RED}
+        stroke={colours.bdtRed}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -1,11 +1,11 @@
 .mainMenu a {
-  color: var(--bdt-blue, #345693);
-  text-decoration-color: var(--bdt-red, #b81007);
+  color: var(--bdt-blue);
+  text-decoration-color: var(--bdt-red);
   text-underline-offset: var(--s-4);
 }
 
 .current::before {
-  color: #050704;
+  color: var(--ink);
   content: "\2192";
   margin-left: calc(var(--s1) * -1);
   position: absolute;

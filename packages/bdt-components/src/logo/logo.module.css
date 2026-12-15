@@ -1,5 +1,5 @@
 .logo {
-  border-bottom: 4px #dfcc4c solid;
+  border-bottom: 4px var(--bdt-yellow) solid;
   display: block;
   max-width: 9.3rem; /* Yes, this is hacky as fuck (and probably brittle), 
                         I just like the way the type falls. */
@@ -8,12 +8,12 @@
 }
 
 .logo * {
-  font-family: var(--font-actor, Actor), sans-serif;
+  font-family: var(--face-display);
   font-size: var(--s2);
   line-height: 1;
   overflow-wrap: break-word;
 }
 
 .logo .highlighted {
-  color: var(--bdt-red, #b81007);
+  color: var(--bdt-red);
 }

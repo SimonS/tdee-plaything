@@ -13,7 +13,7 @@ import {
 import { format } from "date-fns";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
-import { BDT_RED, BDT_BLUE } from "../media/colours";
+import { colours } from "../tokens/tokens";
 
 const WeightGraph = ({
   weighins,
@@ -208,7 +208,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="weight"
-                stroke={BDT_RED}
+                stroke={colours.bdtRed}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 isAnimationActive={responsive}
@@ -220,7 +220,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="weightTrend"
-                stroke={BDT_BLUE}
+                stroke={colours.bdtBlue}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 strokeDasharray="12 4"
@@ -233,7 +233,7 @@ const WeightGraph = ({
               <Line
                 type="monotone"
                 dataKey="bodyFatPercentage"
-                stroke="#dfcc4c"
+                stroke={colours.bdtYellow}
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 dot={formatted.length <= 31}
