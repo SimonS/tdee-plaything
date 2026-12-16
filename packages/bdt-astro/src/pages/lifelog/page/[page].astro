@@ -5,6 +5,14 @@ import { LifeLogEntry } from "@components/media/lifelog-entry";
 import Pagination from "@components/pagination/pagination.tsx";
 
 import siteData from "../../../data/siteData";
+import { WeighinEntry } from "@components/media/weighin-entry";
+import { Credits } from "@components/credits/credits";
+import { dateCredit } from "@components/dates/published-date";
+// PROTOTYPE (#303 poster tint), throwaway.
+import ProtoEntry from "../../../prototype/ProtoEntry.astro";
+import TintFilters from "../../../prototype/TintFilters.astro";
+import VariantSwitcher from "../../../prototype/VariantSwitcher.astro";
+import "../../../prototype/proto.css";
 
 export async function getStaticPaths({ paginate }) {
   const { lifelog } = await siteData();
@@ -13,6 +21,14 @@ export async function getStaticPaths({ paginate }) {
 }
 
 const { page } = Astro.props;
+
+const isFilm = (entry) => entry.watchedDate !== undefined;
+const isPodcast = (entry) => entry.episodeURL !== undefined;
+const poster = (film) =>
+  film.meta.image?.replace("/t/p/w154/", "/t/p/w342/") ?? "";
+const artwork = (podcast) =>
+  podcast.feedImage ||
+  `https://placekitten.com/154/154?pod=${podcast.episodeURL}`;
 ---
 
 <BaseLayout title="LifeLog">
@@ -28,7 +44,65 @@ const { page } = Astro.props;
       </p>
     </div>
 
-    {page.data.map((entry) => <LifeLogEntry entry={entry} />)}
+    <TintFilters spot="films" />
+    <TintFilters spot="podcasts" />
+    {
+      ["list", "grid"].map((shape) => (
+        <div class:list={["proto", "lifelog"]}>
+          {shape === "list" && (
+            <div class="proto-today stack">
+              {page.data.map((entry) => (
+                <LifeLogEntry entry={entry} />
+              ))}
+            </div>
+          )}
+          <div class={shape === "list" ? "proto-list" : "proto-grid"}>
+            {page.data.map((entry) =>
+              isFilm(entry) ? (
+                <ProtoEntry
+                  src={poster(entry)}
+                  alt={`Poster for '${entry.filmTitle}'`}
+                  title={entry.filmTitle}
+                  year={entry.year}
+                  rating={entry.rating || undefined}
+                  compact={shape === "list"}
+                  tint="tint-films"
+                >
+                  <Credits items={["Watched", dateCredit(entry.watchedDate)]} />
+                </ProtoEntry>
+              ) : isPodcast(entry) ? (
+                <ProtoEntry
+                  src={artwork(entry)}
+                  alt={entry.feedTitle}
+                  title={entry.podcastTitle}
+                  square
+                  archivoTitle
+                  compact={shape === "list"}
+                  tint="tint-podcasts"
+                >
+                  <Credits
+                    items={[
+                      "Listened",
+                      dateCredit(entry.listenDate),
+                      entry.feedTitle,
+                    ]}
+                  />
+                </ProtoEntry>
+              ) : (
+                <WeighinEntry weighin={entry} />
+              ),
+            )}
+          </div>
+        </div>
+      ))
+    }
+    <VariantSwitcher
+      variants={[
+        ["today", "Today's entries"],
+        ["compact", "Compact: 112px poster beside text"],
+        ["grid", "Grid, as the paginated lists"],
+      ]}
+    />
 
     <Pagination
       tag={`a`}

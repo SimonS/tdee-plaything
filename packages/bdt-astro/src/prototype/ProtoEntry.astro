@@ -10,12 +10,26 @@ interface Props {
   year?: string | number;
   rating?: number;
   square?: boolean;
-  normFilter: string;
+  compact?: boolean;
+  archivoTitle?: boolean;
+  tint?: string;
+  normFilter?: string;
   stats?: PosterStats;
 }
 
-const { src, alt, title, year, rating, square, normFilter, stats } =
-  Astro.props;
+const {
+  src,
+  alt,
+  title,
+  year,
+  rating,
+  square,
+  compact,
+  archivoTitle,
+  tint,
+  normFilter,
+  stats,
+} = Astro.props;
 
 const squares = [1, 2, 3, 4, 5].map((n) =>
   rating === undefined
@@ -28,16 +42,21 @@ const squares = [1, 2, 3, 4, 5].map((n) =>
 );
 ---
 
-<article class:list={["proto-entry", { square }]}>
+<article class:list={["proto-entry", { square, compact }]}>
   <img
     class="proto-poster"
     src={src}
     alt={alt}
     loading="lazy"
-    style={`--norm: url(#${normFilter})`}
+    style={[
+      normFilter && `--norm: url(#${normFilter})`,
+      tint && `--tint: url(#${tint})`,
+    ]
+      .filter(Boolean)
+      .join("; ")}
   />
   <div class="proto-text">
-    <h2 class="proto-title">
+    <h2 class:list={["proto-title", { archivo: archivoTitle }]}>
       {title}
       {year && <span class="proto-year">{year}</span>}
     </h2>

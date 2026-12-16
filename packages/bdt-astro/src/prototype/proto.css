@@ -120,3 +120,65 @@
 .proto.podcasts[data-variant="lift"] .proto-poster {
   filter: url(#tint-podcasts-lift);
 }
+
+/* Podcast title treatments, all on the new layout + tint. */
+.proto.podcasts[data-variant^="title"] .proto-poster {
+  filter: url(#tint-podcasts);
+}
+.proto.podcasts[data-variant="title-gothic"] .proto-title {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  line-height: 1;
+}
+.proto.podcasts[data-variant="title-archivo"] .proto-title {
+  font-family: var(--face-text);
+  font-weight: 600;
+  font-size: var(--type-lede);
+  line-height: 1.15;
+}
+.proto.podcasts[data-variant="title-wide"] .proto-title {
+  font-family: var(--face-text);
+  font-weight: 700;
+  font-stretch: 125%;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Everything (lifelog): today's entries, compact shape, or the grid. */
+.proto-title.archivo {
+  font-family: var(--face-text);
+  font-weight: 600;
+  font-size: var(--type-lede);
+  line-height: 1.15;
+}
+.proto.lifelog .proto-poster {
+  filter: var(--tint);
+}
+.proto.lifelog .proto-list {
+  display: none;
+}
+.proto.lifelog[data-variant="today"] .proto-today {
+  display: block;
+}
+.proto.lifelog[data-variant="today"] .proto-grid,
+.proto.lifelog[data-variant="compact"] .proto-grid {
+  display: none;
+}
+.proto.lifelog[data-variant="compact"] .proto-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.proto-entry.compact {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.proto-entry.compact .proto-poster {
+  width: 112px;
+  flex: none;
+}
+.proto-entry.compact .proto-title:not(.archivo) {
+  font-size: 2rem;
+}
