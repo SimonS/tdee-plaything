@@ -4,6 +4,14 @@ import Masthead from "@components/masthead/masthead";
 import { PodcastEntry } from "@components/media/podcast-entry";
 import siteData from "../../../data/siteData";
 import Pagination from "@components/pagination/pagination.tsx";
+import { Credits } from "@components/credits/credits";
+import { dateCredit } from "@components/dates/published-date";
+// PROTOTYPE (#303 poster tint), throwaway.
+import ProtoEntry from "../../../prototype/ProtoEntry.astro";
+import TintFilters from "../../../prototype/TintFilters.astro";
+import VariantSwitcher from "../../../prototype/VariantSwitcher.astro";
+import { posterStats } from "../../../prototype/posterStats";
+import "../../../prototype/proto.css";
 
 export async function getStaticPaths({ paginate }) {
   const { podcasts } = await siteData();
@@ -11,12 +19,62 @@ export async function getStaticPaths({ paginate }) {
 }
 
 const { page } = Astro.props;
+
+const artwork = (podcast) =>
+  podcast.feedImage ||
+  `https://placekitten.com/154/154?pod=${podcast.episodeURL}`;
+const measureStart = performance.now();
+const stats = await Promise.all(
+  page.data.map((podcast) => posterStats(artwork(podcast))),
+);
+const measureMs = Math.round(performance.now() - measureStart);
 ---
 
 <BaseLayout>
   <Masthead title={`Podcasts: Page ${page.currentPage}`} />
   <div class="stack listing">
-    {page.data.map((podcast) => <PodcastEntry podcast={podcast} />)}
+    <TintFilters spot="podcasts" perPoster={stats} />
+    <div class="proto podcasts">
+      <div class="proto-today stack">
+        {page.data.map((podcast) => <PodcastEntry podcast={podcast} />)}
+      </div>
+      <p class="proto-stats">
+        Build-time option: measured {stats.length} artworks in {measureMs} ms
+        (cached after first load).
+      </p>
+      <div class="proto-grid">
+        {
+          page.data.map((podcast, i) => (
+            <ProtoEntry
+              src={artwork(podcast)}
+              alt={podcast.feedTitle}
+              title={podcast.podcastTitle}
+              square
+              normFilter={`tint-podcasts-norm-${i}`}
+              stats={stats[i]}
+            >
+              <Credits
+                items={[
+                  "Listened",
+                  dateCredit(podcast.listenDate),
+                  podcast.feedTitle,
+                ]}
+              />
+            </ProtoEntry>
+          ))
+        }
+      </div>
+    </div>
+    <VariantSwitcher
+      variants={[
+        ["today", "Neither: today's entry"],
+        ["today-tint", "Tint only, today's layout"],
+        ["plain", "New layout only, untinted"],
+        ["tint", "Both: new layout + tint"],
+        ["lift", "Both + fixed shadow lift (CSS only)"],
+        ["norm", "Both + per-poster levels (build time)"],
+      ]}
+    />
 
     <Pagination
       tag={`a`}

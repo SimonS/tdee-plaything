@@ -1,0 +1,64 @@
+---
+// PROTOTYPE (#303 poster tint), throwaway. The briefed media entry: poster
+// beside credits on a phone, full column width in a grid on desktop.
+import type { PosterStats } from "./posterStats";
+
+interface Props {
+  src: string;
+  alt: string;
+  title: string;
+  year?: string | number;
+  rating?: number;
+  square?: boolean;
+  normFilter: string;
+  stats?: PosterStats;
+}
+
+const { src, alt, title, year, rating, square, normFilter, stats } =
+  Astro.props;
+
+const squares = [1, 2, 3, 4, 5].map((n) =>
+  rating === undefined
+    ? "empty"
+    : rating >= n
+      ? "filled"
+      : rating >= n - 0.5
+        ? "half"
+        : "empty",
+);
+---
+
+<article class:list={["proto-entry", { square }]}>
+  <img
+    class="proto-poster"
+    src={src}
+    alt={alt}
+    loading="lazy"
+    style={`--norm: url(#${normFilter})`}
+  />
+  <div class="proto-text">
+    <h2 class="proto-title">
+      {title}
+      {year && <span class="proto-year">{year}</span>}
+    </h2>
+    <slot />
+    {
+      rating !== undefined && (
+        <p class="proto-rating" aria-label={`Rated ${rating} out of 5`}>
+          {squares.map((fill) => (
+            <span class:list={["proto-square", fill]} aria-hidden="true" />
+          ))}
+        </p>
+      )
+    }
+    {
+      stats && (
+        <p class="proto-stats">
+          {stats.failed
+            ? `measure failed: ${stats.failed}`
+            : `levels ${stats.lo.toFixed(2)}–${stats.hi.toFixed(2)} · mean ${stats.mean.toFixed(2)} · γ ${stats.exponent.toFixed(2)} · ${Math.round(stats.ms)} ms`}
+        </p>
+      )
+    }
+  </div>
+</article>

@@ -1,0 +1,122 @@
+/* PROTOTYPE (#303 poster tint), throwaway. */
+.proto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2.5rem 2rem;
+}
+.proto-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.proto-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--wash);
+}
+.proto-entry.square .proto-poster {
+  aspect-ratio: 1;
+}
+.proto-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.proto-title {
+  font-family: var(--face-display);
+  font-size: var(--type-headline);
+  font-weight: normal;
+  line-height: 0.95;
+  margin: 0;
+}
+.proto-year {
+  font-family: var(--face-flourish);
+  font-style: italic;
+  font-size: 0.55em;
+  margin-left: 0.25em;
+}
+.proto-rating {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+.proto-square {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--spot-films-deep);
+}
+.proto-square.filled {
+  background: var(--spot-films-deep);
+}
+.proto-square.half {
+  background: linear-gradient(90deg, var(--spot-films-deep) 50%, transparent 50%);
+}
+.proto-stats,
+.proto-note {
+  font: 12px/1.4 ui-monospace, monospace;
+  color: var(--muted);
+  margin: 0;
+}
+.proto-note {
+  border: 1px dashed var(--muted);
+  padding: 0.5rem 0.75rem;
+}
+@media (max-width: 599px) {
+  .proto-grid {
+    grid-template-columns: 1fr;
+  }
+  .proto-entry {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .proto-poster {
+    width: 112px;
+    flex: none;
+  }
+}
+
+/* Which markup each variant shows. */
+.proto .proto-today,
+.proto .proto-grid,
+.proto .proto-stats {
+  display: none;
+}
+.proto[data-variant] .proto-grid {
+  display: grid;
+}
+.proto[data-variant="norm"] .proto-stats {
+  display: block;
+}
+.proto.podcasts[data-variant="today"] .proto-today,
+.proto.podcasts[data-variant="today-tint"] .proto-today {
+  display: block;
+}
+.proto.podcasts[data-variant="today"] .proto-grid,
+.proto.podcasts[data-variant="today-tint"] .proto-grid {
+  display: none;
+}
+
+/* Which filter each variant applies. */
+.proto.films[data-variant="tint"] .proto-poster {
+  filter: url(#tint-films);
+}
+.proto.films[data-variant="lift"] .proto-poster {
+  filter: url(#tint-films-lift);
+}
+.proto.films[data-variant="norm"] .proto-poster,
+.proto.podcasts[data-variant="norm"] .proto-poster {
+  filter: var(--norm);
+}
+.proto.podcasts[data-variant="today-tint"] .poster-image {
+  filter: url(#tint-podcasts);
+}
+.proto.podcasts[data-variant="tint"] .proto-poster {
+  filter: url(#tint-podcasts);
+}
+.proto.podcasts[data-variant="lift"] .proto-poster {
+  filter: url(#tint-podcasts-lift);
+}

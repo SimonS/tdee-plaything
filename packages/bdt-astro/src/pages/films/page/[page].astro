@@ -5,6 +5,14 @@ import { FilmEntry } from "@components/media/film-entry";
 import Pagination from "@components/pagination/pagination.tsx";
 import siteData from "../../../data/siteData";
 import { summariseFilm } from "@data-wranglers/summaries";
+import { Credits } from "@components/credits/credits";
+import { dateCredit } from "@components/dates/published-date";
+// PROTOTYPE (#303 poster tint), throwaway.
+import ProtoEntry from "../../../prototype/ProtoEntry.astro";
+import TintFilters from "../../../prototype/TintFilters.astro";
+import VariantSwitcher from "../../../prototype/VariantSwitcher.astro";
+import { posterStats } from "../../../prototype/posterStats";
+import "../../../prototype/proto.css";
 
 export async function getStaticPaths({ paginate }) {
   const { films } = await siteData();
@@ -13,12 +21,52 @@ export async function getStaticPaths({ paginate }) {
 }
 
 const { page } = Astro.props;
+
+// The briefed desktop layout shows posters ~300px+ wide; w154 would blur.
+const poster = (film) =>
+  film.meta.image?.replace("/t/p/w154/", "/t/p/w342/") ?? "";
+const measureStart = performance.now();
+const stats = await Promise.all(
+  page.data.map((film) => posterStats(poster(film))),
+);
+const measureMs = Math.round(performance.now() - measureStart);
 ---
 
 <BaseLayout>
   <Masthead title={`Films: Page ${page.currentPage}`} />
   <div class="stack listing">
-    {page.data.map((film) => <FilmEntry film={summariseFilm(film)} />)}
+    <TintFilters spot="films" perPoster={stats} />
+    <div class="proto films">
+      <p class="proto-stats">
+        Build-time option: measured {stats.length} posters in {measureMs} ms
+        (cached after first load).
+      </p>
+      <div class="proto-grid">
+        {
+          page.data.map((film, i) => (
+            <ProtoEntry
+              src={poster(film)}
+              alt={`Poster for '${film.filmTitle}'`}
+              title={film.filmTitle}
+              year={film.year}
+              rating={film.rating || undefined}
+              normFilter={`tint-films-norm-${i}`}
+              stats={stats[i]}
+            >
+              <Credits items={["Watched", dateCredit(film.watchedDate)]} />
+            </ProtoEntry>
+          ))
+        }
+      </div>
+    </div>
+    <VariantSwitcher
+      variants={[
+        ["plain", "New layout, untinted"],
+        ["tint", "Tint as briefed"],
+        ["lift", "Tint + fixed shadow lift (CSS only)"],
+        ["norm", "Tint + per-poster levels (build time)"],
+      ]}
+    />
 
     <Pagination
       tag={`a`}
