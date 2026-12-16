@@ -265,3 +265,24 @@
 .proto[data-variant$="-yellow"] .proto-square.half {
   background: linear-gradient(90deg, var(--spot-films) 50%, transparent 50%);
 }
+
+/* Rating squares in yellow with a 1px deep-gold outline; "goldfaint" fades
+   the empty squares' outline so filled and empty differ by outline too. */
+.proto.films[data-variant^="rating"] .proto-poster {
+  filter: url(#tint-films);
+}
+.proto[data-variant$="-gold"] .proto-square,
+.proto[data-variant$="-goldfaint"] .proto-square {
+  border: 1px solid var(--spot-films-deep);
+}
+.proto[data-variant$="-gold"] .proto-square.filled,
+.proto[data-variant$="-goldfaint"] .proto-square.filled {
+  background: var(--spot-films);
+}
+.proto[data-variant$="-gold"] .proto-square.half,
+.proto[data-variant$="-goldfaint"] .proto-square.half {
+  background: linear-gradient(90deg, var(--spot-films) 50%, transparent 50%);
+}
+.proto[data-variant$="-goldfaint"] .proto-square.empty {
+  border-color: color-mix(in srgb, var(--spot-films-deep) 40%, transparent);
+}
