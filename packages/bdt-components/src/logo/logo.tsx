@@ -5,6 +5,7 @@ type Meal = "Breakfast" | "Dinner" | "Tea";
 
 const mealAt = (date: Date): Meal => {
   const hour = date.getHours();
+  if (hour < 5) return "Tea";
   if (hour < 11) return "Breakfast";
   if (hour < 17) return "Dinner";
   return "Tea";

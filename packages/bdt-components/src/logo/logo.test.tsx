@@ -26,7 +26,9 @@ describe("Logo", () => {
   });
 
   it.each([
-    ["00:30", "Breakfast"],
+    ["00:30", "Tea"],
+    ["04:59", "Tea"],
+    ["05:00", "Breakfast"],
     ["07:40", "Breakfast"],
     ["10:59", "Breakfast"],
     ["11:00", "Dinner"],
