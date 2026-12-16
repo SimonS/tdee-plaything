@@ -196,24 +196,24 @@
   height: 10px;
   background: var(--spot);
 }
-.proto.lifelog[data-variant="marked"] .proto-spot {
+.proto.lifelog[data-variant^="marked"] .proto-spot {
   display: block;
 }
-.proto.lifelog[data-variant="marked"] .proto-list {
+.proto.lifelog[data-variant^="marked"] .proto-list {
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
-.proto.lifelog[data-variant="marked"] .proto-grid {
+.proto.lifelog[data-variant^="marked"] .proto-grid {
   display: none;
 }
 .proto-weighin-tile-entry {
   display: none;
 }
-.proto.lifelog[data-variant="marked"] .proto-weighin-tile-entry {
+.proto.lifelog[data-variant^="marked"] .proto-weighin-tile-entry {
   display: flex;
 }
-.proto.lifelog[data-variant="marked"] .proto-weighin-plain {
+.proto.lifelog[data-variant^="marked"] .proto-weighin-plain {
   display: none;
 }
 .proto-tile {
@@ -243,4 +243,25 @@
 /* global.scss gives every element the ground colour. */
 .proto-tile * {
   background-color: transparent;
+}
+
+/* Rating square colours: ink, or the films spot with an ink outline. */
+.proto.films[data-variant^="rating"] .proto-poster {
+  filter: url(#tint-films);
+}
+.proto[data-variant$="-ink"] .proto-square,
+.proto[data-variant$="-yellow"] .proto-square {
+  border-color: var(--ink);
+}
+.proto[data-variant$="-ink"] .proto-square.filled {
+  background: var(--ink);
+}
+.proto[data-variant$="-ink"] .proto-square.half {
+  background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+}
+.proto[data-variant$="-yellow"] .proto-square.filled {
+  background: var(--spot-films);
+}
+.proto[data-variant$="-yellow"] .proto-square.half {
+  background: linear-gradient(90deg, var(--spot-films) 50%, transparent 50%);
 }
