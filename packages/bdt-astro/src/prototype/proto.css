@@ -182,3 +182,65 @@
 .proto-entry.compact .proto-title:not(.archivo) {
   font-size: 2rem;
 }
+
+/* Everything "marked": spot squares in the credits line, weigh-in tiles. */
+.proto-credits-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.proto-spot {
+  display: none;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--spot);
+}
+.proto.lifelog[data-variant="marked"] .proto-spot {
+  display: block;
+}
+.proto.lifelog[data-variant="marked"] .proto-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.proto.lifelog[data-variant="marked"] .proto-grid {
+  display: none;
+}
+.proto-weighin-tile-entry {
+  display: none;
+}
+.proto.lifelog[data-variant="marked"] .proto-weighin-tile-entry {
+  display: flex;
+}
+.proto.lifelog[data-variant="marked"] .proto-weighin-plain {
+  display: none;
+}
+.proto-tile {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--spot-weigh-ins);
+  color: var(--spot-weigh-ins-on);
+}
+.proto-tile-figure {
+  font-family: var(--face-display);
+  font-size: 3.25rem;
+  line-height: 0.9;
+}
+.proto-tile-unit {
+  font-family: var(--face-text);
+  font-size: var(--credits-size);
+  font-stretch: var(--credits-stretch);
+  letter-spacing: var(--credits-tracking);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+/* global.scss gives every element the ground colour. */
+.proto-tile * {
+  background-color: transparent;
+}

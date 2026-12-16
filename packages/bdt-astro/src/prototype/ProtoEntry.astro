@@ -13,6 +13,7 @@ interface Props {
   compact?: boolean;
   archivoTitle?: boolean;
   tint?: string;
+  spot?: string;
   normFilter?: string;
   stats?: PosterStats;
 }
@@ -27,6 +28,7 @@ const {
   compact,
   archivoTitle,
   tint,
+  spot,
   normFilter,
   stats,
 } = Astro.props;
@@ -60,7 +62,10 @@ const squares = [1, 2, 3, 4, 5].map((n) =>
       {title}
       {year && <span class="proto-year">{year}</span>}
     </h2>
-    <slot />
+    <div class="proto-credits-line">
+      {spot && <span class="proto-spot" style={`--spot: var(--spot-${spot})`} />}
+      <slot />
+    </div>
     {
       rating !== undefined && (
         <p class="proto-rating" aria-label={`Rated ${rating} out of 5`}>

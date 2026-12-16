@@ -67,6 +67,7 @@ const artwork = (podcast) =>
                   rating={entry.rating || undefined}
                   compact={shape === "list"}
                   tint="tint-films"
+                  spot="films"
                 >
                   <Credits items={["Watched", dateCredit(entry.watchedDate)]} />
                 </ProtoEntry>
@@ -79,6 +80,7 @@ const artwork = (podcast) =>
                   archivoTitle
                   compact={shape === "list"}
                   tint="tint-podcasts"
+                  spot="podcasts"
                 >
                   <Credits
                     items={[
@@ -89,7 +91,35 @@ const artwork = (podcast) =>
                   />
                 </ProtoEntry>
               ) : (
-                <WeighinEntry weighin={entry} />
+                <Fragment>
+                  <div class="proto-weighin-plain">
+                    <WeighinEntry weighin={entry} />
+                  </div>
+                  <article class="proto-entry compact proto-weighin-tile-entry">
+                    <div class="proto-tile" aria-hidden="true">
+                      <span class="proto-tile-figure">{entry.weight}</span>
+                      <span class="proto-tile-unit">kg</span>
+                    </div>
+                    <div class="proto-text">
+                      <h2 class="proto-title archivo">
+                        Weighed in at {entry.weight} kg
+                      </h2>
+                      <div class="proto-credits-line">
+                        <span
+                          class="proto-spot"
+                          style="--spot: var(--spot-weigh-ins)"
+                        />
+                        <Credits
+                          items={[
+                            "Weighed",
+                            dateCredit(entry.weighinTime),
+                            `${entry.bodyFatPercentage}% body fat`,
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </article>
+                </Fragment>
               ),
             )}
           </div>
@@ -100,6 +130,7 @@ const artwork = (podcast) =>
       variants={[
         ["today", "Today's entries"],
         ["compact", "Compact: 112px poster beside text"],
+        ["marked", "Compact + spot squares + weigh-in tiles"],
         ["grid", "Grid, as the paginated lists"],
       ]}
     />
