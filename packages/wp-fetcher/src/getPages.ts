@@ -1,5 +1,5 @@
 import { request, gql } from "graphql-request";
-import { PageInfo, WPPage } from "@tdee/types/src/bdt";
+import type { PageInfo, WPPage } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
 import graphqlEndpoint from "@tdee/graphql-fetcher/src/endpoint";
 
@@ -9,7 +9,9 @@ const getPages = async (
   const nodeName = "pages";
   const fields = ["id", "title", "content", "slug"];
 
-  const { data: pages, meta } = await getData<WPPage>(nodeName, fields, after);
+  const { data: pages, meta } = await getData<WPPage>(nodeName, fields, {
+    after,
+  });
 
   return {
     pages,

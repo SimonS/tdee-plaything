@@ -1,4 +1,9 @@
-import type { Day, Film, FilmSummary } from "@tdee/types/src/bdt";
+import type {
+  Day,
+  Film,
+  FilmSummary,
+  WithPostOrder,
+} from "@tdee/types/src/bdt";
 import getFilms from "./getFilms";
 import {
   groupBy,
@@ -14,7 +19,7 @@ interface GraphQLMeta {
 
 const getAllFilms = async () => {
   let morePages = true;
-  let allFilms: Film[] = [];
+  let allFilms: WithPostOrder<Film>[] = [];
   let next;
 
   while (morePages) {
@@ -22,7 +27,7 @@ const getAllFilms = async () => {
       films,
       meta,
     }: {
-      films: Film[];
+      films: WithPostOrder<Film>[];
       meta: GraphQLMeta;
     } = await getFilms(next, "100");
 

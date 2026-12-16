@@ -1,4 +1,4 @@
-import { WPPage } from "@tdee/types/src/bdt";
+import type { WPPage } from "@tdee/types/src/bdt";
 import getPages from "./getPages";
 
 const getAllWordPressPages = async (): Promise<WPPage[]> => {

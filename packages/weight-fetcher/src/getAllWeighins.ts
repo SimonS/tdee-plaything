@@ -1,10 +1,9 @@
-import { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
+import type { Weighin, WithPostOrder } from "@tdee/types/src/bdt";
 import getWeighins from "./getWeighins";
-import calculateTrends from "./calculateTrends";
 
-const getAllWeighins = async (processWeights = false) => {
+const getAllWeighins = async () => {
   let morePages = true;
-  let allWeighins: Weighin[] | CalculatedWeighin[] = [];
+  let allWeighins: WithPostOrder<Weighin>[] = [];
   let next;
 
   while (morePages) {
@@ -14,12 +13,7 @@ const getAllWeighins = async (processWeights = false) => {
     next = meta.endCursor;
   }
 
-  allWeighins.sort(
-    (a, b) =>
-      new Date(a.weighinTime).getTime() - new Date(b.weighinTime).getTime(),
-  );
-
-  return processWeights ? calculateTrends(allWeighins) : allWeighins;
+  return allWeighins;
 };
 
 export default getAllWeighins;

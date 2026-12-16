@@ -1,4 +1,4 @@
-import { Activity } from "@tdee/types/src/bdt";
+import type { Activity } from "@tdee/types/src/bdt";
 import getActivities from "./getActivities";
 
 const getAllActivities = async (): Promise<Activity[]> => {

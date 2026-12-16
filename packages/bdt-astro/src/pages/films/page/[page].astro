@@ -3,13 +3,13 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { FilmEntry } from "@components/media/film-entry";
 import Pagination from "@components/pagination/pagination.tsx";
-import getAllFilms from "@film-fetcher/getAllFilms";
+import siteData from "../../../data/siteData";
 import { summariseFilm } from "@data-wranglers/summaries";
 
 export async function getStaticPaths({ paginate }) {
-  global.films = global.films ?? (await getAllFilms());
+  const { films } = await siteData();
 
-  return paginate(global.films, { pageSize: 10 });
+  return paginate(films, { pageSize: 10 });
 }
 
 const { page } = Astro.props;

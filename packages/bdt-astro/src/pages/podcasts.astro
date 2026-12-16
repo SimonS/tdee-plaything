@@ -4,15 +4,16 @@ import Masthead from "@components/masthead/masthead";
 import PodcastCalendar from "@components/interactions/podcasts.tsx";
 import Podcasts from "@components/media/podcasts.tsx";
 
-import getAllPodcasts, {
+import {
   groupPodcastsByDate,
   aggregatePodcasts,
   sortPodcasts,
 } from "@podcast-fetcher/getAllPodcasts.ts";
+import siteData from "../data/siteData";
 
-global.podcasts = global.podcasts ?? (await getAllPodcasts(false));
+const { podcasts } = await siteData();
 
-const sorted = sortPodcasts([...global.podcasts]);
+const sorted = sortPodcasts([...podcasts]);
 const data = aggregatePodcasts(groupPodcastsByDate(sorted));
 ---
 

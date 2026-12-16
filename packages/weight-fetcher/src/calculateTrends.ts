@@ -2,7 +2,7 @@
  * calculates a weighted moving average day to day, with a 10% noise factor
  */
 
-import { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
+import type { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
 
 /* floating point arithmetic is the worst */
 const precisionRound = (number: number, precision: number) => {

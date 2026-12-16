@@ -2,12 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Masthead from "@components/masthead/masthead";
 import {getPage} from "@wp-fetcher/getPages.ts";
-import getAllWordPressPages from "@wp-fetcher/getAllWordPressPages.ts";
+import siteData from "../data/siteData";
 
 export async function getStaticPaths() {
-  const pages = await getAllWordPressPages();
+  const { wordPressPages } = await siteData();
 
-  return pages.map(page => ({params: {pageslug: page.slug}, props: {id: page.id}}));
+  return wordPressPages.map(page => ({params: {pageslug: page.slug}, props: {id: page.id}}));
 }
 
 const {id} = Astro.props;

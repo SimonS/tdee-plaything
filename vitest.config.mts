@@ -13,11 +13,14 @@ export default defineConfig({
   test: {
     globals: true,
     projects: [
+      {
+        ...nodePackage("bdt-astro"),
+        resolve: { tsconfigPaths: true },
+      },
       nodePackage("activity-fetcher"),
       nodePackage("data-wranglers"),
       nodePackage("film-fetcher"),
       nodePackage("graphql-fetcher"),
-      nodePackage("lifelog-fetcher"),
       nodePackage("overcast"),
       nodePackage("podcast-fetcher"),
       nodePackage("weight-fetcher"),

@@ -1,5 +1,5 @@
 import getData from "@tdee/graphql-fetcher/src/getData";
-import { PageInfo, WPPost } from "@tdee/types/src/bdt";
+import type { PageInfo, WPPost } from "@tdee/types/src/bdt";
 
 const whereClause = "{orderby: {field: DATE, order: DESC}}";
 const fields = [
@@ -17,13 +17,11 @@ const getPosts = async (
   after?: string,
   first?: string,
 ): Promise<{ posts: WPPost[]; meta: PageInfo }> => {
-  const { data: posts, meta } = await getData<WPPost>(
-    "posts",
-    fields,
+  const { data: posts, meta } = await getData<WPPost>("posts", fields, {
     after,
-    whereClause,
-    first ?? "10",
-  );
+    where: whereClause,
+    first: first ?? "10",
+  });
 
   return { posts, meta };
 };

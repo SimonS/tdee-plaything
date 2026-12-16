@@ -1,4 +1,4 @@
-import { PageInfo, Activity } from "@tdee/types/src/bdt";
+import type { PageInfo, Activity } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
 
 export const whereClause =
@@ -19,13 +19,11 @@ const getActivities = async (
     "mapSummaryPolyline",
   ];
 
-  const { data: activities, meta } = await getData<Activity>(
-    nodeName,
-    fields,
+  const { data: activities, meta } = await getData<Activity>(nodeName, fields, {
     after,
-    whereClause,
-    first ?? "10",
-  );
+    where: whereClause,
+    first: first ?? "10",
+  });
 
   return { activities, meta };
 };

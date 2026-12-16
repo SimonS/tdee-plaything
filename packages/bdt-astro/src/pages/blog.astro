@@ -3,10 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { PostEntry } from "@components/media/post-entry";
 import Pagination from "@components/pagination/pagination.tsx";
-import getAllPosts from "@wp-fetcher/getAllPosts";
+import siteData from "../data/siteData";
 
-global.posts = global.posts ?? (await getAllPosts());
-const data = global.posts.slice(0, 10);
+const { posts } = await siteData();
+const data = posts.slice(0, 10);
 ---
 
 <BaseLayout title="Blog">

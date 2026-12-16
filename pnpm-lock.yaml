@@ -451,34 +451,6 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/lifelog-fetcher:
-    dependencies:
-      '@tdee/graphql-fetcher':
-        specifier: workspace:*
-        version: link:../graphql-fetcher
-      '@tdee/types':
-        specifier: workspace:*
-        version: link:../types
-    devDependencies:
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      graphql:
-        specifier: ^17.1.0
-        version: 17.1.0
-      graphql-request:
-        specifier: ^7.4.0
-        version: 7.4.0(graphql@17.1.0)
-      nock:
-        specifier: ^15.0.7
-        version: 15.0.7(supports-color@7.2.0)
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
-
   packages/overcast:
     dependencies:
       axios:
@@ -543,6 +515,9 @@ importers:
 
   packages/weight-fetcher:
     dependencies:
+      '@tdee/data-wranglers':
+        specifier: workspace:*
+        version: link:../data-wranglers
       '@tdee/graphql-fetcher':
         specifier: workspace:*
         version: link:../graphql-fetcher

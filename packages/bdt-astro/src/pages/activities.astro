@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
-import getAllActivities from "@activity-fetcher/getAllActivities.ts";
+import siteData from "../data/siteData";
 import { ActivityEntry } from "@components/media/activity-entry";
 
-global.activities = global.activities ?? (await getAllActivities());
-const recent = [...global.activities].reverse().slice(0, 10);
+const { activities } = await siteData();
+const recent = [...activities].reverse().slice(0, 10);
 ---
 
 <BaseLayout title="Activities">

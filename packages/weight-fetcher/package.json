@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@tdee/data-wranglers": "workspace:*",
     "@tdee/graphql-fetcher": "workspace:*",
     "@tdee/types": "workspace:*"
   },
