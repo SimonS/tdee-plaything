@@ -11,12 +11,15 @@
   font-size: var(--type-logo);
   line-height: 0.86;
   text-transform: uppercase;
-  transition: color 300ms ease-in;
+  transition:
+    color 300ms ease-in,
+    -webkit-text-stroke-color 0s 300ms;
   -webkit-text-stroke: 1px var(--ink);
 }
 
 .logo .solid {
   color: var(--ink);
+  -webkit-text-stroke-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

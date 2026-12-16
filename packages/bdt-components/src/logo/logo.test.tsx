@@ -1,11 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import { getByText, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import Logo from "./logo";
 import { solid } from "./logo.module.css";
 
-const renderAt = (time: string) => {
+const setClock = (time: string) =>
   vi.setSystemTime(new Date(`2026-12-13T${time}:00`));
+
+const renderAt = (time: string) => {
+  setClock(time);
   render(<Logo />);
 };
+
+const solidWords = (root: HTMLElement = document.body) =>
+  ["Breakfast", "Dinner", "Tea"].filter((word) =>
+    getByText(root, word).classList.contains(solid),
+  );
 
 describe("Logo", () => {
   beforeEach(() => {
@@ -16,41 +25,28 @@ describe("Logo", () => {
     vi.useRealTimers();
   });
 
-  it("fills in breakfast at 07:40", () => {
-    renderAt("07:40");
-
-    expect(screen.getByText("Breakfast")).toHaveClass(solid);
-    expect(screen.getByText("Dinner")).not.toHaveClass(solid);
-    expect(screen.getByText("Tea")).not.toHaveClass(solid);
-  });
-
-  it("fills in dinner at 13:05", () => {
-    renderAt("13:05");
-
-    expect(screen.getByText("Breakfast")).not.toHaveClass(solid);
-    expect(screen.getByText("Dinner")).toHaveClass(solid);
-    expect(screen.getByText("Tea")).not.toHaveClass(solid);
-  });
-
-  it("fills in tea at 18:30", () => {
-    renderAt("18:30");
-
-    expect(screen.getByText("Breakfast")).not.toHaveClass(solid);
-    expect(screen.getByText("Dinner")).not.toHaveClass(solid);
-    expect(screen.getByText("Tea")).toHaveClass(solid);
-  });
-
   it.each([
     ["00:30", "Breakfast"],
+    ["07:40", "Breakfast"],
     ["10:59", "Breakfast"],
     ["11:00", "Dinner"],
+    ["13:05", "Dinner"],
     ["16:59", "Dinner"],
     ["17:00", "Tea"],
+    ["18:30", "Tea"],
     ["23:59", "Tea"],
-  ])("at %s fills in %s", (time, meal) => {
+  ])("at %s fills in %s alone", (time, meal) => {
     renderAt(time);
 
-    expect(screen.getByText(meal)).toHaveClass(solid);
+    expect(solidWords()).toEqual([meal]);
+  });
+
+  it("leaves every meal outlined in the server render", () => {
+    setClock("07:40");
+    const server = document.createElement("div");
+    server.innerHTML = renderToString(<Logo />);
+
+    expect(solidWords(server)).toEqual([]);
   });
 
   it.each(["07:40", "13:05", "18:30"])(

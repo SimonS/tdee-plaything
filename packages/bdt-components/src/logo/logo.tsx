@@ -10,24 +10,24 @@ const mealAt = (date: Date): Meal => {
   return "Tea";
 };
 
-// The build can't know the visitor's hour, so the meal fills in after hydration.
 const useCurrentMeal = (): Meal | undefined => {
   const [meal, setMeal] = useState<Meal>();
   useEffect(() => setMeal(mealAt(new Date())), []);
   return meal;
 };
 
+const MealWord = ({ meal, current }: { meal: Meal; current?: Meal }) => (
+  <span className={meal === current ? solid : undefined}>{meal}</span>
+);
+
 export const Logo = (): JSX.Element => {
-  const meal = useCurrentMeal();
-  const word = (name: Meal) => (
-    <span className={name === meal ? solid : undefined}>{name}</span>
-  );
+  const current = useCurrentMeal();
 
   return (
     <a href="/" className={logo}>
-      {word("Breakfast")}
-      {word("Dinner")}
-      {word("Tea")}
+      <MealWord meal="Breakfast" current={current} />
+      <MealWord meal="Dinner" current={current} />
+      <MealWord meal="Tea" current={current} />
     </a>
   );
 };
