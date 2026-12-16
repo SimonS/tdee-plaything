@@ -4,15 +4,16 @@ import Masthead from "@components/masthead/masthead";
 import FilmCalendar from "@components/interactions/films.tsx";
 import Films from "@components/media/films.tsx";
 
-import getAllFilms, {
+import {
   groupFilmsByDate,
   aggregateFilms,
   sortFilms,
 } from "@film-fetcher/getAllFilms.ts";
+import siteData from "../data/siteData";
 
-global.films = global.films ?? (await getAllFilms());
+const { films } = await siteData();
 
-const allFilms = [...global.films];
+const allFilms = [...films];
 sortFilms(allFilms);
 const data = aggregateFilms(groupFilmsByDate(allFilms));
 ---

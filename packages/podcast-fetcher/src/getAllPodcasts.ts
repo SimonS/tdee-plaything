@@ -1,4 +1,9 @@
-import type { Day, Podcast, PodcastSummary } from "@tdee/types/src/bdt";
+import type {
+  Day,
+  Podcast,
+  PodcastSummary,
+  WithPostOrder,
+} from "@tdee/types/src/bdt";
 import getPodcasts from "./getPodcasts";
 import { daysOf, groupBy } from "@tdee/data-wranglers/src/collections";
 import { summarisePodcast } from "@tdee/data-wranglers/src/summaries";
@@ -8,9 +13,9 @@ interface GraphQLMeta {
   endCursor: string;
 }
 
-export const getAllPodcasts = async (_byDate = false) => {
+export const getAllPodcasts = async () => {
   let morePages = true;
-  let allPodcasts: Podcast[] = [];
+  let allPodcasts: WithPostOrder<Podcast>[] = [];
   let next;
 
   while (morePages) {
@@ -18,7 +23,7 @@ export const getAllPodcasts = async (_byDate = false) => {
       podcasts,
       meta,
     }: {
-      podcasts: Podcast[];
+      podcasts: WithPostOrder<Podcast>[];
       meta: GraphQLMeta;
     } = await getPodcasts(next, "100");
 

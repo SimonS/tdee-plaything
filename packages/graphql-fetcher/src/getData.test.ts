@@ -68,7 +68,9 @@ test("with no additional parameters, returns most recent podcasts and basic meta
     podcastTitle: string;
   }
 
-  const { data, meta } = await getData<Podcast>(nodeName, fields, whereClause);
+  const { data, meta } = await getData<Podcast>(nodeName, fields, {
+    where: whereClause,
+  });
 
   expect(data).toHaveLength(3);
   expect(meta.hasNextPage).toBeTruthy();
@@ -175,7 +177,10 @@ test("accepts 'after' as a parameter and sends it to graphql", async () => {
     "feedImage",
   ];
 
-  const { meta } = await getData(nodeName, fields, after, whereClause);
+  const { meta } = await getData(nodeName, fields, {
+    after,
+    where: whereClause,
+  });
 
   expect(meta.hasPreviousPage).toBeTruthy();
 });
@@ -215,7 +220,11 @@ test("accepts 'first' as a parameter and sends it to graphql", async () => {
     "feedImage",
   ];
 
-  const { meta } = await getData(nodeName, fields, after, whereClause, first);
+  const { meta } = await getData(nodeName, fields, {
+    after,
+    where: whereClause,
+    first,
+  });
 
   expect(meta.hasPreviousPage).toBeTruthy();
 });

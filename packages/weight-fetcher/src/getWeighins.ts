@@ -1,21 +1,23 @@
-import { PageInfo, Weighin } from "@tdee/types/src/bdt";
+import type { PageInfo, Weighin, WithPostOrder } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
-
-export const whereClause = "{orderby: {field: WEIGHIN_TIME, order: DESC}}";
 
 const getWeighins = async (
   after?: string,
   first?: string,
-): Promise<{ weighins: Weighin[]; meta: PageInfo }> => {
+): Promise<{ weighins: WithPostOrder<Weighin>[]; meta: PageInfo }> => {
   const nodeName = "weighins";
-  const fields = ["weighinTime", "weight", "bodyFatPercentage"];
+  const fields = [
+    "weighinTime",
+    "weight",
+    "bodyFatPercentage",
+    "date",
+    "databaseId",
+  ];
 
-  const { data: weighins, meta } = await getData<Weighin>(
+  const { data: weighins, meta } = await getData<WithPostOrder<Weighin>>(
     nodeName,
     fields,
-    after,
-    whereClause,
-    first ?? "10",
+    { after, first: first ?? "10" },
   );
 
   return {

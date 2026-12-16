@@ -4,12 +4,12 @@ import Masthead from "@components/masthead/masthead";
 import { LifeLogEntry } from "@components/media/lifelog-entry";
 import Pagination from "@components/pagination/pagination.tsx";
 
-import getAllPages from "@lifelog-fetcher/getAllPages.ts";
+import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
-  global.lifelog = global.lifelog ?? (await getAllPages(100));
+  const { lifelog } = await siteData();
 
-  return paginate(global.lifelog, { pageSize: 10 });
+  return paginate(lifelog, { pageSize: 10 });
 }
 
 const { page } = Astro.props;

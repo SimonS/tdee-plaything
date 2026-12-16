@@ -8,7 +8,6 @@
       "@components/*": ["../bdt-components/src/*"],
       "@data-wranglers/*": ["../data-wranglers/src/*"],
       "@film-fetcher/*": ["../film-fetcher/src/*"],
-      "@lifelog-fetcher/*": ["../lifelog-fetcher/src/*"],
       "@podcast-fetcher/*": ["../podcast-fetcher/src/*"],
       "@weight-fetcher/*": ["../weight-fetcher/src/*"],
       "@wp-fetcher/*": ["../wp-fetcher/src/*"]

@@ -5,9 +5,11 @@ import graphqlEndpoint from "./endpoint";
 const getData = async <T>(
   nodeName: string,
   fields: string[],
-  after?: string,
-  whereClause?: string,
-  first?: string,
+  {
+    after,
+    where: whereClause,
+    first,
+  }: { after?: string; where?: string; first?: string } = {},
 ): Promise<{ data: T[]; meta: PageInfo }> => {
   const where = whereClause ? `where: ${whereClause},` : "";
 

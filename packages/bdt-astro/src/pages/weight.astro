@@ -1,10 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
-import getAllWeighins from "@weight-fetcher/getAllWeighins.ts";
+import siteData from "../data/siteData";
 import WeightChart from "@components/visualisations/weight-graph.tsx";
 
-const weighins = await getAllWeighins(true);
+const { weighins } = await siteData();
 let weekAgo = new Date();
 weekAgo.setDate(new Date().getDate() - 7);
 weekAgo.setHours(0, 0, 0, 0);

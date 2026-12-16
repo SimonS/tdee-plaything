@@ -2,13 +2,13 @@
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { PostCredits } from "@components/media/post-entry";
-import getAllPosts from "@wp-fetcher/getAllPosts";
+import siteData from "../../../../data/siteData";
 import type { WPPost } from "@tdee/types/src/bdt";
 
 export async function getStaticPaths() {
-  global.posts = global.posts ?? (await getAllPosts());
+  const { posts } = await siteData();
 
-  return (global.posts as WPPost[]).map((post) => {
+  return posts.map((post) => {
     const d = new Date(post.date);
     const year = String(d.getFullYear());
     const month = String(d.getMonth() + 1).padStart(2, "0");

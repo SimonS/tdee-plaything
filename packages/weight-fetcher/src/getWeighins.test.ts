@@ -69,3 +69,42 @@ test("accepts 'after' as a parameter and sends it to graphql", async () => {
 
   expect(meta.hasPreviousPage).toBeTruthy();
 });
+
+const emptyPage = {
+  data: {
+    weighins: {
+      nodes: [],
+      pageInfo: {
+        endCursor: "123",
+        startCursor: "321",
+        hasNextPage: false,
+        hasPreviousPage: false,
+      },
+    },
+  },
+};
+
+test("asks for each weigh-in's post date and database ID, which order the lifelog", async () => {
+  nock("https://breakfastdinnertea.co.uk")
+    .post(
+      "/graphql",
+      (body) =>
+        /(^|\s)date(\s|$)/m.test(body.query) &&
+        /(^|\s)databaseId(\s|$)/m.test(body.query),
+    )
+    .reply(200, emptyPage);
+
+  await getWeighins();
+
+  expect(nock.isDone()).toBe(true);
+});
+
+test("asks for weigh-ins in no particular order, as ordering by weigh-in time leaves out those without one", async () => {
+  nock("https://breakfastdinnertea.co.uk")
+    .post("/graphql", (body) => !body.query.includes("orderby"))
+    .reply(200, emptyPage);
+
+  await getWeighins();
+
+  expect(nock.isDone()).toBe(true);
+});

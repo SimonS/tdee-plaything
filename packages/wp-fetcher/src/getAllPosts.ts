@@ -1,4 +1,4 @@
-import { WPPost } from "@tdee/types/src/bdt";
+import type { WPPost } from "@tdee/types/src/bdt";
 import getPosts from "./getPosts";
 
 const getAllPosts = async (): Promise<WPPost[]> => {

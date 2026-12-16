@@ -1,6 +1,5 @@
 import getAllWeighins from "./getAllWeighins";
 import nock from "nock";
-import { CalculatedWeighin } from "@tdee/types/src/bdt";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -49,35 +48,6 @@ test("getAllWeighins works with a single page", async () => {
 
   expect(weighins).toHaveLength(3);
 });
-test("getAllWeighins sorts the results", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(
-      200,
-      buildGraphQLResponse([
-        {
-          bodyFatPercentage: 18.37,
-          weighinTime: "2022-01-14T07:38:00+0000",
-          weight: 76.642,
-        },
-        {
-          bodyFatPercentage: 19.71,
-          weighinTime: "2022-01-17T07:40:00+0000",
-          weight: 74.892,
-        },
-        {
-          bodyFatPercentage: 19.82,
-          weighinTime: "2022-01-15T08:33:00+0000",
-          weight: 75.48,
-        },
-      ]),
-    );
-
-  const weighins = await getAllWeighins();
-
-  expect(weighins[2].weight).toBe(74.892);
-});
-
 test("getAllWeighins returns aggregate of many pages", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
@@ -137,21 +107,33 @@ test("getAllWeighins paginates by 100", async () => {
   expect(first).toEqual("100");
 });
 
-test("optionally calculate trends", async () => {
+test("getAllWeighins returns every weigh-in as fetched, for the lifelog to order", async () => {
+  const fetched = [
+    {
+      bodyFatPercentage: 19.71,
+      weighinTime: "2022-01-17T07:40:00+0000",
+      weight: 74.892,
+      date: "2022-01-17T07:41:00",
+      databaseId: 3,
+    },
+    {
+      bodyFatPercentage: 18.37,
+      weighinTime: "2022-01-14T07:38:00+0000",
+      weight: 76.642,
+      date: "2022-01-14T07:39:00",
+      databaseId: 1,
+    },
+    {
+      bodyFatPercentage: 21.26,
+      weighinTime: "",
+      weight: 79.172,
+      date: "2020-02-01T09:00:00",
+      databaseId: 2,
+    },
+  ];
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
-    .reply(
-      200,
-      buildGraphQLResponse([
-        {
-          bodyFatPercentage: 18.37,
-          weighinTime: "2022-01-18T07:38:00+0000",
-          weight: 76.642,
-        },
-      ]),
-    );
+    .reply(200, buildGraphQLResponse(fetched));
 
-  const weighins = await getAllWeighins(true);
-
-  expect((weighins[0] as CalculatedWeighin).weightTrend).toEqual(76.6);
+  expect(await getAllWeighins()).toEqual(fetched);
 });

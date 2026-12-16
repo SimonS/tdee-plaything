@@ -87,3 +87,30 @@ test("accepts 'after' as a parameter and sends it to graphql", async () => {
 
   expect(meta.hasPreviousPage).toBeTruthy();
 });
+
+test("asks for each film's post date and database ID, which order the lifelog", async () => {
+  nock("https://breakfastdinnertea.co.uk")
+    .post(
+      "/graphql",
+      (body) =>
+        /(^|\s)date(\s|$)/m.test(body.query) &&
+        /(^|\s)databaseId(\s|$)/m.test(body.query),
+    )
+    .reply(200, {
+      data: {
+        films: {
+          nodes: [],
+          pageInfo: {
+            endCursor: "123",
+            startCursor: "321",
+            hasNextPage: false,
+            hasPreviousPage: false,
+          },
+        },
+      },
+    });
+
+  await getFilms();
+
+  expect(nock.isDone()).toBe(true);
+});

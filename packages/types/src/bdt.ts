@@ -75,6 +75,16 @@ export interface Weighin {
 
 export type CalculatedWeighin = Weighin & { weightTrend: number };
 
+export type PostDate =
+  `${number}-${number}-${number}T${number}:${number}:${number}`;
+
+export interface PostOrder {
+  date: PostDate;
+  databaseId: number;
+}
+
+export type WithPostOrder<T> = T & PostOrder;
+
 export interface Activity {
   sourceId?: string;
   title: string;

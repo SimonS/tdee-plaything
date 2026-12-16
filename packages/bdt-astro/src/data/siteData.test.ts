@@ -1,0 +1,147 @@
+import nock from "nock";
+import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
+
+beforeAll(() => nock.disableNetConnect());
+afterAll(() => nock.enableNetConnect());
+
+afterEach(() => nock.cleanAll());
+
+const loadSiteData = async () => {
+  vi.resetModules();
+  return (await import("./siteData")).default;
+};
+
+const weighin = {
+  weighinTime: "2022-03-09T08:01:00+0000",
+  weight: 75.3,
+  bodyFatPercentage: 19.67,
+};
+
+const film = {
+  watchedDate: "2022-03-06",
+  filmTitle: "Hello, My Name Is Doris",
+  year: 2015,
+  rating: 4,
+  reviewLink: "https://letterboxd.com/simonscarfe/film/hello-my-name-is-doris/",
+  content: "",
+  meta: { image: "doris.jpg", runtime: 95, original_language: "en" },
+};
+
+const podcast = {
+  listenDate: "2022-03-08T20:35:16.000Z",
+  podcastTitle: "An episode",
+  content: "",
+  overcastURL: "https://overcast.fm/+abc",
+  feedURL: "https://example.com/feed",
+  episodeURL: "https://example.com/episode",
+  feedTitle: "A feed",
+  feedImage: "feed.jpg",
+};
+
+const nodesByDataset: Record<string, object[]> = {
+  weighins: [{ ...weighin, date: "2022-03-09T08:05:00", databaseId: 3 }],
+  films: [{ ...film, date: "2022-03-10T09:00:00", databaseId: 1 }],
+  podcasts: [{ ...podcast, date: "2022-03-08T21:00:00", databaseId: 2 }],
+  exercises: [],
+  posts: [],
+  pages: [],
+};
+
+const datasetOf = (query: string) => query.match(/{\s*(\w+)\s*\(/)?.[1] ?? "";
+
+const pageOf = (dataset: string) => ({
+  data: {
+    [dataset]: {
+      nodes: nodesByDataset[dataset],
+      pageInfo: {
+        endCursor: "end",
+        startCursor: "start",
+        hasNextPage: false,
+        hasPreviousPage: false,
+      },
+    },
+  },
+});
+
+const serveSite = () => {
+  const queries: string[] = [];
+  nock("https://breakfastdinnertea.co.uk")
+    .post("/graphql")
+    .times(6)
+    .reply(200, async function (request: Request) {
+      const { query } = (await request.json()) as { query: string };
+      queries.push(query);
+      return pageOf(datasetOf(query));
+    });
+  return queries;
+};
+
+test("builds the lifelog from the weigh-ins, films and podcasts, without asking for content nodes", async () => {
+  const queries = serveSite();
+  const siteData = await loadSiteData();
+
+  const { lifelog } = await siteData();
+
+  expect(lifelog).toEqual([film, weighin, podcast]);
+  expect(queries.map(datasetOf).sort()).toEqual(
+    ["exercises", "films", "pages", "podcasts", "posts", "weighins"].sort(),
+  );
+  expect(queries.join("\n")).not.toContain("contentNodes");
+});
+
+test("fetches every dataset at the same time", async () => {
+  const inFlight = new Set<string>();
+  let mostInFlight = 0;
+  nock("https://breakfastdinnertea.co.uk")
+    .post("/graphql")
+    .times(6)
+    .reply(200, async function (request: Request) {
+      const { query } = (await request.json()) as { query: string };
+      const dataset = datasetOf(query);
+      inFlight.add(dataset);
+      mostInFlight = Math.max(mostInFlight, inFlight.size);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      inFlight.delete(dataset);
+      return pageOf(dataset);
+    });
+  const siteData = await loadSiteData();
+
+  await siteData();
+
+  expect(mostInFlight).toBe(6);
+});
+
+test("fetches each dataset once, however many pages ask for it", async () => {
+  serveSite();
+  const siteData = await loadSiteData();
+
+  const [first, second] = await Promise.all([siteData(), siteData()]);
+
+  expect(second).toBe(first);
+  expect(nock.isDone()).toBe(true);
+});
+
+test("fails when any dataset fails to fetch", async () => {
+  nock("https://breakfastdinnertea.co.uk")
+    .post("/graphql")
+    .times(6)
+    .reply(async function (request: Request) {
+      const { query } = (await request.json()) as { query: string };
+      const dataset = datasetOf(query);
+      return dataset === "films"
+        ? [500, "Internal Server Error"]
+        : [200, pageOf(dataset)];
+    });
+  const siteData = await loadSiteData();
+
+  await expect(siteData()).rejects.toThrow("Internal Server Error");
+});
+
+test("gives the weight chart its weigh-ins with their trend", async () => {
+  serveSite();
+  const siteData = await loadSiteData();
+
+  const { weighins } = await siteData();
+
+  expect(weighins).toEqual([{ ...weighin, weightTrend: 75.3 }]);
+});
