@@ -1,42 +1,34 @@
 import { type JSX, useState, useEffect } from "react";
-import { highlighted, logo } from "./logo.module.css";
+import { logo, solid } from "./logo.module.css";
 
-export type LogoState = "Breakfast" | "Dinner" | "Tea" | undefined;
-export type LogoProps = { highlight?: LogoState };
+type Meal = "Breakfast" | "Dinner" | "Tea";
 
-const useHighlightedMeal = (highlight: LogoState): LogoState => {
-  const [highlightedMeal, setHighlightedMeal] = useState(highlight);
-
-  useEffect(() => {
-    if (highlight === undefined) {
-      const hour = new Date().getHours();
-      if (hour >= 5 && hour < 11) {
-        setHighlightedMeal("Breakfast");
-      } else if (hour < 15) {
-        setHighlightedMeal("Dinner");
-      } else {
-        setHighlightedMeal("Tea");
-      }
-    } else {
-      setHighlightedMeal(highlight);
-    }
-  }, [highlight]);
-
-  return highlightedMeal;
+const mealAt = (date: Date): Meal => {
+  const hour = date.getHours();
+  if (hour < 5) return "Tea";
+  if (hour < 11) return "Breakfast";
+  if (hour < 17) return "Dinner";
+  return "Tea";
 };
 
-export const Logo = ({ highlight }: LogoProps): JSX.Element => {
-  const highlightedMeal = useHighlightedMeal(highlight);
+const useCurrentMeal = (): Meal | undefined => {
+  const [meal, setMeal] = useState<Meal>();
+  useEffect(() => setMeal(mealAt(new Date())), []);
+  return meal;
+};
+
+const MealWord = ({ meal, current }: { meal: Meal; current?: Meal }) => (
+  <span className={meal === current ? solid : undefined}>{meal}</span>
+);
+
+export const Logo = (): JSX.Element => {
+  const current = useCurrentMeal();
 
   return (
     <a href="/" className={logo}>
-      <span className={highlightedMeal === "Breakfast" ? highlighted : ""}>
-        Breakfast
-      </span>
-      <span className={highlightedMeal === "Dinner" ? highlighted : ""}>
-        Dinner
-      </span>
-      <span className={highlightedMeal === "Tea" ? highlighted : ""}>Tea</span>
+      <MealWord meal="Breakfast" current={current} />
+      <MealWord meal="Dinner" current={current} />
+      <MealWord meal="Tea" current={current} />
     </a>
   );
 };

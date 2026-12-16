@@ -1,2 +1,2 @@
 export const logo: string;
-export const highlighted: string;
+export const solid: string;
