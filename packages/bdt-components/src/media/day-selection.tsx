@@ -3,6 +3,7 @@ import { formatDate } from "../dates/format-date";
 import type { ReadableAtom } from "nanostores";
 import { useStore } from "@nanostores/react";
 import type { DayEntries } from "../stores/day-entries";
+import { grid } from "./media-entry.module.css";
 
 interface DaySelectionProps<T> {
   store: ReadableAtom<DayEntries<T>>;
@@ -24,7 +25,7 @@ function EntriesForDay<T>({
   if (status === "error") return <p>{failed}</p>;
   if (!entries.length) return <p>{empty}</p>;
 
-  return <>{entries.map(renderEntry)}</>;
+  return <div className={grid}>{entries.map(renderEntry)}</div>;
 }
 
 export function DaySelection<T>(props: DaySelectionProps<T>): JSX.Element {

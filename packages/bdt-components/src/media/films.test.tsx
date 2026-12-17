@@ -50,6 +50,19 @@ describe("Films content", () => {
     expect(container).toHaveTextContent("Film #2");
   });
 
+  it("lays the selected day's films out in the grid", () => {
+    const { container } = render(<Films />);
+    act(() =>
+      filmsStore.set({
+        selected: "2022-01-01",
+        status: "loaded",
+        entries: mockFilms,
+      }),
+    );
+    const grid = container.querySelector(".grid");
+    expect(grid?.querySelectorAll(":scope > article")).toHaveLength(2);
+  });
+
   it("displays message when no films watched", () => {
     const { container } = render(<Films />);
     act(() =>
