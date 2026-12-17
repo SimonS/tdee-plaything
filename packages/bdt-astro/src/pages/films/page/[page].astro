@@ -5,6 +5,7 @@ import { FilmEntry } from "@components/media/film-entry";
 import Pagination from "@components/pagination/pagination.tsx";
 import siteData from "../../../data/siteData";
 import { summariseFilm } from "@data-wranglers/summaries";
+import { grid } from "@components/media/media-entry.module.css";
 
 export async function getStaticPaths({ paginate }) {
   const { films } = await siteData();
@@ -18,7 +19,9 @@ const { page } = Astro.props;
 <BaseLayout>
   <Masthead title={`Films: Page ${page.currentPage}`} />
   <div class="stack listing">
-    {page.data.map((film) => <FilmEntry film={summariseFilm(film)} />)}
+    <div class={grid}>
+      {page.data.map((film) => <FilmEntry film={summariseFilm(film)} />)}
+    </div>
 
     <Pagination
       tag={`a`}

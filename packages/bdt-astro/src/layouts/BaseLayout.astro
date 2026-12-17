@@ -1,6 +1,7 @@
 ---
 import Nav, { sectionFor } from "@components/nav/nav";
 import Logo from "@components/logo/logo";
+import { TintFilters } from "@components/media/tint-filters";
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
 
@@ -26,6 +27,7 @@ const section = sectionFor(Astro.url.pathname);
     <slot name="head_after" />
   </head>
   <body>
+    <TintFilters spots={["films", "podcasts"]} />
     <div class="shell">
       <header class="site-header">
         <Logo client:load transition:persist />
