@@ -13,7 +13,7 @@
         "groupName": "Security"
     },
     "toolSettings": {
-        "pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+        "minimumReleaseAgeExcludeSecurityUpdates": true
     },
     "lockFileMaintenance": {
         "description": "A refreshed lock file has no release date for Renovate to check, so the 3-day wait comes from pnpm's minimumReleaseAge, which applies while the lock file is regenerated.",
