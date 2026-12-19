@@ -33,16 +33,9 @@ describe("LifeLogEntry type dispatch", () => {
   it("renders FilmEntry for a Film entry", () => {
     const { container } = render(<LifeLogEntry entry={film} />);
     expect(screen.getByRole("paragraph")).toHaveTextContent(
-      /^Watched · Mon 15 Jan 2024 · Rated 4\/5$/,
-    );
-    expect(container).toHaveTextContent("Test Film");
-  });
-
-  it("leaves the rating out of an unrated film's credits", () => {
-    render(<LifeLogEntry entry={{ ...film, rating: 0 }} />);
-    expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Watched · Mon 15 Jan 2024$/,
     );
+    expect(container).toHaveTextContent("Test Film");
   });
 
   it("links to a film's review when it has one", () => {

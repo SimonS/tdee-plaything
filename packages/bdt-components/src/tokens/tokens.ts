@@ -32,3 +32,14 @@ export const colours = {
   spotSpareTwoDeep: "#806DFF",
   spotSpareTwoOn: ink,
 } as const;
+
+const spotHexes: Record<Spot, string> = {
+  films: colours.spotFilms,
+  podcasts: colours.spotPodcasts,
+  activities: colours.spotActivities,
+  "weigh-ins": colours.spotWeighIns,
+  "spare-one": colours.spotSpareOne,
+  "spare-two": colours.spotSpareTwo,
+};
+
+export const spotHex = (spot: Spot): string => spotHexes[spot];

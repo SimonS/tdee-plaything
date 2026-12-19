@@ -115,16 +115,9 @@ h3 {
   font-weight: 700;
 }
 
-.selected-media h2 {
+.selected-media > h2 {
   border-bottom: 2px var(--ink) solid;
   padding-bottom: var(--s0);
-}
-
-.selected-media .h-entry {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  justify-content: center;
 }
 
 p,

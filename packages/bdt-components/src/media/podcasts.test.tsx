@@ -46,6 +46,19 @@ describe("Podcasts", () => {
     expect(container).toHaveTextContent("Podcast #2");
   });
 
+  it("lays the selected day's podcasts out in the grid", () => {
+    const { container } = render(<Podcasts />);
+    act(() =>
+      podcastsStore.set({
+        selected: "2022-01-01",
+        status: "loaded",
+        entries: pods,
+      }),
+    );
+    const grid = container.querySelector(".grid");
+    expect(grid?.querySelectorAll(":scope > article")).toHaveLength(2);
+  });
+
   it("displays message when no podcasts listened to", () => {
     const { container } = render(<Podcasts />);
     act(() =>

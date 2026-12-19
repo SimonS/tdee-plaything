@@ -1,5 +1,5 @@
 import css from "./tokens.css?raw";
-import { colours } from "./tokens";
+import { colours, spotHex, type Spot } from "./tokens";
 import Color from "colorjs.io";
 
 const customProperties = new Map(
@@ -39,6 +39,19 @@ describe("tokens", () => {
     expect(cssColours).toEqual(
       Object.keys(colours).map(toCustomProperty).sort(),
     );
+  });
+
+  it.each<Spot>([
+    "films",
+    "podcasts",
+    "activities",
+    "weigh-ins",
+    "spare-one",
+    "spare-two",
+  ])("spotHex gives %s the value of its spot in tokens.css", (spot) => {
+    const property = customProperties.get(`--spot-${spot}`);
+    expect(property).toBeDefined();
+    expect(spotHex(spot).toLowerCase()).toBe(resolve(property!).toLowerCase());
   });
 });
 

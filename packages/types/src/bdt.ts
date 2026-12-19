@@ -61,7 +61,7 @@ export interface Film {
   reviewLink: string;
   content: string;
   meta: {
-    image: string;
+    image: string | null;
     runtime: number;
     original_language: string;
   };
