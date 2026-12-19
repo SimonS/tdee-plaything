@@ -255,8 +255,8 @@ importers:
         specifier: ^19.3.3
         version: 19.3.3
       astro:
-        specifier: ^7.5.0
-        version: 7.5.0(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
+        specifier: ^7.5.1
+        version: 7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -680,8 +680,8 @@ packages:
     resolution: {integrity: sha512-2JOMRUxJrBSfiVDfeKLv1wBmvSIx1Y6u2YEO8awZ9qSq3u/rNAiUyFdOYi8dHv91kHrmYEQX7pRDw0J4xyj3UA==}
     engines: {node: '>=22.23.4'}
 
-  '@astrojs/vite-plugin-astro@0.1.5':
-    resolution: {integrity: sha512-Ega5CPtAqmfLplc9JO1rzWidaSxnO0cHWECbgKJweg/N43SU7+1gu0IhH1oJsjXzF7mIRmiOcfFd3jqftuYimg==}
+  '@astrojs/vite-plugin-astro@0.1.6':
+    resolution: {integrity: sha512-9laWQl3bdFA9+toRDiETUiYIggNZvWy3GeP0Jf6tIpuueHo6DBvuZ1ss2Azsnhpgx7YYh4cdH/lwWXttbcdwXw==}
     peerDependencies:
       vite: ^8.3.3
 
@@ -2064,8 +2064,8 @@ packages:
   ast-v8-to-istanbul@1.1.1:
     resolution: {integrity: sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==}
 
-  astro@7.5.0:
-    resolution: {integrity: sha512-1Sage0lcKu/MIs19H9WgFb96lLBX82AP/l68P2ts7WMDYA1tg1Oe9p/bMKl/05jW5Lm/eHX94D6dkFFAP6jG7w==}
+  astro@7.5.1:
+    resolution: {integrity: sha512-YwXovWCV3QKNwAifNMKqqi1SXJ2kcOcdwIEi2k95GlqcmGK1YxOuzkQacAcLqt8qdNiZh7grRHYOGyteX1VITQ==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -2506,8 +2506,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  get-tsconfig@5.0.0-beta.6:
-    resolution: {integrity: sha512-X6fBC0pmImC70gvX2zm56go9hx0MyoGVdG0tUCkg/D+Xnh5TJsOZ7iDbOdI3PvmtrDxnu1YdDufpK2QJX1Meqw==}
+  get-tsconfig@5.0.0-beta.7:
+    resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
     engines: {node: '>=20.20.0'}
 
   github-slugger@2.0.0:
@@ -3614,7 +3614,7 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vite-plugin-astro@0.1.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))':
+  '@astrojs/vite-plugin-astro@0.1.6(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
@@ -4811,14 +4811,14 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.2
 
-  astro@7.5.0(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1):
+  astro@7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
       '@astrojs/markdown-satteri': 0.5.0
       '@astrojs/runtime': 0.1.4
       '@astrojs/telemetry': 3.4.2
-      '@astrojs/vite-plugin-astro': 0.1.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      '@astrojs/vite-plugin-astro': 0.1.6(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
       '@capsizecss/unpack': 4.0.1
       '@clack/prompts': 1.9.0
       '@oslojs/encoding': 1.1.0
@@ -4833,7 +4833,7 @@ snapshots:
       es-module-lexer: 3.0.5
       flattie: 1.1.1
       fontace: 0.4.1
-      get-tsconfig: 5.0.0-beta.6
+      get-tsconfig: 5.0.0-beta.7
       github-slugger: 2.0.0
       html-escaper: 3.0.3
       http-cache-semantics: 4.3.0
@@ -5316,7 +5316,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  get-tsconfig@5.0.0-beta.6:
+  get-tsconfig@5.0.0-beta.7:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
