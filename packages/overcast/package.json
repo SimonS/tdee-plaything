@@ -16,7 +16,7 @@
     "axios-cookiejar-support": "^7.0.0",
     "cheerio": "^1.2.0",
     "mock-fs": "^5.5.0",
-    "tough-cookie": "^6.1.0"
+    "tough-cookie": "^6.1.1"
   },
   "devDependencies": {
     "@types/mock-fs": "^4.13.4",
