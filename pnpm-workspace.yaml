@@ -12,6 +12,6 @@ allowBuilds:
   esbuild: false
 
 overrides:
-  glob@13: ^15.0.3
-  test-exclude@7>glob: ^15.0.3
-  test-exclude>minimatch: ^11.0.12
+  glob@13: ^15.0.8
+  test-exclude@7>glob: ^15.0.8
+  test-exclude>minimatch: ^11.0.18
