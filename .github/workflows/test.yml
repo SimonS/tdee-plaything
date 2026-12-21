@@ -106,7 +106,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Validate the Renovate config
-        uses: docker://ghcr.io/renovatebot/renovate:45.32.2@sha256:4947fcc4524d19633a8ba8f83429e9afa174b15b572b316b819900b645e41e69
+        uses: docker://renovate/renovate:45.43.1@sha256:0598523dba77627fb9318faa6727dee960968904c443a4f31bfcb7716ba7489c
         with:
           entrypoint: renovate-config-validator
           args: --strict
