@@ -1,13 +1,11 @@
 // Netlify's ignore command: exit 0 skips the build, exit 1 builds.
-// Deploy previews build only when a PR can change the Playground; anything
-// unexpected builds. GITHUB_TOKEN, when set, authenticates the calls to
-// GitHub's API, which otherwise share a rate limit per IP address.
+// Deploy previews build only when a PR can change the Playground, and of
+// Renovate's branches only renovate/playground's do; anything unexpected
+// builds. GITHUB_TOKEN, when set, authenticates the calls to GitHub's API,
+// which otherwise share a rate limit per IP address.
 
-const SKIPPED_BRANCHES = [
-  "renovate/writers",
-  "renovate/plugin",
-  "renovate/tooling",
-];
+const RENOVATE_PREFIX = "renovate/";
+const RENOVATE_PREVIEWED = "renovate/playground";
 
 const PLAYGROUND_PATHS = [
   /^packages\/(bdt-astro|bdt-components|[^/]+-fetcher|types|data-wranglers)\//,
@@ -18,8 +16,11 @@ const PULL_URL = "https://api.github.com/repos/SimonS/tdee-plaything/pulls";
 const FILES_PER_PAGE = 100;
 
 function decide({ branch, files }) {
-  if (SKIPPED_BRANCHES.includes(branch)) {
-    return { build: false, reason: `${branch} can't change the Playground` };
+  if (branch?.startsWith(RENOVATE_PREFIX) && branch !== RENOVATE_PREVIEWED) {
+    return {
+      build: false,
+      reason: `${branch} is a Renovate branch, and only ${RENOVATE_PREVIEWED} gets previews`,
+    };
   }
   if (!files) {
     return { build: true, reason: "the PR's changed files are unknown" };

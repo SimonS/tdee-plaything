@@ -4,21 +4,35 @@ import { decide, ignore } from "./netlify-ignore";
 const preview = (branch, files) => decide({ branch, files });
 
 describe("decide", () => {
-  it.each(["renovate/writers", "renovate/plugin", "renovate/tooling"])(
-    "skips a preview of %s",
+  it.each([
+    "renovate/writers",
+    "renovate/plugin",
+    "renovate/tooling",
+    "renovate/lock-file-maintenance",
+    "renovate/security",
+    "renovate/major-security",
+    "renovate/astro-7.x",
+  ])("skips a preview of %s", (branch) => {
+    expect(preview(branch, ["pnpm-lock.yaml"]).build).toBe(false);
+  });
+
+  it("builds a preview of renovate/playground", () => {
+    expect(preview("renovate/playground", ["pnpm-lock.yaml"]).build).toBe(true);
+  });
+
+  it.each(["renovate-config", "chore/renovate/config"])(
+    "builds a preview of %s, which isn't Renovate's",
     (branch) => {
-      expect(preview(branch, ["pnpm-lock.yaml"]).build).toBe(false);
+      expect(preview(branch, ["pnpm-lock.yaml"]).build).toBe(true);
     },
   );
 
-  it.each([
-    "renovate/playground",
-    "renovate/lock-file-maintenance",
-    "renovate/security",
-    "renovate/major-astro",
-    "renovate/writers-major",
-  ])("builds a preview of %s", (branch) => {
-    expect(preview(branch, ["pnpm-lock.yaml"]).build).toBe(true);
+  it("skips a preview of renovate/playground that changes no Playground file", () => {
+    expect(preview("renovate/playground", ["README.md"]).build).toBe(false);
+  });
+
+  it("builds a preview when the branch is unknown", () => {
+    expect(preview(null, null).build).toBe(true);
   });
 
   it.each([
@@ -57,10 +71,10 @@ describe("decide", () => {
     ).toContain("packages/types/index.ts");
   });
 
-  it("says why it skipped", () => {
-    expect(preview("renovate/plugin", ["pnpm-lock.yaml"]).reason).toContain(
-      "renovate/plugin",
-    );
+  it("says which branch made it skip", () => {
+    expect(
+      preview("renovate/lock-file-maintenance", ["pnpm-lock.yaml"]).reason,
+    ).toContain("renovate/lock-file-maintenance");
   });
 });
 
