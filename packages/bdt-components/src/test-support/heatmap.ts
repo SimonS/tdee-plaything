@@ -1,4 +1,4 @@
-import { CalendarDatum } from "@nivo/calendar";
+import type { CalendarDatum } from "@nivo/calendar";
 import { colours } from "../tokens/tokens";
 import { heatSteps } from "../visualisations/calendar";
 import { asDomColour } from "./as-dom-colour";

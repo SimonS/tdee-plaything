@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
-import { Weighin } from "@tdee/types/src/bdt";
+import type { Weighin } from "@tdee/types/src/bdt";
 
 interface WeighinProps {
   weighin: Weighin;

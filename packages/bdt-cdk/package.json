@@ -5,7 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "cdk": "cdk",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1193.0",

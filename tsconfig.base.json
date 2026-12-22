@@ -5,8 +5,9 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "jsx": "react-jsx",
     "strict": true,
-    "sourceMap": true,
-    "declaration": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "esModuleInterop": true
   },
   "include": ["./src/**/*"],

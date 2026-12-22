@@ -1,5 +1,5 @@
 import { chaikinSmooth } from "./chaikin";
-import { LatLng } from "./decodePolyline";
+import type { LatLng } from "./decodePolyline";
 
 describe("chaikinSmooth", () => {
   it("returns empty array for empty input", () => {

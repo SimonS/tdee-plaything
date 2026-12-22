@@ -1,4 +1,4 @@
-import { CalendarDatum } from "@nivo/calendar";
+import type { CalendarDatum } from "@nivo/calendar";
 import Calendar from "../visualisations/calendar";
 import { podcasts } from "../stores/podcasts";
 import { colours } from "../tokens/tokens";

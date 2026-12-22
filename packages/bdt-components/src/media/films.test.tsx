@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react";
-import { FilmSummary } from "@tdee/types/src/bdt";
+import type { FilmSummary } from "@tdee/types/src/bdt";
 import { films as filmsStore } from "../stores/films";
 import Films from "./films";
 

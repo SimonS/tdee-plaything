@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { type Film, type Podcast, type Weighin } from "@tdee/types/src/bdt";
+import type { Film, Podcast, Weighin } from "@tdee/types/src/bdt";
 import { summariseFilm } from "@tdee/data-wranglers/src/summaries";
 import { FilmEntry } from "./film-entry";
 import { PodcastEntry } from "./podcast-entry";

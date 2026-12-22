@@ -1,6 +1,6 @@
 import {
-  CalendarDatum,
-  CalendarSvgProps,
+  type CalendarDatum,
+  type CalendarSvgProps,
   ResponsiveCalendar,
   Calendar as NivoCalendar,
 } from "@nivo/calendar";

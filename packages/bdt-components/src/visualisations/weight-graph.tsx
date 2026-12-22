@@ -1,4 +1,4 @@
-import { CalculatedWeighin, Weighin } from "@tdee/types/src/bdt";
+import type { CalculatedWeighin, Weighin } from "@tdee/types/src/bdt";
 import { useState } from "react";
 import {
   LineChart,
@@ -10,7 +10,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { DayPicker, DateRange } from "react-day-picker";
+import { DayPicker, type DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { formatDate } from "../dates/format-date";
 import { colours } from "../tokens/tokens";

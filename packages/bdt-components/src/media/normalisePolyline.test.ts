@@ -1,5 +1,5 @@
 import { normalisePolyline } from "./normalisePolyline";
-import { LatLng } from "./decodePolyline";
+import type { LatLng } from "./decodePolyline";
 
 describe("normalisePolyline", () => {
   it("returns empty string for empty input", () => {

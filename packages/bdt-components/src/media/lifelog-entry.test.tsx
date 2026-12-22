@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { LifeLogEntry } from "./lifelog-entry";
-import { Film, Podcast, Weighin } from "@tdee/types/src/bdt";
+import type { Film, Podcast, Weighin } from "@tdee/types/src/bdt";
 
 const film: Film = {
   watchedDate: "2024-01-15",

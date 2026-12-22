@@ -1,5 +1,5 @@
 import { ramerDouglasPeucker } from "./ramerDouglasPeucker";
-import { LatLng } from "./decodePolyline";
+import type { LatLng } from "./decodePolyline";
 
 describe("ramerDouglasPeucker", () => {
   it("returns empty array for empty input", () => {

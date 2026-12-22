@@ -1,4 +1,4 @@
-import { LatLng } from "./decodePolyline";
+import type { LatLng } from "./decodePolyline";
 
 const VIEWBOX_SIZE = 100;
 const PADDING = 5;

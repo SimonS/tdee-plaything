@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project data-wranglers",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc"
   },
   "devDependencies": {
     "typescript": "7.1.2",

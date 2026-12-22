@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render } from "@testing-library/react";
 import WeightGraph from "./weight-graph";
 import { colours } from "../tokens/tokens";
-import { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
+import type { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
 
 vi.mock("recharts", async (importOriginal) => {
   const OriginalModule = await importOriginal<typeof import("recharts")>();

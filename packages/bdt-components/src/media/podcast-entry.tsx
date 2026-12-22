@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
-import { PodcastSummary } from "@tdee/types/src/bdt";
+import type { PodcastSummary } from "@tdee/types/src/bdt";
 import { tint } from "./tint-filters";
 import {
   entry,

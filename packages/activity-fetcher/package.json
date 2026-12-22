@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "test": "vitest run --root ../.. --project activity-fetcher",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@tdee/graphql-fetcher": "workspace:*",

@@ -1,5 +1,5 @@
 import { act, render } from "@testing-library/react";
-import { PodcastSummary } from "@tdee/types/src/bdt";
+import type { PodcastSummary } from "@tdee/types/src/bdt";
 import { podcasts as podcastsStore } from "../stores/podcasts";
 import Podcasts from "./podcasts";
 
