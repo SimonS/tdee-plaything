@@ -71,6 +71,8 @@ git diff main...HEAD -- src/
 
 ### Step 2: Apply Mutations and Run Tests
 
+In a package with a `mutate` script, Stryker applies and runs the mutants: run it on the changed lines (the command and its path format are in `CLAUDE.md`), and take its `Survived` and `NoCoverage` mutants to Step 3. Elsewhere, apply them by hand as below.
+
 For each changed function/method, work through the mutation operators (see Mutation Operators section below). For each applicable mutation:
 
 1. **Mutate**: Change the production code (e.g., flip `*` to `/`, negate a condition)
