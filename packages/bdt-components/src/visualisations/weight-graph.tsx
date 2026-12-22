@@ -184,8 +184,8 @@ const WeightGraph = ({
             <XAxis
               dataKey="weighinTime"
               domain={[
-                formatted[0]?.weighinTime,
-                formatted[formatted.length - 1]?.weighinTime,
+                formatted[0]?.weighinTime ?? "dataMin",
+                formatted[formatted.length - 1]?.weighinTime ?? "dataMax",
               ]}
               type="number"
               scale="time"

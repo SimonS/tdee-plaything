@@ -23,12 +23,12 @@ export const ramerDouglasPeucker = (
   epsilon: number,
 ): LatLng[] => {
   if (points.length <= 2) return points;
-  const start = points[0];
-  const end = points[points.length - 1];
+  const start = points[0]!;
+  const end = points[points.length - 1]!;
   let maxDist = 0;
   let maxIndex = 0;
   for (let i = 1; i < points.length - 1; i++) {
-    const dist = perpendicularDistance(points[i], start, end);
+    const dist = perpendicularDistance(points[i]!, start, end);
     if (dist > maxDist) {
       maxDist = dist;
       maxIndex = i;

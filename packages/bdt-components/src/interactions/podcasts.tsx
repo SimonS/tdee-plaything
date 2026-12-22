@@ -9,15 +9,21 @@ const PodcastCalendar = ({
 }: {
   aggregated: CalendarDatum[];
   responsive?: boolean;
-}) => (
-  <Calendar
-    data={aggregated}
-    shades={[colours.spotPodcasts, colours.spotPodcastsDeep]}
-    responsive={responsive}
-    from={aggregated[0].day}
-    to={aggregated[aggregated.length - 1].day}
-    onClick={(datum) => podcasts.select(datum.day)}
-  />
-);
+}) => {
+  const first = aggregated[0];
+  const last = aggregated.at(-1);
+  if (!first || !last) return null;
+
+  return (
+    <Calendar
+      data={aggregated}
+      shades={[colours.spotPodcasts, colours.spotPodcastsDeep]}
+      responsive={responsive}
+      from={first.day}
+      to={last.day}
+      onClick={(datum) => podcasts.select(datum.day)}
+    />
+  );
+};
 
 export default PodcastCalendar;

@@ -94,7 +94,7 @@ describe("heatSteps", () => {
   const luminance = (colour: string) => new Color(colour).luminance;
 
   it("starts at the spot", () => {
-    expect(asDomColour(steps[0])).toBe(asDomColour(spot));
+    expect(asDomColour(steps[0]!)).toBe(asDomColour(spot));
   });
 
   it("darkens step by step to beyond the deep shade", () => {

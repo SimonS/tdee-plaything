@@ -42,8 +42,8 @@ test("collects all posts across multiple pages", async () => {
   const posts = await getAllPosts();
 
   expect(posts).toHaveLength(3);
-  expect(posts[0].slug).toBe("post-one");
-  expect(posts[2].slug).toBe("post-three");
+  expect(posts[0]?.slug).toBe("post-one");
+  expect(posts[2]?.slug).toBe("post-three");
 });
 
 test("passes endCursor from each page to the next request", async () => {

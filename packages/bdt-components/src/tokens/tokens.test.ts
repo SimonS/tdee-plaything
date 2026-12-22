@@ -5,7 +5,7 @@ import Color from "colorjs.io";
 const customProperties = new Map(
   (css.match(/--[\w-]+:[^;]+;/g) ?? []).map((declaration) => {
     const [name, value] = declaration.slice(0, -1).split(/:\s*/, 2);
-    return [name, value.trim()] as const;
+    return [name, value!.trim()] as const;
   }),
 );
 
@@ -59,7 +59,7 @@ describe("palette contrast (WCAG)", () => {
   const contrastRatio = (a: string, b: string): number =>
     Color.contrast(a, b, "WCAG21");
   const colour = (key: string): string =>
-    (colours as Record<string, string>)[key];
+    (colours as Record<string, string>)[key]!;
   const spots = Object.keys(colours).filter(
     (key) => key.startsWith("spot") && !/(Deep|On)$/.test(key),
   );

@@ -68,8 +68,8 @@ test("sorts activities by date ascending (oldest first)", async () => {
 
   const activities = await getAllActivities();
 
-  expect(activities[0].title).toBe("Older");
-  expect(activities[1].title).toBe("Newer");
+  expect(activities[0]?.title).toBe("Older");
+  expect(activities[1]?.title).toBe("Newer");
 });
 
 test("passes the endCursor from page 1 as the after cursor on page 2", async () => {
@@ -82,7 +82,7 @@ test("passes the endCursor from page 1 as the after cursor on page 2", async () 
     .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
       const match = query.match(/after: "([^"]*)"/);
-      capturedAfter = match ? match[1] : "";
+      capturedAfter = match?.[1] ?? "";
       return makeResponse([makeActivity("2024-03-16T07:30:00")]);
     });
 
@@ -98,7 +98,7 @@ test("paginates 100 items per page", async () => {
     .post("/graphql")
     .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
-      capturedFirst = Array.from(query.matchAll(/first: (\d*)/g))[0][1];
+      capturedFirst = query.match(/first: (\d*)/)?.[1] ?? "";
       return makeResponse([makeActivity("2024-03-15T07:30:00")]);
     });
 

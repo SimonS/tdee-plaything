@@ -88,7 +88,7 @@ test("getAllWeighins paginates by 100", async () => {
     .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
 
-      first = [...query.matchAll(/first: (\d*)/g)][0][1];
+      first = query.match(/first: (\d*)/)?.[1] ?? "";
 
       return buildGraphQLResponse(
         [

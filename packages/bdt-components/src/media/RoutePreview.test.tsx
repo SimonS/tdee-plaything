@@ -67,8 +67,8 @@ describe("RoutePreview", () => {
     const raw = container.querySelector("polyline")?.getAttribute("points");
     const coords = raw!.split(" ").map((p) => p.split(",").map(Number));
     expect(coords).toHaveLength(24);
-    expect(coords[0][1]).toBeCloseTo(95, 0);
-    expect(coords[23][1]).toBeCloseTo(5, 0);
+    expect(coords[0]?.[1]).toBeCloseTo(95, 0);
+    expect(coords[23]?.[1]).toBeCloseTo(5, 0);
   });
 
   it("simplifies collinear intermediate points before rendering", () => {

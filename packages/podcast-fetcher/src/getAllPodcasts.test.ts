@@ -60,7 +60,7 @@ test("getAllPodcasts returns aggregate of many pages", async () => {
     .post("/graphql")
     .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
-      const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
+      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
 
       if (after === "") return buildPodcastsResponse(1, true);
 
@@ -78,8 +78,8 @@ test("getAllPodcasts paginates 100 at a time", async () => {
     .post("/graphql")
     .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
-      const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
-      const first = [...query.matchAll(/first: (\d*)/g)][0][1];
+      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
+      const first = query.match(/first: (\d*)/)?.[1] ?? "";
 
       if (after === "") return buildPodcastsResponse(parseInt(first, 10), true);
 
@@ -96,7 +96,7 @@ test("sortPodcasts sorts podcasts", () => {
 
   const sorted = sortPodcasts(retrievedPodcasts);
 
-  expect(sorted[0].listenDate).toEqual("2020-01-01T000000");
+  expect(sorted[0]?.listenDate).toEqual("2020-01-01T000000");
 });
 
 test("groupByDate groups podcasts by date", () => {
@@ -104,7 +104,7 @@ test("groupByDate groups podcasts by date", () => {
 
   const grouped = groupPodcastsByDate(retrievedPodcasts);
 
-  expect(grouped["2020-01-01"][0].podcastTitle).toEqual("Podcast title 0");
+  expect(grouped["2020-01-01"]?.[0]?.podcastTitle).toEqual("Podcast title 0");
 });
 
 test("aggregatePodcasts gets listen counts for a day", () => {

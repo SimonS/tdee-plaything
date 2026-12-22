@@ -53,3 +53,26 @@ it("shades days in the podcasts heat steps", () => {
     heatmapFills(colours.spotPodcasts, colours.spotPodcastsDeep),
   );
 });
+
+it("renders nothing when there are no podcasts", () => {
+  const { container } = render(
+    <PodcastCalendar aggregated={[]} responsive={false} />,
+  );
+
+  expect(container).toBeEmptyDOMElement();
+});
+
+it("spans the years from the first day with podcasts to the last", () => {
+  const { container } = render(
+    <PodcastCalendar
+      aggregated={[
+        { day: "2021-03-01", value: 1 },
+        { day: "2022-03-01", value: 1 },
+      ]}
+      responsive={false}
+    />,
+  );
+
+  expect(container).toHaveTextContent("2021");
+  expect(container).toHaveTextContent("2022");
+});

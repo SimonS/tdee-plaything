@@ -84,8 +84,8 @@ describe("Pagination buttons", () => {
       />,
     );
     expect(getAllByRole("button")).toHaveLength(2);
-    fireEvent.click(getAllByRole("button")[0]);
-    fireEvent.click(getAllByRole("button")[1]);
+    fireEvent.click(getAllByRole("button")[0]!);
+    fireEvent.click(getAllByRole("button")[1]!);
 
     expect(previousPageEvent).toHaveBeenCalled();
     expect(nextPageEvent).toHaveBeenCalled();

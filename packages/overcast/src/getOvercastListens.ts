@@ -40,9 +40,61 @@ export const loginToOvercast = async (email: string, password: string) => {
   return resp.request.path === "/podcasts";
 };
 
+export interface IncompleteEpisode {
+  episode: string;
+  missing: string[];
+}
+
+export interface OvercastListens {
+  listens: OvercastListen[];
+  incomplete: IncompleteEpisode[];
+}
+
+type EpisodeAttributes = Record<string, string | undefined>;
+
+const toDate = (value: string | undefined) => {
+  const date = new Date(value ?? "");
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+const parseEpisode = (
+  attribs: EpisodeAttributes,
+  feedUrl: string,
+): OvercastListen | IncompleteEpisode => {
+  const text = (name: string) => attribs[name] || undefined;
+  const required = {
+    title: text("title"),
+    overcastUrl: text("overcastUrl"),
+    enclosureUrl: text("enclosureUrl"),
+    pubDate: toDate(attribs["pubDate"]),
+    userUpdatedDate: toDate(attribs["userUpdatedDate"]),
+  };
+  const { title, overcastUrl, enclosureUrl, pubDate, userUpdatedDate } =
+    required;
+
+  if (title && overcastUrl && enclosureUrl && pubDate && userUpdatedDate) {
+    return {
+      pubDate,
+      title,
+      overcastUrl,
+      sourceUrl: enclosureUrl,
+      url: attribs["url"],
+      userUpdatedDate,
+      feedUrl,
+    };
+  }
+
+  return {
+    episode: title ?? overcastUrl ?? attribs["overcastId"] ?? "",
+    missing: Object.entries(required)
+      .filter(([, value]) => value === undefined)
+      .map(([name]) => name),
+  };
+};
+
 export const getOvercastListens = async (
   since?: Date,
-): Promise<OvercastListen[]> => {
+): Promise<OvercastListens> => {
   const opmlURL = `/account/export_opml/extended`;
   const opmlFile = await (await http.get(`${urlBase}${opmlURL}`)).data;
 
@@ -50,17 +102,24 @@ export const getOvercastListens = async (
     xmlMode: true,
   });
 
-  const plays = overcastFile("[type='podcast-episode'][played=1]")
-    .toArray()
-    .map((el) => ({
-      pubDate: new Date(el.attribs["pubDate"]),
-      title: el.attribs["title"],
-      overcastUrl: el.attribs["overcastUrl"],
-      sourceUrl: el.attribs["enclosureUrl"],
-      url: el.attribs["url"],
-      userUpdatedDate: new Date(el.attribs["userUpdatedDate"]),
-      feedUrl: overcastFile(el).parent().attr("xmlUrl") || "",
-    }));
+  const listenedSince = (attribs: EpisodeAttributes) => {
+    const listened = toDate(attribs["userUpdatedDate"]);
+    return !since || !listened || listened > since;
+  };
 
-  return since ? plays.filter((play) => play.userUpdatedDate > since) : plays;
+  const episodes = overcastFile("[type='podcast-episode'][played=1]")
+    .toArray()
+    .filter((el) => listenedSince(el.attribs))
+    .map((el) =>
+      parseEpisode(el.attribs, overcastFile(el).parent().attr("xmlUrl") || ""),
+    );
+
+  return {
+    listens: episodes.filter(
+      (episode): episode is OvercastListen => !("missing" in episode),
+    ),
+    incomplete: episodes.filter(
+      (episode): episode is IncompleteEpisode => "missing" in episode,
+    ),
+  };
 };

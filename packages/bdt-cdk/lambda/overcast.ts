@@ -1,7 +1,8 @@
 import {
   loginToOvercast,
   getOvercastListens,
-  type OvercastListen,
+  type IncompleteEpisode,
+  type OvercastListens,
 } from "@tdee/overcast-functions/src/getOvercastListens.ts";
 import axios, { type AxiosError } from "axios";
 import { SSMClient, GetParametersCommand } from "@aws-sdk/client-ssm";
@@ -81,6 +82,10 @@ const describeFailure = (error: unknown) => {
   };
 };
 
+const describeIncomplete = ({ episode, missing }: IncompleteEpisode) => ({
+  message: `Overcast episode ${episode} is missing ${missing.join(", ")}`,
+});
+
 const getYesterday = () => {
   const since = new Date();
   since.setDate(since.getDate() - 1);
@@ -110,14 +115,15 @@ export const handler = async function (event: { since?: string }) {
     throw new OvercastSyncError(401, "Login failed");
   }
 
-  let listens: OvercastListen[];
+  let parsed: OvercastListens;
   try {
-    listens = await getOvercastListens(since);
+    parsed = await getOvercastListens(since);
   } catch (error) {
     throw new OvercastSyncError(502, describeFailure(error));
   }
+  const { listens, incomplete } = parsed;
 
-  if (listens.length === 0) {
+  if (listens.length === 0 && incomplete.length === 0) {
     return {
       statusCode: 200,
       headers: { "content-type": "text/plain" },
@@ -160,22 +166,27 @@ export const handler = async function (event: { since?: string }) {
     ),
   );
 
-  const statuses = results.map((result) => {
-    if (result.status === "fulfilled") {
-      return {
-        status: result.value.status,
-        post_link: result.value.data.link,
-        title: result.value.data.meta.podcast_title,
-      };
-    }
+  const statuses = [
+    ...results.map((result) => {
+      if (result.status === "fulfilled") {
+        return {
+          status: result.value.status,
+          post_link: result.value.data.link,
+          title: result.value.data.meta.podcast_title,
+        };
+      }
 
-    return describeFailure(result.reason);
-  });
+      return describeFailure(result.reason);
+    }),
+    ...incomplete.map(describeIncomplete),
+  ];
 
-  const hasErrors = results.some(
-    (result) =>
-      result.status === "rejected" && result.reason.response?.status !== 409,
-  );
+  const hasErrors =
+    incomplete.length > 0 ||
+    results.some(
+      (result) =>
+        result.status === "rejected" && result.reason.response?.status !== 409,
+    );
 
   if (hasErrors) {
     throw new OvercastSyncError(500, statuses);

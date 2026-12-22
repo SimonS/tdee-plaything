@@ -9,15 +9,21 @@ const FilmCalendar = ({
 }: {
   aggregated: CalendarDatum[];
   responsive?: boolean;
-}) => (
-  <Calendar
-    data={aggregated}
-    shades={[colours.spotFilms, colours.spotFilmsDeep]}
-    responsive={responsive}
-    from={aggregated[0].day}
-    to={aggregated[aggregated.length - 1].day}
-    onClick={(datum) => films.select(datum.day)}
-  />
-);
+}) => {
+  const first = aggregated[0];
+  const last = aggregated.at(-1);
+  if (!first || !last) return null;
+
+  return (
+    <Calendar
+      data={aggregated}
+      shades={[colours.spotFilms, colours.spotFilmsDeep]}
+      responsive={responsive}
+      from={first.day}
+      to={last.day}
+      onClick={(datum) => films.select(datum.day)}
+    />
+  );
+};
 
 export default FilmCalendar;
