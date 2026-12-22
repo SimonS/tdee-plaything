@@ -1,9 +1,8 @@
-import React from "react";
 import {
   CalendarDatum,
+  CalendarSvgProps,
   ResponsiveCalendar,
   Calendar as NivoCalendar,
-  Datum,
 } from "@nivo/calendar";
 import { interpolateRgb, quantize } from "d3-interpolate";
 import { colours } from "../tokens/tokens";
@@ -32,10 +31,7 @@ const Calendar = ({
   to: Date | string;
   shades: [spot: string, deep: string];
   responsive?: boolean;
-  onClick?: (
-    datum: Datum,
-    e: React.MouseEvent<SVGRectElement, MouseEvent>,
-  ) => void;
+  onClick?: CalendarSvgProps["onClick"];
 }) => {
   const fromYear = new Date(from).getFullYear();
   const toYear = new Date(to).getFullYear();
