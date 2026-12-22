@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { colours, spotHex, type Spot } from "../tokens/tokens";
 
-type Channel = 0 | 1 | 2;
+type ChannelIndex = 0 | 1 | 2;
 
 const channel = (hex: string, offset: number): number =>
   Number((parseInt(hex.slice(offset, offset + 2), 16) / 255).toFixed(3));
@@ -23,7 +23,7 @@ export const tint = (spot: Spot): string => `url(#${filterId(spot)})`;
 
 const TintFilter = ({ spot }: { spot: Spot }): JSX.Element => {
   const shades = [colours.ink, spotHex(spot), colours.ground].map(channels);
-  const table = (index: Channel) =>
+  const table = (index: ChannelIndex) =>
     shades.map((shade) => shade[index]).join(" ");
 
   return (

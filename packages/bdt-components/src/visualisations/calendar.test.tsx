@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import Color from "colorjs.io";
-import Calendar, { heatSteps } from "./calendar";
+import Calendar, { dayRange, heatSteps } from "./calendar";
 import { colours } from "../tokens/tokens";
 import { asDomColour } from "../test-support/as-dom-colour";
 import { dayFills, heatmapFills, risingCounts } from "../test-support/heatmap";
@@ -113,4 +113,20 @@ it("outlines months in the ground colour, so only the day grid shows", () => {
   );
   expect(outlines.length).toBeGreaterThan(0);
   expect(new Set(outlines)).toEqual(new Set([asDomColour(colours.ground)]));
+});
+
+describe("dayRange", () => {
+  it("runs from the first day to the last", () => {
+    expect(
+      dayRange([
+        { day: "2021-03-01", value: 1 },
+        { day: "2021-09-01", value: 2 },
+        { day: "2022-03-01", value: 1 },
+      ]),
+    ).toEqual({ from: "2021-03-01", to: "2022-03-01" });
+  });
+
+  it("is undefined when there are no days", () => {
+    expect(dayRange([])).toBeUndefined();
+  });
 });

@@ -79,18 +79,3 @@ it("renders nothing when there are no films", () => {
 
   expect(container).toBeEmptyDOMElement();
 });
-
-it("spans the years from the first day with films to the last", () => {
-  const { container } = render(
-    <FilmCalendar
-      aggregated={[
-        { day: "2021-03-01", value: 1 },
-        { day: "2022-03-01", value: 1 },
-      ]}
-      responsive={false}
-    />,
-  );
-
-  expect(container).toHaveTextContent("2021");
-  expect(container).toHaveTextContent("2022");
-});

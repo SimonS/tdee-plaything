@@ -40,9 +40,19 @@ export const loginToOvercast = async (email: string, password: string) => {
   return resp.request.path === "/podcasts";
 };
 
+const listenAttributes = [
+  "title",
+  "overcastUrl",
+  "enclosureUrl",
+  "pubDate",
+  "userUpdatedDate",
+] as const;
+
+export type ListenAttribute = (typeof listenAttributes)[number];
+
 export interface IncompleteEpisode {
   episode: string;
-  missing: string[];
+  missing: ListenAttribute[];
 }
 
 export interface OvercastListens {
@@ -61,18 +71,17 @@ const parseEpisode = (
   attribs: EpisodeAttributes,
   feedUrl: string,
 ): OvercastListen | IncompleteEpisode => {
-  const text = (name: string) => attribs[name] || undefined;
-  const required = {
-    title: text("title"),
-    overcastUrl: text("overcastUrl"),
-    enclosureUrl: text("enclosureUrl"),
-    pubDate: toDate(attribs["pubDate"]),
-    userUpdatedDate: toDate(attribs["userUpdatedDate"]),
-  };
-  const { title, overcastUrl, enclosureUrl, pubDate, userUpdatedDate } =
-    required;
+  const { title, overcastUrl, enclosureUrl } = attribs;
+  const pubDate = toDate(attribs["pubDate"]);
+  const userUpdatedDate = toDate(attribs["userUpdatedDate"]);
 
-  if (title && overcastUrl && enclosureUrl && pubDate && userUpdatedDate) {
+  if (
+    title !== undefined &&
+    overcastUrl !== undefined &&
+    enclosureUrl !== undefined &&
+    pubDate &&
+    userUpdatedDate
+  ) {
     return {
       pubDate,
       title,
@@ -84,11 +93,10 @@ const parseEpisode = (
     };
   }
 
+  const found = { title, overcastUrl, enclosureUrl, pubDate, userUpdatedDate };
   return {
-    episode: title ?? overcastUrl ?? attribs["overcastId"] ?? "",
-    missing: Object.entries(required)
-      .filter(([, value]) => value === undefined)
-      .map(([name]) => name),
+    episode: title ?? overcastUrl ?? attribs["overcastId"] ?? "unidentified",
+    missing: listenAttributes.filter((name) => found[name] === undefined),
   };
 };
 

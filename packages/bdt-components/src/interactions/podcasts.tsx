@@ -1,5 +1,5 @@
 import type { CalendarDatum } from "@nivo/calendar";
-import Calendar from "../visualisations/calendar";
+import Calendar, { dayRange } from "../visualisations/calendar";
 import { podcasts } from "../stores/podcasts";
 import { colours } from "../tokens/tokens";
 
@@ -10,17 +10,15 @@ const PodcastCalendar = ({
   aggregated: CalendarDatum[];
   responsive?: boolean;
 }) => {
-  const first = aggregated[0];
-  const last = aggregated.at(-1);
-  if (!first || !last) return null;
+  const range = dayRange(aggregated);
+  if (!range) return null;
 
   return (
     <Calendar
       data={aggregated}
       shades={[colours.spotPodcasts, colours.spotPodcastsDeep]}
       responsive={responsive}
-      from={first.day}
-      to={last.day}
+      {...range}
       onClick={(datum) => podcasts.select(datum.day)}
     />
   );

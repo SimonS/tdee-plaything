@@ -120,6 +120,7 @@ test("reports played episodes missing an attribute a listen needs", async () => 
     { episode: "Ep. 3: No publish date", missing: ["pubDate"] },
     { episode: "104", missing: ["title", "overcastUrl"] },
     { episode: "Ep. 5: No listen date", missing: ["userUpdatedDate"] },
+    { episode: "unidentified", missing: ["title", "overcastUrl"] },
   ]);
 });
 
@@ -135,4 +136,36 @@ test("reports an episode with no listen date whatever the since date", async () 
   expect(incomplete).toEqual([
     { episode: "Ep. 5: No listen date", missing: ["userUpdatedDate"] },
   ]);
+});
+
+test("leaves out a listen made at the since date", async () => {
+  await setupLogin();
+  setupOPML("listens");
+
+  const { listens } = await getOvercastListens(
+    new Date("2021-12-10T17:33:09-05:00"),
+  );
+
+  expect(listens).toEqual([]);
+});
+
+test("keeps empty attributes as empty strings", async () => {
+  await setupLogin();
+  setupOPML("edge-listens");
+
+  const { listens, incomplete } = await getOvercastListens();
+
+  expect(incomplete).toEqual([]);
+  expect(listens).toMatchObject([
+    { title: "", overcastUrl: "", sourceUrl: "" },
+  ]);
+});
+
+test("gives a listen from a feed with no URL an empty feed URL", async () => {
+  await setupLogin();
+  setupOPML("edge-listens");
+
+  const { listens } = await getOvercastListens();
+
+  expect(listens).toMatchObject([{ feedUrl: "" }]);
 });

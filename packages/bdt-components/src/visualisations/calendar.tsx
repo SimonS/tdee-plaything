@@ -18,6 +18,14 @@ export const heatSteps = (spot: string, deep: string): string[] => {
   return quantize(interpolateRgb(spot, darkest), heatStepCount);
 };
 
+export const dayRange = (
+  data: CalendarDatum[],
+): { from: string; to: string } | undefined => {
+  const first = data[0];
+  const last = data.at(-1);
+  return first && last ? { from: first.day, to: last.day } : undefined;
+};
+
 const Calendar = ({
   data,
   from,
