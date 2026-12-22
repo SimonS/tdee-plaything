@@ -3,7 +3,8 @@
   "compilerOptions": {
     "module": "nodenext",
     "lib": ["es2022"],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "noImplicitReturns": true
   },
   "include": ["**/*"],
   "exclude": ["node_modules", "cdk.out"]

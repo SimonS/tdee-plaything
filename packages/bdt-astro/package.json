@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run --root ../.. --project bdt-astro",
-    "typecheck": "astro sync && tsc --noEmit"
+    "typecheck": "astro sync && tsc"
   },
   "devDependencies": {
     "@astrojs/react": "^7.1.10",

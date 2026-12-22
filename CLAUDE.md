@@ -15,7 +15,7 @@ pnpm lint                 # Oxlint across the repo, then prettier --check on .js
 pnpm test:coverage        # Vitest with coverage
 pnpm test:integration     # Integration tests only
 pnpm deploy-all           # Build Astro site
-pnpm typecheck            # tsc --noEmit in every package (bdt-astro runs astro sync first)
+pnpm typecheck            # tsc in every package (bdt-astro runs astro sync first)
 
 # Run tests or the type check for a single package
 pnpm --filter @tdee/bdt-components test
@@ -54,7 +54,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files.
 
-**TypeScript** — Strict mode in every package. Every package but bdt-astro extends `tsconfig.base.json` (target ES2022, React JSX, no emit, erasable syntax only, `import type` for types); bdt-astro extends Astro's.
+**TypeScript** — Strict mode in every package. Every package but bdt-astro extends `tsconfig.base.json`; bdt-astro extends Astro's.
 
 **Reviews** — Reviews apply `CODING_STANDARDS.md`.
 
