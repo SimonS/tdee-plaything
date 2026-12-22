@@ -494,14 +494,14 @@ describe("Strava credentials from SSM (via handler)", () => {
     '{"message":"trigger auth"}',
   ]) as SQSEvent;
 
-  let consoleErrorSpy: MockInstance<typeof console.error>;
+  let silencedErrorLog: MockInstance<typeof console.error>;
 
   beforeEach(() => {
-    consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    silencedErrorLog = vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
-    consoleErrorSpy.mockRestore();
+    silencedErrorLog.mockRestore();
     mockStravaAuth();
   });
 
@@ -539,11 +539,12 @@ describe("Strava credentials from SSM (via handler)", () => {
   });
 
   test("throws, naming it, when SSM reports an invalid parameter", async () => {
-    const [clientId, , refreshToken] = stravaCredentialParams();
     mockStravaAuth()
       .on(GetParametersCommand)
       .resolves({
-        Parameters: [clientId!, refreshToken!],
+        Parameters: stravaCredentialParams().filter(
+          (param) => param.Name !== "/strava/client_secret",
+        ),
         InvalidParameters: ["/strava/client_secret"],
       });
 

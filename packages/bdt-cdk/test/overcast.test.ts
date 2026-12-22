@@ -104,9 +104,10 @@ test.each([
 );
 
 test("fails the invocation, logging the name, when SSM reports an invalid parameter", async () => {
-  const [email, , bdtAuthToken] = secretParams();
   mockSSM({
-    Parameters: [email!, bdtAuthToken!],
+    Parameters: secretParams().filter(
+      (param) => param.Name !== "/overcast/password",
+    ),
     InvalidParameters: ["/overcast/password"],
   });
   mockLogin(true);
