@@ -1,4 +1,4 @@
-import { loginToOvercast, getOvercastListens } from "./getOvercastListens.ts";
+import { loginToOvercast, getOvercastListens } from "./getOvercastListens";
 import nock from "nock";
 import { readFileSync } from "fs";
 import * as path from "path";
@@ -33,23 +33,25 @@ test("successfully logs into overcast", async () => {
   expect(loginSuccessful).toBe(true);
 });
 
-test("returns an empty array when no new listens", async () => {
+test("returns no listens when there are no new ones", async () => {
   await setupLogin();
   setupOPML("no-listens");
 
   const result = await getOvercastListens();
 
-  expect(result).toEqual([]);
+  expect(result).toEqual({ listens: [], incomplete: [] });
 });
 
 test("takes a since parameter and returns only results since after then", async () => {
   await setupLogin();
   setupOPML("listens");
 
-  const result = await getOvercastListens(new Date("2021-12-10T00:00:00"));
+  const { listens, incomplete } = await getOvercastListens(
+    new Date("2021-12-10T00:00:00"),
+  );
 
-  expect(result).toHaveLength(1);
-  expect(result).toEqual([
+  expect(incomplete).toEqual([]);
+  expect(listens).toEqual([
     {
       pubDate: new Date("2021-05-19T08:00:00-04:00"),
       title:
@@ -68,10 +70,10 @@ test("returns an array of listened tracks", async () => {
   await setupLogin();
   setupOPML("listens");
 
-  const result = await getOvercastListens();
+  const { listens, incomplete } = await getOvercastListens();
 
-  expect(result).toHaveLength(2);
-  expect(result).toEqual([
+  expect(incomplete).toEqual([]);
+  expect(listens).toEqual([
     {
       pubDate: new Date("2021-02-18T07:00:00-05:00"),
       title: "Ep. 72: Habit Tune-Up: Excessive Planning Syndrome",
@@ -94,4 +96,76 @@ test("returns an array of listened tracks", async () => {
       feedUrl: "https://metalearn.libsyn.com/rss",
     },
   ]);
+});
+
+test("reports played episodes missing an attribute a listen needs", async () => {
+  await setupLogin();
+  setupOPML("incomplete-listens");
+
+  const { listens, incomplete } = await getOvercastListens();
+
+  expect(listens).toEqual([
+    {
+      pubDate: new Date("2021-02-18T07:00:00-05:00"),
+      title: "Ep. 1: Complete",
+      url: "https://example.com/1",
+      overcastUrl: "https://overcast.fm/+ep1",
+      sourceUrl: "https://example.com/1.mp3",
+      userUpdatedDate: new Date("2021-09-05T09:51:05-04:00"),
+      feedUrl: "https://example.com/feed.rss",
+    },
+  ]);
+  expect(incomplete).toEqual([
+    { episode: "https://overcast.fm/+ep2", missing: ["title"] },
+    { episode: "Ep. 3: No publish date", missing: ["pubDate"] },
+    { episode: "104", missing: ["title", "overcastUrl"] },
+    { episode: "Ep. 5: No listen date", missing: ["userUpdatedDate"] },
+    { episode: "unidentified", missing: ["title", "overcastUrl"] },
+  ]);
+});
+
+test("reports an episode with no listen date whatever the since date", async () => {
+  await setupLogin();
+  setupOPML("incomplete-listens");
+
+  const { listens, incomplete } = await getOvercastListens(
+    new Date("2022-01-01T00:00:00"),
+  );
+
+  expect(listens).toEqual([]);
+  expect(incomplete).toEqual([
+    { episode: "Ep. 5: No listen date", missing: ["userUpdatedDate"] },
+  ]);
+});
+
+test("leaves out a listen made at the since date", async () => {
+  await setupLogin();
+  setupOPML("listens");
+
+  const { listens } = await getOvercastListens(
+    new Date("2021-12-10T17:33:09-05:00"),
+  );
+
+  expect(listens).toEqual([]);
+});
+
+test("keeps empty attributes as empty strings", async () => {
+  await setupLogin();
+  setupOPML("edge-listens");
+
+  const { listens, incomplete } = await getOvercastListens();
+
+  expect(incomplete).toEqual([]);
+  expect(listens).toMatchObject([
+    { title: "", overcastUrl: "", sourceUrl: "" },
+  ]);
+});
+
+test("gives a listen from a feed with no URL an empty feed URL", async () => {
+  await setupLogin();
+  setupOPML("edge-listens");
+
+  const { listens } = await getOvercastListens();
+
+  expect(listens).toMatchObject([{ feedUrl: "" }]);
 });

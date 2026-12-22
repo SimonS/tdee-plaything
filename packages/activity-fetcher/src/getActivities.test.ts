@@ -38,8 +38,8 @@ test("returns activities and page info", async () => {
   const { activities, meta } = await getActivities();
 
   expect(activities).toHaveLength(1);
-  expect(activities[0].title).toBe("Morning Run");
-  expect(activities[0].activityType).toBe("Run");
+  expect(activities[0]?.title).toBe("Morning Run");
+  expect(activities[0]?.activityType).toBe("Run");
   expect(meta.hasNextPage).toBe(false);
 });
 

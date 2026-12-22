@@ -44,15 +44,15 @@ describe("TintFilters", () => {
       "feComponentTransfer",
       "feComponentTransfer",
     ]);
-    expect(steps[0].getAttribute("values")).toBe(
+    expect(steps[0]?.getAttribute("values")).toBe(
       "0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0",
     );
-    for (const channel of steps[1].children) {
+    for (const channel of steps[1]!.children) {
       expect(channel.getAttribute("type")).toBe("linear");
       expect(channel.getAttribute("slope")).toBe("1.2");
       expect(channel.getAttribute("intercept")).toBe("-0.08");
     }
-    expect(steps[1].children).toHaveLength(3);
+    expect(steps[1]?.children).toHaveLength(3);
   });
 
   it("works in sRGB, so the map lands on the tokens' colours", () => {

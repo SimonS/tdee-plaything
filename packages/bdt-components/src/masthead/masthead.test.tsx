@@ -7,7 +7,7 @@ describe("Masthead", () => {
     const headings = getAllByRole("heading");
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent("Films");
-    expect(headings[0].tagName).toBe("H1");
+    expect(headings[0]?.tagName).toBe("H1");
   });
 
   it("renders a lede on its own", () => {

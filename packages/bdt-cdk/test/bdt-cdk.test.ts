@@ -23,11 +23,13 @@ beforeAll(() => {
 });
 
 function lambdaNamed(functionName: string) {
-  const [[logicalId, resource]] = Object.entries(
+  const [lambda] = Object.entries(
     template.findResources("AWS::Lambda::Function", {
       Properties: { FunctionName: functionName },
     }),
   );
+  if (!lambda) throw new Error(`no Lambda named ${functionName}`);
+  const [logicalId, resource] = lambda;
   return { logicalId, properties: resource.Properties };
 }
 
@@ -349,7 +351,7 @@ test("the Strava Webhook Queue's visibility timeout is at least 6 times the proc
   );
 
   expect(processor.properties.Timeout).toBe(120);
-  expect(queue.Properties.VisibilityTimeout).toBeGreaterThanOrEqual(
+  expect(queue?.Properties.VisibilityTimeout).toBeGreaterThanOrEqual(
     6 * processor.properties.Timeout,
   );
 });

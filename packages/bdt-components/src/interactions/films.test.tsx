@@ -71,3 +71,11 @@ it("shades days in the films heat steps", () => {
     heatmapFills(colours.spotFilms, colours.spotFilmsDeep),
   );
 });
+
+it("renders nothing when there are no films", () => {
+  const { container } = render(
+    <FilmCalendar aggregated={[]} responsive={false} />,
+  );
+
+  expect(container).toBeEmptyDOMElement();
+});

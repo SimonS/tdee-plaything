@@ -57,10 +57,13 @@ const mockLogin = (successful: boolean) =>
     .spyOn(overcast, "loginToOvercast")
     .mockImplementation(async () => successful);
 
-const mockListens = (listens: overcast.OvercastListen[]) =>
+const mockListens = (
+  listens: overcast.OvercastListen[],
+  incomplete: overcast.IncompleteEpisode[] = [],
+) =>
   vi
     .spyOn(overcast, "getOvercastListens")
-    .mockImplementation(async () => listens);
+    .mockImplementation(async () => ({ listens, incomplete }));
 
 const mockAxios = () =>
   vi.spyOn(axios, "post").mockImplementation(async () => {
@@ -297,8 +300,10 @@ const mockPostsBySourceUrl = (
   errorBody: unknown = {},
 ) =>
   vi.spyOn(axios, "post").mockImplementation(async (url, body, options) => {
-    const outcome =
-      outcomes[(body as { meta: { source_url: string } }).meta.source_url];
+    const sourceUrl = (body as { meta: { source_url: string } }).meta
+      .source_url;
+    const outcome = outcomes[sourceUrl];
+    if (outcome === undefined) throw new Error(`no outcome for ${sourceUrl}`);
     const config = {
       ...options,
       url,
@@ -360,6 +365,38 @@ test("reports a rejected post by its status and message", async () => {
   expect(result.body).toEqual([
     { status: 409, message: "Request failed with status code 409" },
   ]);
+});
+
+test("posts complete listens and fails the invocation naming an incomplete episode", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens(
+    [aListen("https://a.mp3")],
+    [{ episode: "Ep. 2", missing: ["title", "pubDate"] }],
+  );
+  const axiosSpy = mockPostsBySourceUrl({ "https://a.mp3": 201 });
+
+  await expect(handler({})).rejects.toMatchObject({
+    statusCode: 500,
+    body: [
+      { status: 201, post_link: "", title: "title" },
+      { message: "Overcast episode Ep. 2 is missing title, pubDate" },
+    ],
+  });
+  expect(axiosSpy).toHaveBeenCalledTimes(1);
+});
+
+test("fails the invocation when every new episode is incomplete", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([], [{ episode: "Ep. 5", missing: ["userUpdatedDate"] }]);
+  const axiosSpy = mockAxios();
+
+  await expect(handler({})).rejects.toMatchObject({
+    statusCode: 500,
+    body: [{ message: "Overcast episode Ep. 5 is missing userUpdatedDate" }],
+  });
+  expect(axiosSpy).not.toHaveBeenCalled();
 });
 
 test("reports a post that got no response by its message alone", async () => {

@@ -1,16 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    "**/*.integration.ts",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ],
   "compilerOptions": {
     "paths": {
       "@bdt-types/*": ["../types/src/*"]
     },
-    "types": ["node"]
+    "types": ["node", "vitest/globals"]
   }
 }

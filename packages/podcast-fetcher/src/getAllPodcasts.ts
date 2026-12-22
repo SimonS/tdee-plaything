@@ -48,7 +48,7 @@ const groupPodcastsByDate = (podcasts: Podcast[]) =>
   groupBy(
     podcasts.map((pod) => ({
       ...pod,
-      listenDate: pod.listenDate.split("T")[0],
+      listenDate: pod.listenDate.split("T")[0]!,
     })),
     "listenDate",
   );

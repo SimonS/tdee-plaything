@@ -33,7 +33,9 @@ const getData = async <T>(
 
   const { data, meta } = await request(graphqlEndpoint, query).then(
     (data: { [nodeName: string]: { nodes: T[]; pageInfo: PageInfo } }) => {
-      return { data: data[nodeName].nodes, meta: data[nodeName].pageInfo };
+      const node = data[nodeName];
+      if (!node) throw new Error(`GraphQL response has no ${nodeName}`);
+      return { data: node.nodes, meta: node.pageInfo };
     },
   );
 

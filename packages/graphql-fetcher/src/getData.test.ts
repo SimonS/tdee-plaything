@@ -228,3 +228,13 @@ test("accepts 'first' as a parameter and sends it to graphql", async () => {
 
   expect(meta.hasPreviousPage).toBeTruthy();
 });
+
+test("names the node when the response doesn't have it", async () => {
+  nock("https://breakfastdinnertea.co.uk")
+    .post("/graphql")
+    .reply(200, { data: { posts: { nodes: [], pageInfo: {} } } });
+
+  await expect(getData("podcasts", ["podcastTitle"])).rejects.toThrow(
+    /podcasts/,
+  );
+});

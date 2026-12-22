@@ -4,7 +4,7 @@ import getAllFilms, {
   sortFilms,
   filmDays,
 } from "./getAllFilms";
-import { Film } from "@tdee/types/src/bdt";
+import type { Film } from "@tdee/types/src/bdt";
 import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
@@ -61,9 +61,9 @@ test("getAllFilms returns aggregate of many pages", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
-    .reply(200, async function (request) {
+    .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
-      const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
+      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
 
       if (after === "") return buildFilmsResponse(1, true);
 
@@ -79,10 +79,10 @@ test("getAllFilms forces pagination of 100", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
-    .reply(200, async function (request) {
+    .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
-      const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
-      const first = [...query.matchAll(/first: (\d*)/g)][0][1];
+      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
+      const first = query.match(/first: (\d*)/)?.[1] ?? "";
 
       if (after === "") return buildFilmsResponse(parseInt(first, 10), true);
 
@@ -99,7 +99,7 @@ test("sortFilms sorts films", () => {
 
   const sorted = sortFilms(retrievedFilms);
 
-  expect(sorted[0].watchedDate).toEqual("2020-01-01");
+  expect(sorted[0]?.watchedDate).toEqual("2020-01-01");
 });
 
 test("groupFilmsByDate groups Films by date", () => {
@@ -107,7 +107,7 @@ test("groupFilmsByDate groups Films by date", () => {
 
   const grouped = groupFilmsByDate(retrievedFilms);
 
-  expect(grouped["2020-01-01"][0].filmTitle).toEqual("Film #0");
+  expect(grouped["2020-01-01"]?.[0]?.filmTitle).toEqual("Film #0");
 });
 
 test("aggregateFilms gets listen counts for a day", () => {
