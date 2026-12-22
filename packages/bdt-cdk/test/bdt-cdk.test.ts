@@ -69,7 +69,7 @@ test("Overcast Lambda uses param name env vars for SSM credentials", () => {
   });
 });
 
-test("Overcast Lambda Role has permission to read secrets from SSM", () => {
+test("Overcast Lambda Role can read exactly its three SSM params", () => {
   template.hasResourceProperties("AWS::IAM::Policy", {
     Roles: Match.arrayWith([
       { Ref: Match.stringLikeRegexp("OvercastLambdaServiceRole*") },
@@ -79,11 +79,11 @@ test("Overcast Lambda Role has permission to read secrets from SSM", () => {
         Match.objectLike({
           Effect: "Allow",
           Action: Match.arrayWith(["ssm:GetParameter", "ssm:GetParameters"]),
-          Resource: Match.arrayWith([
+          Resource: [
             makeParamArn("/overcast/email"),
             makeParamArn("/overcast/password"),
             makeParamArn("/bdt/auth_token"),
-          ]),
+          ],
         }),
         Match.objectLike({
           Effect: "Allow",
