@@ -44,6 +44,24 @@ it("loads the clicked day's films and selects that day", async () => {
   });
 });
 
+it("selects a clicked day with no films", async () => {
+  const { container } = render(
+    <FilmCalendar
+      aggregated={[{ day: "2023-01-02", value: 2 }]}
+      responsive={false}
+    />,
+  );
+
+  const emptyDay = container.querySelector("g rect");
+  if (!emptyDay) throw new Error("no day drawn");
+  await act(async () => {
+    fireEvent.click(emptyDay);
+  });
+
+  expect(fetchMock).toHaveBeenCalledWith("/films/day/2023-01-01.json");
+  expect(films.get()).toMatchObject({ selected: "2023-01-01" });
+});
+
 it("shades days in the films heat steps", () => {
   const { container } = render(
     <FilmCalendar aggregated={risingCounts(2022)} responsive={false} />,
