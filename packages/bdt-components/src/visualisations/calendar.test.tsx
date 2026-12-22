@@ -1,4 +1,4 @@
-import { ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import Color from "colorjs.io";
 import Calendar, { heatSteps } from "./calendar";

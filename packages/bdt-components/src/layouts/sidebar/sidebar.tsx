@@ -1,4 +1,4 @@
-import { type JSX, type ReactElement } from "react";
+import type { JSX, ReactElement } from "react";
 import * as layoutStyles from "./sidebar.module.css";
 
 export type Side = "left" | "right";

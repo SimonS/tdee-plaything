@@ -2,13 +2,10 @@
   "name": "@tdee/overcast-functions",
   "version": "1.0.0",
   "description": "functionality to get most recent overcast listens, post them to a third party service and then retrieve them using graphql",
-  "main": "app.js",
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
-    "compile": "tsc",
-    "prepack": "pnpm compile",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

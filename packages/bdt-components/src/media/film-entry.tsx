@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
-import { FilmSummary } from "@tdee/types/src/bdt";
+import type { FilmSummary } from "@tdee/types/src/bdt";
 import { FilmRatingSquares } from "./film-rating-squares";
 import { tint } from "./tint-filters";
 import {

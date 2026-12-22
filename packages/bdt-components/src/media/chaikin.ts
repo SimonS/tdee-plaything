@@ -1,5 +1,5 @@
 // Algorithm: https://graphics.cs.ucdavis.edu/education/CAGDNotes/Chaikins-Algorithm/Chaikins-Algorithm.html
-import { LatLng } from "./decodePolyline";
+import type { LatLng } from "./decodePolyline";
 
 export const chaikinSmooth = (
   points: LatLng[],

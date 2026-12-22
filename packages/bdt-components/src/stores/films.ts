@@ -1,4 +1,4 @@
-import { FilmSummary } from "@tdee/types/src/bdt";
+import type { FilmSummary } from "@tdee/types/src/bdt";
 import { createDayStore } from "./day-entries";
 
 export const films = createDayStore<FilmSummary>(

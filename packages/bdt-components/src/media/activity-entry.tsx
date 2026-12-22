@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
-import { Activity } from "@tdee/types/src/bdt";
+import type { Activity } from "@tdee/types/src/bdt";
 import { RoutePreview } from "./RoutePreview";
 
 interface ActivityProps {
