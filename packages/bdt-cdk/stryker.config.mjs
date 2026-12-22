@@ -1,0 +1,10 @@
+const config = {
+  packageManager: "pnpm",
+  reporters: ["html", "clear-text", "progress"],
+  clearTextReporter: { reportTests: false },
+  testRunner: "vitest",
+  coverageAnalysis: "perTest",
+  plugins: ["@stryker-mutator/vitest-runner"],
+};
+
+export default config;
