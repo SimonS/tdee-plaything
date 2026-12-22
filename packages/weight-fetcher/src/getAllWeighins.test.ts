@@ -6,7 +6,7 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const buildGraphQLResponse = (nodes, hasNextPage = false) => ({
+const buildGraphQLResponse = (nodes: unknown[], hasNextPage = false) => ({
   data: {
     weighins: {
       nodes,
@@ -85,7 +85,7 @@ test("getAllWeighins paginates by 100", async () => {
   let first = "";
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
-    .reply(200, async function (request) {
+    .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
 
       first = [...query.matchAll(/first: (\d*)/g)][0][1];

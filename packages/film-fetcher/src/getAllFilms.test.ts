@@ -4,7 +4,7 @@ import getAllFilms, {
   sortFilms,
   filmDays,
 } from "./getAllFilms";
-import { Film } from "@tdee/types/src/bdt";
+import type { Film } from "@tdee/types/src/bdt";
 import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
@@ -61,7 +61,7 @@ test("getAllFilms returns aggregate of many pages", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
-    .reply(200, async function (request) {
+    .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
       const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
 
@@ -79,7 +79,7 @@ test("getAllFilms forces pagination of 100", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
-    .reply(200, async function (request) {
+    .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
       const after = [...query.matchAll(/after: "(\w*)"/g)][0][1];
       const first = [...query.matchAll(/first: (\d*)/g)][0][1];

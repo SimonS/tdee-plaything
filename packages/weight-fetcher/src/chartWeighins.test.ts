@@ -1,6 +1,7 @@
+import type { PostOrder } from "@tdee/types/src/bdt";
 import chartWeighins from "./chartWeighins";
 
-const posted = { date: "2022-01-18T08:00:00", databaseId: 1 };
+const posted: PostOrder = { date: "2022-01-18T08:00:00", databaseId: 1 };
 
 test("leaves out weigh-ins with no weigh-in time, and the fields that order the lifelog", () => {
   const chart = chartWeighins([

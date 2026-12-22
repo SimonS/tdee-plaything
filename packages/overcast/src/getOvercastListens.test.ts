@@ -1,4 +1,4 @@
-import { loginToOvercast, getOvercastListens } from "./getOvercastListens.ts";
+import { loginToOvercast, getOvercastListens } from "./getOvercastListens";
 import nock from "nock";
 import { readFileSync } from "fs";
 import * as path from "path";
