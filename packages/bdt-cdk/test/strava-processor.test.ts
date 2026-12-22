@@ -67,14 +67,32 @@ const dummyCredentials = {
   refreshToken: "TEST_REFRESH_TOKEN",
 };
 
-const mockStravaAuth = () => {
-  const paramNames = {
-    clientId: "/strava/client_id",
-    clientSecret: "/strava/client_secret",
-    refreshToken: "/strava/refresh_token",
-    bdtAuthToken: "/bdt/auth_token",
-  };
+const paramNames = {
+  clientId: "/strava/client_id",
+  clientSecret: "/strava/client_secret",
+  refreshToken: "/strava/refresh_token",
+  bdtAuthToken: "/bdt/auth_token",
+};
 
+const stravaCredentialParams = (): Parameter[] => [
+  {
+    Name: paramNames.clientId,
+    Value: dummyCredentials.clientId,
+    Type: "String",
+  },
+  {
+    Name: paramNames.clientSecret,
+    Value: dummyCredentials.clientSecret,
+    Type: "SecureString",
+  },
+  {
+    Name: paramNames.refreshToken,
+    Value: dummyCredentials.refreshToken,
+    Type: "SecureString",
+  },
+];
+
+const mockStravaAuth = () => {
   process.env.STRAVA_CLIENT_ID_PARAM_NAME = paramNames.clientId;
   process.env.STRAVA_SECRET_PARAM_NAME = paramNames.clientSecret;
   process.env.STRAVA_REFRESH_TOKEN_PARAM_NAME = paramNames.refreshToken;
@@ -94,23 +112,7 @@ const mockStravaAuth = () => {
 
   const ssmMock = mockClient(SSMClient);
   ssmMock.on(GetParametersCommand).resolves({
-    Parameters: [
-      {
-        Name: paramNames.clientId,
-        Value: dummyCredentials.clientId,
-        Type: "String",
-      },
-      {
-        Name: paramNames.clientSecret,
-        Value: dummyCredentials.clientSecret,
-        Type: "SecureString",
-      },
-      {
-        Name: paramNames.refreshToken,
-        Value: dummyCredentials.refreshToken,
-        Type: "SecureString",
-      },
-    ] as Parameter[],
+    Parameters: stravaCredentialParams(),
     InvalidParameters: [],
   });
   ssmMock.on(GetParameterCommand).resolves({
@@ -120,6 +122,7 @@ const mockStravaAuth = () => {
       Type: "SecureString",
     } as Parameter,
   });
+  return ssmMock;
 };
 
 mockStravaAuth();
@@ -483,6 +486,110 @@ describe("getBdtAuthToken error paths (via handler)", () => {
 
     ssmMock.reset();
     mockStravaAuth();
+  });
+});
+
+describe("Strava credentials from SSM (via handler)", () => {
+  const minimalEvent = createPartialSqsEventWithBodies([
+    '{"message":"trigger auth"}',
+  ]) as SQSEvent;
+
+  let consoleErrorSpy: MockInstance<typeof console.error>;
+
+  beforeEach(() => {
+    consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleErrorSpy.mockRestore();
+    mockStravaAuth();
+  });
+
+  test("asks SSM for the three Strava credentials and the BDT auth token, decrypted", async () => {
+    const ssmMock = mockStravaAuth();
+
+    await handler(minimalEvent);
+
+    expect(ssmMock).toHaveReceivedCommandWith(GetParametersCommand, {
+      Names: [
+        "/strava/client_id",
+        "/strava/client_secret",
+        "/strava/refresh_token",
+      ],
+      WithDecryption: true,
+    });
+    expect(ssmMock).toHaveReceivedCommandWith(GetParameterCommand, {
+      Name: "/bdt/auth_token",
+      WithDecryption: true,
+    });
+  });
+
+  test.each([
+    "STRAVA_CLIENT_ID_PARAM_NAME",
+    "STRAVA_SECRET_PARAM_NAME",
+    "STRAVA_REFRESH_TOKEN_PARAM_NAME",
+  ])("throws without asking SSM when %s is missing", async (envVar) => {
+    const ssmMock = mockStravaAuth();
+    delete process.env[envVar];
+
+    await expect(handler(minimalEvent)).rejects.toThrow(
+      "Missing Strava credential configuration.",
+    );
+    expect(ssmMock).not.toHaveReceivedCommand(GetParametersCommand);
+  });
+
+  test("throws, naming it, when SSM reports an invalid parameter", async () => {
+    const [clientId, , refreshToken] = stravaCredentialParams();
+    mockStravaAuth()
+      .on(GetParametersCommand)
+      .resolves({
+        Parameters: [clientId!, refreshToken!],
+        InvalidParameters: ["/strava/client_secret"],
+      });
+
+    await expect(handler(minimalEvent)).rejects.toThrow(
+      "Invalid parameters: /strava/client_secret",
+    );
+  });
+
+  test.each([
+    ["only two parameters", stravaCredentialParams().slice(0, 2)],
+    ["no parameters", undefined],
+  ])("throws when SSM returns %s", async (_description, parameters) => {
+    mockStravaAuth()
+      .on(GetParametersCommand)
+      .resolves({ Parameters: parameters, InvalidParameters: [] });
+
+    await expect(handler(minimalEvent)).rejects.toThrow(
+      "Failed to retrieve all params.",
+    );
+  });
+
+  describe.each([
+    "/strava/client_id",
+    "/strava/client_secret",
+    "/strava/refresh_token",
+  ])("when SSM has no value for %s", (missingName) => {
+    test.each([
+      ["empty", (param: Parameter) => ({ ...param, Value: "" })],
+      [
+        "under another name",
+        (param: Parameter) => ({ ...param, Name: "/strava/other" }),
+      ],
+    ])("throws when it comes back %s", async (_shape, alter) => {
+      mockStravaAuth()
+        .on(GetParametersCommand)
+        .resolves({
+          Parameters: stravaCredentialParams().map((param) =>
+            param.Name === missingName ? alter(param) : param,
+          ),
+          InvalidParameters: [],
+        });
+
+      await expect(handler(minimalEvent)).rejects.toThrow(
+        "Failed to retrieve all credential values.",
+      );
+    });
   });
 });
 
