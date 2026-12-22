@@ -1,5 +1,5 @@
 import * as overcast from "@tdee/overcast-functions/src/getOvercastListens.ts";
-import { expect, vi, test, afterEach } from "vitest";
+import { describe, expect, vi, test, afterEach } from "vitest";
 
 import { handler } from "../lambda/overcast.ts";
 import axios, {
@@ -23,34 +23,34 @@ afterEach(() => {
   delete process.env.BDT_AUTH_TOKEN_PARAM_NAME;
 });
 
-const mockSSM = () => {
+const secretParams = (): Parameter[] => [
+  { Name: "/overcast/email", Value: "test@example.com", Type: "String" },
+  { Name: "/overcast/password", Value: "testpassword", Type: "SecureString" },
+  { Name: "/bdt/auth_token", Value: "test-bdt-token", Type: "SecureString" },
+];
+
+const mockSSM = (
+  response: { Parameters?: Parameter[]; InvalidParameters?: string[] } = {
+    Parameters: secretParams(),
+    InvalidParameters: [],
+  },
+) => {
   process.env.OVERCAST_EMAIL_PARAM_NAME = "/overcast/email";
   process.env.OVERCAST_PASSWORD_PARAM_NAME = "/overcast/password";
   process.env.BDT_AUTH_TOKEN_PARAM_NAME = "/bdt/auth_token";
 
   const ssmMock = mockClient(SSMClient);
-  ssmMock.on(GetParametersCommand).resolves({
-    Parameters: [
-      {
-        Name: "/overcast/email",
-        Value: "test@example.com",
-        Type: "String",
-      },
-      {
-        Name: "/overcast/password",
-        Value: "testpassword",
-        Type: "SecureString",
-      },
-      {
-        Name: "/bdt/auth_token",
-        Value: "test-bdt-token",
-        Type: "SecureString",
-      },
-    ] as Parameter[],
-    InvalidParameters: [],
-  });
+  ssmMock.on(GetParametersCommand).resolves(response);
   return ssmMock;
 };
+
+const spyOnErrorLog = () =>
+  vi.spyOn(console, "error").mockImplementation(() => {});
+
+const loggedSecretsFailure = (message: string) => [
+  "Failed to retrieve overcast secrets from SSM:",
+  expect.objectContaining({ message }),
+];
 
 const mockLogin = (successful: boolean) =>
   vi
@@ -86,35 +86,101 @@ const failsFetchingSecrets = {
   message: expect.stringContaining("Failed to retrieve secrets from SSM"),
 };
 
-test("fails the invocation when the SSM param name env vars are missing", async () => {
-  // Do not call mockSSM — env vars are absent
+test.each([
+  "OVERCAST_EMAIL_PARAM_NAME",
+  "OVERCAST_PASSWORD_PARAM_NAME",
+  "BDT_AUTH_TOKEN_PARAM_NAME",
+])(
+  "fails the invocation without asking SSM when %s is missing",
+  async (envVar) => {
+    const ssmMock = mockSSM();
+    mockLogin(true);
+    mockListens([]);
+    delete process.env[envVar];
+
+    await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
+    expect(ssmMock).not.toHaveReceivedCommand(GetParametersCommand);
+  },
+);
+
+test("fails the invocation, logging the name, when SSM reports an invalid parameter", async () => {
+  mockSSM({
+    Parameters: secretParams().filter(
+      (param) => param.Name !== "/overcast/password",
+    ),
+    InvalidParameters: ["/overcast/password"],
+  });
+  mockLogin(true);
+  mockListens([]);
+  const errorLog = spyOnErrorLog();
+
   await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
+  expect(errorLog).toHaveBeenCalledWith(
+    ...loggedSecretsFailure("Invalid SSM parameters: /overcast/password"),
+  );
 });
 
-test("fails the invocation when SSM returns an empty value for one secret", async () => {
-  process.env.OVERCAST_EMAIL_PARAM_NAME = "/overcast/email";
-  process.env.OVERCAST_PASSWORD_PARAM_NAME = "/overcast/password";
-  process.env.BDT_AUTH_TOKEN_PARAM_NAME = "/bdt/auth_token";
+test.each([
+  ["only two parameters", secretParams().slice(0, 2)],
+  ["no parameters", undefined],
+])(
+  "fails the invocation when SSM returns %s",
+  async (_description, parameters) => {
+    mockSSM({ Parameters: parameters, InvalidParameters: [] });
+    mockLogin(true);
+    mockListens([]);
+    const errorLog = spyOnErrorLog();
 
-  const ssmMock = mockClient(SSMClient);
-  ssmMock.on(GetParametersCommand).resolves({
-    Parameters: [
-      { Name: "/overcast/email", Value: "", Type: "String" },
-      {
-        Name: "/overcast/password",
-        Value: "testpassword",
-        Type: "SecureString",
-      },
-      {
-        Name: "/bdt/auth_token",
-        Value: "test-bdt-token",
-        Type: "SecureString",
-      },
-    ] as Parameter[],
-    InvalidParameters: [],
+    await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
+    expect(errorLog).toHaveBeenCalledWith(
+      ...loggedSecretsFailure(
+        "Failed to retrieve all overcast secrets from SSM.",
+      ),
+    );
+  },
+);
+
+describe.each(["/overcast/email", "/overcast/password", "/bdt/auth_token"])(
+  "when SSM has no value for %s",
+  (missingName) => {
+    test.each([
+      ["empty", (param: Parameter) => ({ ...param, Value: "" })],
+      [
+        "under another name",
+        (param: Parameter) => ({ ...param, Name: "/overcast/other" }),
+      ],
+    ])("fails the invocation when it comes back %s", async (_shape, alter) => {
+      mockSSM({
+        Parameters: secretParams().map((param) =>
+          param.Name === missingName ? alter(param) : param,
+        ),
+        InvalidParameters: [],
+      });
+      mockLogin(true);
+      mockListens([]);
+      const errorLog = spyOnErrorLog();
+
+      await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
+      expect(errorLog).toHaveBeenCalledWith(
+        ...loggedSecretsFailure(
+          "One or more overcast secrets were empty in SSM.",
+        ),
+      );
+    });
+  },
+);
+
+test("asks SSM for its three secrets, decrypted", async () => {
+  const ssmMock = mockSSM();
+  mockLogin(true);
+  mockListens([]);
+
+  await handler({});
+
+  expect(ssmMock).toHaveReceivedCommandWith(GetParametersCommand, {
+    Names: ["/overcast/email", "/overcast/password", "/bdt/auth_token"],
+    WithDecryption: true,
   });
-
-  await expect(handler({})).rejects.toMatchObject(failsFetchingSecrets);
 });
 
 test("fails the invocation when Overcast rejects the login", async () => {
