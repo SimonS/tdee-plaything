@@ -33,6 +33,21 @@ function lambdaNamed(functionName: string) {
   return { logicalId, properties: resource.Properties };
 }
 
+const makeParamArn = (paramPath: string) => ({
+  "Fn::Join": [
+    "",
+    [
+      "arn:",
+      { Ref: "AWS::Partition" },
+      ":ssm:",
+      { Ref: "AWS::Region" },
+      ":",
+      { Ref: "AWS::AccountId" },
+      `:parameter${paramPath}`,
+    ],
+  ],
+});
+
 test("creates and wires up an overcast lambda", () => {
   template.hasResourceProperties("AWS::Lambda::Function", {
     FunctionName: "overcastLambda",
@@ -54,22 +69,7 @@ test("Overcast Lambda uses param name env vars for SSM credentials", () => {
   });
 });
 
-test("Overcast Lambda Role has permission to read secrets from SSM", () => {
-  const makeParamArn = (paramPath: string) => ({
-    "Fn::Join": [
-      "",
-      [
-        "arn:",
-        { Ref: "AWS::Partition" },
-        ":ssm:",
-        { Ref: "AWS::Region" },
-        ":",
-        { Ref: "AWS::AccountId" },
-        `:parameter${paramPath}`,
-      ],
-    ],
-  });
-
+test("Overcast Lambda Role can read exactly its three SSM params", () => {
   template.hasResourceProperties("AWS::IAM::Policy", {
     Roles: Match.arrayWith([
       { Ref: Match.stringLikeRegexp("OvercastLambdaServiceRole*") },
@@ -79,11 +79,11 @@ test("Overcast Lambda Role has permission to read secrets from SSM", () => {
         Match.objectLike({
           Effect: "Allow",
           Action: Match.arrayWith(["ssm:GetParameter", "ssm:GetParameters"]),
-          Resource: Match.arrayWith([
+          Resource: [
             makeParamArn("/overcast/email"),
             makeParamArn("/overcast/password"),
             makeParamArn("/bdt/auth_token"),
-          ]),
+          ],
         }),
         Match.objectLike({
           Effect: "Allow",
@@ -237,7 +237,7 @@ test("Receiver Lambda Role should have SendMessage permission for Webhook Queue"
   });
 });
 
-test("Processor Lambda Role should have permissions to read SSM params", () => {
+test("Processor Lambda Role can read exactly its four SSM params", () => {
   template.hasResourceProperties("AWS::IAM::Policy", {
     Roles: Match.arrayWith([
       { Ref: Match.stringLikeRegexp("StravaEventProcessorLambdaServiceRole*") },
@@ -247,6 +247,12 @@ test("Processor Lambda Role should have permissions to read SSM params", () => {
         Match.objectLike({
           Effect: "Allow",
           Action: Match.arrayWith(["ssm:GetParameter", "ssm:GetParameters"]),
+          Resource: [
+            makeParamArn("/strava/client_id"),
+            makeParamArn("/strava/client_secret"),
+            makeParamArn("/strava/refresh_token"),
+            makeParamArn("/bdt/auth_token"),
+          ],
         }),
         Match.objectLike({
           Effect: "Allow",
