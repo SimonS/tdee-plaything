@@ -16,3 +16,5 @@ yarn-error.log
 
 # Git worktrees
 .worktrees
+.stryker-tmp
+**/reports/mutation
