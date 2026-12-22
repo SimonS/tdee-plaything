@@ -27,7 +27,10 @@ export default defineConfig({
       nodePackage("wp-fetcher"),
       {
         extends: true,
-        test: { name: "scripts", include: ["scripts/**/*.test.js"] },
+        test: {
+          name: "scripts",
+          include: ["scripts/**/*.test.js", ".claude/hooks/*.test.js"],
+        },
       },
       "packages/bdt-components",
       "packages/bdt-cdk",
