@@ -25,7 +25,7 @@ pnpm --filter @tdee/bdt-astro typecheck
 # Run a single test file
 pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
-# Mutation-test bdt-cdk files with Stryker (comma-separated paths from the package)
+# Mutation-test bdt-cdk files with Stryker (comma-separated paths, relative to the package)
 pnpm --filter @tdee/bdt-cdk mutate --mutate lambda/strava-processor/limits.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
@@ -71,7 +71,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **Hooks** — `.claude/settings.json` configures two automatic hooks:
 - After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: `oxlint --fix` and `prettier --write` run on the changed file.
-- After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files, with the `mutate` command for bdt-cdk's.
+- After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files, with the `mutate` command for bdt-cdk's files.
 
 ## CI/CD
 
