@@ -5,8 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "cdk": "cdk",
-    "typecheck": "tsc",
-    "mutate": "stryker run"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1193.0",
@@ -15,8 +14,6 @@
     "axios": "^1.22.0"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "^10.2.0",
-    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@types/aws-lambda": "^8.10.165",
     "@types/node": "^26.6.12",
     "aws-cdk": "^2.1151.0",
