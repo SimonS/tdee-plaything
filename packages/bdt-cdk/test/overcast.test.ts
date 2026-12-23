@@ -204,6 +204,22 @@ test("login successful", async () => {
   expect(result.statusCode).toEqual(200);
 });
 
+test("says there are no new listens, posting nothing, when Overcast has none", async () => {
+  mockSSM();
+  mockLogin(true);
+  mockListens([]);
+  const axiosSpy = mockAxios();
+
+  const result = await handler({});
+
+  expect(result).toEqual({
+    statusCode: 200,
+    headers: { "content-type": "text/plain" },
+    body: "no new listens",
+  });
+  expect(axiosSpy).not.toHaveBeenCalled();
+});
+
 test("login uses credentials fetched from SSM", async () => {
   mockSSM();
   const loginSpy = vi
@@ -216,10 +232,10 @@ test("login uses credentials fetched from SSM", async () => {
   expect(loginSpy).toHaveBeenCalledWith("test@example.com", "testpassword");
 });
 
-test("calls listen getter with yesterday's date", async () => {
+test("asks for listens since the start of yesterday, local time", async () => {
   mockSSM();
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2020-01-02"));
+  vi.setSystemTime(new Date(2020, 0, 2, 15, 30, 45, 500));
 
   mockLogin(true);
   mockAxios();
@@ -227,7 +243,7 @@ test("calls listen getter with yesterday's date", async () => {
 
   await handler({});
 
-  expect(listenSpy).toHaveBeenCalledWith(new Date("2020-01-01"));
+  expect(listenSpy).toHaveBeenCalledWith(new Date(2020, 0, 1, 0, 0, 0, 0));
 });
 
 test("calls listen getter with custom date", async () => {

@@ -12,6 +12,8 @@
                 <outline type="podcast-episode" overcastId="104" pubDate="2021-03-04T07:00:00-05:00" url="" enclosureUrl="https://example.com/4.mp3" userUpdatedDate="2021-09-08T09:51:05-04:00" played="1"/>
                 <outline type="podcast-episode" overcastId="105" pubDate="2021-03-11T07:00:00-05:00" title="Ep. 5: No listen date" url="" overcastUrl="https://overcast.fm/+ep5" enclosureUrl="https://example.com/5.mp3" played="1"/>
                 <outline type="podcast-episode" pubDate="2021-03-18T07:00:00-05:00" url="" enclosureUrl="https://example.com/6.mp3" userUpdatedDate="2021-09-10T09:51:05-04:00" played="1"/>
+                <outline type="podcast-episode" overcastId="107" pubDate="2021-03-25T07:00:00-05:00" title="Ep. 7: No Overcast URL" url="" enclosureUrl="https://example.com/7.mp3" userUpdatedDate="2021-09-11T09:51:05-04:00" played="1"/>
+                <outline type="podcast-episode" overcastId="108" pubDate="2021-04-01T07:00:00-05:00" title="Ep. 8: No enclosure URL" url="" overcastUrl="https://overcast.fm/+ep8" userUpdatedDate="2021-09-12T09:51:05-04:00" played="1"/>
             </outline>
         </outline>
     </body>

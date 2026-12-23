@@ -9,28 +9,54 @@ afterEach(() => nock.cleanAll());
 
 const rootUrl = "https://overcast.fm/";
 
-const setupLogin = async () => {
+const setupLogin = async (setCookie?: string) => {
   nock(rootUrl)
     .post("/login", "then=podcasts&email=email%40email.com&password=password")
-    .reply(302, undefined, { location: "podcasts" })
+    .reply(302, undefined, {
+      location: "podcasts",
+      ...(setCookie && { "set-cookie": setCookie }),
+    })
     .get("/podcasts")
     .reply(200);
 
   return await loginToOvercast("email@email.com", "password");
 };
 
-const setupOPML = (fixture: string) => {
+const setupOPML = (fixture: string, expectedCookie?: RegExp) => {
   const latestOPML = readFileSync(
     path.join(import.meta.dirname, `../__FIXTURES__/${fixture}.xml`),
   );
 
-  nock(rootUrl).get("/account/export_opml/extended").reply(200, latestOPML);
+  const opml = nock(rootUrl).get("/account/export_opml/extended");
+  (expectedCookie ? opml.matchHeader("cookie", expectedCookie) : opml).reply(
+    200,
+    latestOPML,
+  );
 };
 
 test("successfully logs into overcast", async () => {
   const loginSuccessful = await setupLogin();
 
   expect(loginSuccessful).toBe(true);
+});
+
+test("reports a failed login when Overcast doesn't send it on to the podcasts page", async () => {
+  nock(rootUrl)
+    .post("/login", "then=podcasts&email=email%40email.com&password=wrong")
+    .reply(200, "<html><body>Incorrect password</body></html>");
+
+  const loginSuccessful = await loginToOvercast("email@email.com", "wrong");
+
+  expect(loginSuccessful).toBe(false);
+});
+
+test("sends the session cookie the login set when it asks for listens", async () => {
+  await setupLogin("o=session-from-login; Path=/; Secure; HttpOnly");
+  setupOPML("no-listens", /(^|; )o=session-from-login(;|$)/);
+
+  const result = await getOvercastListens();
+
+  expect(result).toEqual({ listens: [], incomplete: [] });
 });
 
 test("returns no listens when there are no new ones", async () => {
@@ -121,6 +147,8 @@ test("reports played episodes missing an attribute a listen needs", async () => 
     { episode: "104", missing: ["title", "overcastUrl"] },
     { episode: "Ep. 5: No listen date", missing: ["userUpdatedDate"] },
     { episode: "unidentified", missing: ["title", "overcastUrl"] },
+    { episode: "Ep. 7: No Overcast URL", missing: ["overcastUrl"] },
+    { episode: "Ep. 8: No enclosure URL", missing: ["enclosureUrl"] },
   ]);
 });
 
