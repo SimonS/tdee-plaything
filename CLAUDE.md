@@ -25,7 +25,8 @@ pnpm --filter @tdee/bdt-astro typecheck
 # Run a single test file
 pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
-# Mutation-test bdt-cdk files with Stryker (comma-separated paths, relative to the package)
+# Mutation-test bdt-cdk files with Stryker: comma-separated paths that start inside the
+# package (lambda/…, not packages/bdt-cdk/…), each optionally narrowed to <file>:<start>-<end>
 pnpm --filter @tdee/bdt-cdk mutate --mutate lambda/strava-processor/limits.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
