@@ -1,5 +1,10 @@
 import getActivities from "./getActivities";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -43,52 +48,38 @@ test("returns activities and page info", async () => {
   expect(meta.hasNextPage).toBe(false);
 });
 
-test("passes 'after' cursor to GraphQL query", async () => {
-  const after = "cursor-123";
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("exercises"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => body.query.includes(after))
-    .reply(200, makeResponse([]));
+  await getActivities("cursor-123");
 
-  const { meta } = await getActivities(after);
-
-  expect(meta.hasPreviousPage).toBe(false);
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
 });
 
-test("requests all activity fields in GraphQL query", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post(
-      "/graphql",
-      (body) =>
-        body.query.includes("title") &&
-        body.query.includes("activityType") &&
-        body.query.includes("distanceMeters") &&
-        body.query.includes("movingTimeSeconds") &&
-        body.query.includes("startDateLocalIso") &&
-        body.query.includes("mapSummaryPolyline"),
-    )
-    .reply(200, makeResponse([]));
+test("asks for ten exercises, latest started first, with what an entry shows", async () => {
+  const queries = recordQueries(emptyPage("exercises"));
 
   await getActivities();
-});
 
-test("uses default page size of 10 when first is not specified", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => body.query.includes("first: 10"))
-    .reply(200, makeResponse([]));
-
-  await getActivities();
-});
-
-test("requests activities ordered by start date descending", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post(
-      "/graphql",
-      (body) =>
-        body.query.includes("START_DATE_LOCAL_ISO") &&
-        body.query.includes("DESC"),
-    )
-    .reply(200, makeResponse([]));
-
-  await getActivities();
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "exercises",
+      arguments: {
+        where: "{ orderby: { field: START_DATE_LOCAL_ISO, order: DESC } }",
+        first: "10",
+        after: '""',
+      },
+      fields: [
+        "sourceId",
+        "title",
+        "activityType",
+        "distanceMeters",
+        "movingTimeSeconds",
+        "startDateLocalIso",
+        "mapSummaryPolyline",
+      ],
+    },
+  ]);
 });

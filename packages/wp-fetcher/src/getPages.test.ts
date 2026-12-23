@@ -1,5 +1,11 @@
 import getPages, { getPage } from "./getPages";
 import nock from "nock";
+import {
+  emptyPage,
+  normalised,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -47,30 +53,45 @@ test("with no additional parameters, returns any pages where playground is 'true
   expect(meta.hasNextPage).toBeTruthy();
 });
 
-test("accepts 'after' as a parameter and sends it to graphql", async () => {
-  const after = "123";
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("pages"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => {
-      return body.query.indexOf(after) !== -1;
-    })
-    .reply(200, {
-      data: {
-        pages: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: true,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
+  await getPages("cursor-123");
 
-  const { meta } = await getPages(after);
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
+});
 
-  expect(meta.hasPreviousPage).toBeTruthy();
+test("asks for ten pages with their title, content and slug", async () => {
+  const queries = recordQueries(emptyPage("pages"));
+
+  await getPages();
+
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "pages",
+      arguments: { first: "10", after: '""' },
+      fields: ["id", "title", "content", "slug"],
+    },
+  ]);
+});
+
+test("getPage asks for the page with the id it's given", async () => {
+  const queries = recordQueries({ page: null });
+
+  await getPage("cGFnZToxMjM=");
+
+  expect(queries.map(normalised)).toEqual([
+    normalised(`{
+      page(id: "cGFnZToxMjM=") {
+        id
+        title
+        content
+        slug
+      }
+    }`),
+  ]);
 });
 
 test("getPage takes an id and returns a single page", async () => {

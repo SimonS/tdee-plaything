@@ -1,5 +1,6 @@
 import getData from "./getData";
 import nock from "nock";
+import { emptyPage, normalised, recordQueries } from "./test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -143,90 +144,57 @@ test("make where optional", async () => {
   expect(meta.hasNextPage).toBeTruthy();
 });
 
-test("accepts 'after' as a parameter and sends it to graphql", async () => {
-  const after = "123";
+test("asks for the node's fields and page info, ten from the start, when given nothing else", async () => {
+  const queries = recordQueries(emptyPage("podcasts"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => {
-      return body.query.indexOf(after) !== -1;
-    })
-    .reply(200, {
-      data: {
-        podcasts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: true,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
+  await getData("podcasts", ["listenDate", "content(format: RENDERED)"]);
 
-  const nodeName = "podcasts";
-  const whereClause = "{ orderby: { field: LISTEN_DATE, order: DESC } }";
-  const fields = [
-    "listenDate",
-    "podcastTitle",
-    "content(format: RENDERED)",
-    "overcastURL",
-    "feedURL",
-    "episodeURL",
-    "feedTitle",
-    "feedImage",
-  ];
-
-  const { meta } = await getData(nodeName, fields, {
-    after,
-    where: whereClause,
-  });
-
-  expect(meta.hasPreviousPage).toBeTruthy();
+  expect(queries.map(normalised)).toEqual([
+    normalised(`{
+      podcasts(first: 10, after: "") {
+        nodes {
+          listenDate
+          content(format: RENDERED)
+        }
+        pageInfo {
+          endCursor
+          startCursor
+          hasNextPage
+          hasPreviousPage
+        }
+      }
+    }`),
+  ]);
 });
 
-test("accepts 'first' as a parameter and sends it to graphql", async () => {
-  const first = "100";
+test("sends the where clause, page size and cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("podcasts"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => {
-      return body.query.indexOf(first) !== -1;
-    })
-    .reply(200, {
-      data: {
-        podcasts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: true,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
-
-  const after = "123";
-  const nodeName = "podcasts";
-  const whereClause = "{ orderby: { field: LISTEN_DATE, order: DESC } }";
-  const fields = [
-    "listenDate",
-    "podcastTitle",
-    "content(format: RENDERED)",
-    "overcastURL",
-    "feedURL",
-    "episodeURL",
-    "feedTitle",
-    "feedImage",
-  ];
-
-  const { meta } = await getData(nodeName, fields, {
-    after,
-    where: whereClause,
-    first,
+  await getData("podcasts", ["listenDate"], {
+    where: "{ orderby: { field: LISTEN_DATE, order: DESC } }",
+    first: "5",
+    after: "cursor-123",
   });
 
-  expect(meta.hasPreviousPage).toBeTruthy();
+  expect(queries.map(normalised)).toEqual([
+    normalised(`{
+      podcasts(
+        where: { orderby: { field: LISTEN_DATE, order: DESC } }
+        first: 5
+        after: "cursor-123"
+      ) {
+        nodes {
+          listenDate
+        }
+        pageInfo {
+          endCursor
+          startCursor
+          hasNextPage
+          hasPreviousPage
+        }
+      }
+    }`),
+  ]);
 });
 
 test("names the node when the response doesn't have it", async () => {
