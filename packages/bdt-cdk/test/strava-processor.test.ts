@@ -44,18 +44,25 @@ vi.mock("axios", async (importOriginal) => {
   };
 });
 
-const wordPressError = (status: number) => {
+const httpError = (status: number, data: unknown = {}) => {
   return new AxiosError(
     `Request failed with status code ${status}`,
     "ERR_BAD_REQUEST",
     undefined,
     undefined,
-    { status, statusText: "", headers: {}, config: {} as any, data: {} },
+    { status, statusText: "", headers: {}, config: {} as any, data },
   );
 };
 type AxiosCallMock = Mock<(...args: any[]) => Promise<any>>;
 const mockedAxiosPost = axios.post as AxiosCallMock;
 const mockedAxiosGet = axios.get as AxiosCallMock;
+
+const expectNoExercisePosted = () =>
+  expect(mockedAxiosPost).not.toHaveBeenCalledWith(
+    expect.stringContaining("/bdt_exercises"),
+    expect.anything(),
+    expect.anything(),
+  );
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -267,14 +274,14 @@ describe("postExerciseToWordpress", () => {
   });
 
   test("resolves when WordPress already has the Exercise (409)", async () => {
-    mockedAxiosPost.mockRejectedValueOnce(wordPressError(409));
+    mockedAxiosPost.mockRejectedValueOnce(httpError(409));
     await expect(
       postExerciseToWordpress(wpPayload, "test-wp-token"),
     ).resolves.toBeUndefined();
   });
 
   test("rejects when WordPress fails (500)", async () => {
-    mockedAxiosPost.mockRejectedValueOnce(wordPressError(500));
+    mockedAxiosPost.mockRejectedValueOnce(httpError(500));
     await expect(
       postExerciseToWordpress(wpPayload, "test-wp-token"),
     ).rejects.toThrow("Request failed with status code 500");
@@ -410,10 +417,10 @@ test("handler fetches Strava activity and posts it to WordPress", async () => {
 });
 
 describe("handler: one Exercise per activity", () => {
-  const activityEvent = (aspect_type: string) =>
+  const activityEvent = (aspect_type: string, object_type = "activity") =>
     createPartialSqsEventWithBodies([
       JSON.stringify({
-        object_type: "activity",
+        object_type,
         object_id: exampleStravaActivity.id,
         aspect_type,
         owner_id: 12345,
@@ -428,39 +435,19 @@ describe("handler: one Exercise per activity", () => {
     delete process.env.WORDPRESS_API_BASE_URL;
   });
 
-  test.each(["update", "delete"])(
-    "skips a %s event: no Strava fetch and no WordPress post",
-    async (aspect_type) => {
-      await handler(activityEvent(aspect_type));
+  test.each([
+    ["activity", "update"],
+    ["activity", "delete"],
+    ["athlete", "create"],
+  ])(
+    "skips an %s %s event: no Strava fetch and no WordPress post",
+    async (object_type, aspect_type) => {
+      await handler(activityEvent(aspect_type, object_type));
 
       expect(mockedAxiosGet).not.toHaveBeenCalled();
-      expect(mockedAxiosPost).not.toHaveBeenCalledWith(
-        expect.stringContaining("/bdt_exercises"),
-        expect.anything(),
-        expect.anything(),
-      );
+      expectNoExercisePosted();
     },
   );
-
-  test("skips a create event for an athlete: no Strava fetch and no WordPress post", async () => {
-    await handler(
-      createPartialSqsEventWithBodies([
-        JSON.stringify({
-          object_type: "athlete",
-          object_id: 12345,
-          aspect_type: "create",
-          owner_id: 12345,
-        }),
-      ]) as SQSEvent,
-    );
-
-    expect(mockedAxiosGet).not.toHaveBeenCalled();
-    expect(mockedAxiosPost).not.toHaveBeenCalledWith(
-      expect.stringContaining("/bdt_exercises"),
-      expect.anything(),
-      expect.anything(),
-    );
-  });
 
   test("logs no error when WordPress already has the Exercise (409)", async () => {
     const consoleErrorSpy = vi
@@ -470,7 +457,7 @@ describe("handler: one Exercise per activity", () => {
       data: { access_token: "DUMMY_ACCESS_TOKEN_456" },
       status: 200,
     });
-    mockedAxiosPost.mockRejectedValueOnce(wordPressError(409));
+    mockedAxiosPost.mockRejectedValueOnce(httpError(409));
     mockedAxiosGet.mockResolvedValueOnce({
       data: exampleStravaActivity,
       status: 200,
@@ -660,7 +647,7 @@ describe("handler: failed records are reported for retry", () => {
         };
       }
       if (body.meta.source_id === "111") {
-        throw wordPressError(500);
+        throw httpError(500);
       }
       return { data: { id: 999 }, status: 201 };
     });
@@ -681,25 +668,15 @@ describe("handler: failed records are reported for retry", () => {
     );
   });
 
-  const stravaNotFound = new AxiosError(
-    "Request failed with status code 404",
-    "ERR_BAD_REQUEST",
-    undefined,
-    undefined,
-    {
-      status: 404,
-      statusText: "",
-      headers: {},
-      config: {} as any,
-      data: { message: "Record Not Found" },
-    },
-  );
-
   test.each([
-    ["Strava's error body", stravaNotFound, { message: "Record Not Found" }],
+    [
+      "Strava's error body",
+      httpError(404, { message: "Record Not Found" }),
+      { message: "Record Not Found" },
+    ],
     [
       "the error message when there is no response",
-      new Error("socket hang up"),
+      new AxiosError("socket hang up", "ECONNRESET"),
       "socket hang up",
     ],
   ])(
@@ -722,11 +699,7 @@ describe("handler: failed records are reported for retry", () => {
         "Error processing SQS message msg-fails:",
         fetchError,
       );
-      expect(mockedAxiosPost).not.toHaveBeenCalledWith(
-        expect.stringContaining("/bdt_exercises"),
-        expect.anything(),
-        expect.anything(),
-      );
+      expectNoExercisePosted();
     },
   );
 
@@ -745,7 +718,7 @@ describe("handler: failed records are reported for retry", () => {
 
   test.each([
     ["a body without access_token", { token_type: "Bearer" }],
-    ["no body", undefined],
+    ["an empty body", ""],
   ])(
     "throws, logging why, when Strava's token response has %s",
     async (_case, data) => {
