@@ -33,6 +33,41 @@ test("successfully logs into overcast", async () => {
   expect(loginSuccessful).toBe(true);
 });
 
+test("reports a failed login when Overcast doesn't send it on to the podcasts page", async () => {
+  nock(rootUrl)
+    .post("/login", "then=podcasts&email=email%40email.com&password=wrong")
+    .reply(200, "<html><body>Incorrect password</body></html>");
+
+  const loginSuccessful = await loginToOvercast("email@email.com", "wrong");
+
+  expect(loginSuccessful).toBe(false);
+});
+
+test("sends the session cookie the login set when it asks for listens", async () => {
+  nock(rootUrl)
+    .post("/login")
+    .reply(302, undefined, {
+      location: "podcasts",
+      "set-cookie": "o=session-from-login; Path=/; Secure; HttpOnly",
+    })
+    .get("/podcasts")
+    .reply(200);
+  await loginToOvercast("email@email.com", "password");
+  nock(rootUrl)
+    .get("/account/export_opml/extended")
+    .matchHeader("cookie", /(^|; )o=session-from-login(;|$)/)
+    .reply(
+      200,
+      readFileSync(
+        path.join(import.meta.dirname, "../__FIXTURES__/no-listens.xml"),
+      ),
+    );
+
+  const result = await getOvercastListens();
+
+  expect(result).toEqual({ listens: [], incomplete: [] });
+});
+
 test("returns no listens when there are no new ones", async () => {
   await setupLogin();
   setupOPML("no-listens");
@@ -121,6 +156,8 @@ test("reports played episodes missing an attribute a listen needs", async () => 
     { episode: "104", missing: ["title", "overcastUrl"] },
     { episode: "Ep. 5: No listen date", missing: ["userUpdatedDate"] },
     { episode: "unidentified", missing: ["title", "overcastUrl"] },
+    { episode: "Ep. 7: No Overcast URL", missing: ["overcastUrl"] },
+    { episode: "Ep. 8: No enclosure URL", missing: ["enclosureUrl"] },
   ]);
 });
 
