@@ -25,9 +25,9 @@ pnpm --filter @tdee/bdt-astro typecheck
 # Run a single test file
 pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
-# Mutation-test bdt-cdk files with Stryker: comma-separated paths that start inside the
-# package (lambda/…, not packages/bdt-cdk/…), each optionally narrowed to <file>:<start>-<end>
-pnpm --filter @tdee/bdt-cdk mutate --mutate lambda/strava-processor/limits.ts
+# Mutation-test source files in any package with Vitest tests, with Stryker: comma-separated
+# paths from the repo root, each optionally narrowed to <file>:<start>-<end>
+pnpm mutate --mutate packages/bdt-cdk/lambda/strava-processor/limits.ts,packages/bdt-components/src/dates/format-date.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
 pnpm --filter @tdee/bdt-cdk exec cdk synth
@@ -56,7 +56,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **British English is required** in all documentation and user-facing strings: `customisation` not customization, `centred` not centered, `organisation` not organization.
 
-**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files; in bdt-cdk, the `mutate` command above generates and runs the mutants.
+**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files; in a package with Vitest tests, the `mutate` command above generates and runs the mutants.
 
 **TypeScript** — Strict mode in every package. Every package but bdt-astro extends `tsconfig.base.json`; bdt-astro extends Astro's.
 
@@ -72,7 +72,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **Hooks** — `.claude/settings.json` configures two automatic hooks:
 - After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: `oxlint --fix` and `prettier --write` run on the changed file.
-- After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files, with the `mutate` command for bdt-cdk's files.
+- After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files, with one `mutate` command for those in `packages/`.
 
 ## CI/CD
 

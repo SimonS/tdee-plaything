@@ -13,11 +13,14 @@
     "test": "vitest run",
     "test:integration": "vitest run .integration.",
     "test:coverage": "vitest run --coverage",
+    "mutate": "stryker run",
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
     "typecheck": "pnpm -r --no-bail run typecheck",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@testing-library/dom": "^10.4.2",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "^9.1.7",

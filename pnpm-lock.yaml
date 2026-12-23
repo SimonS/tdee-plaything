@@ -190,6 +190,12 @@ importers:
 
   .:
     devDependencies:
+      '@stryker-mutator/core':
+        specifier: ^10.2.0
+        version: 10.2.0(@types/node@26.6.12)
+      '@stryker-mutator/vitest-runner':
+        specifier: ^10.2.0
+        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -282,12 +288,6 @@ importers:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
     devDependencies:
-      '@stryker-mutator/core':
-        specifier: ^10.2.0
-        version: 10.2.0(@types/node@26.6.12)
-      '@stryker-mutator/vitest-runner':
-        specifier: ^10.2.0
-        version: 10.2.0(@stryker-mutator/core@10.2.0(@types/node@26.6.12))(vitest@5.1.2)
       '@types/aws-lambda':
         specifier: ^8.10.165
         version: 8.10.165

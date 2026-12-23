@@ -15,11 +15,11 @@ changed=$(git diff --name-only HEAD -- '*.ts' '*.tsx' 2>/dev/null \
 reminder="Tests passed. Apply the mutation-testing skill to verify test quality for these changed source files:
 $changed"
 
-cdk=$(echo "$changed" | sed -n 's|^packages/bdt-cdk/||p' | grep -v '^test/' | paste -sd, -)
-if [ -n "$cdk" ]; then
+mutable=$(echo "$changed" | grep '^packages/' | grep -vE '/(test|test-support)/' | paste -sd, -)
+if [ -n "$mutable" ]; then
   reminder="$reminder
-Mutate the bdt-cdk ones with Stryker:
-pnpm --filter @tdee/bdt-cdk mutate --mutate $cdk"
+Mutate them with Stryker:
+pnpm mutate --mutate $mutable"
 fi
 
 jq -n --arg reminder "$reminder" \
