@@ -209,6 +209,14 @@ test("stravaToWordpress uses empty string for map_summary_polyline when map is a
   expect(result.meta.map_summary_polyline).toBe("");
 });
 
+test.each([
+  ["the description", "Legs heavy after Sunday", "Legs heavy after Sunday"],
+  ["an empty string when the description is absent", undefined, ""],
+])("stravaToWordpress sets content to %s", (_case, description, content) => {
+  const result = stravaToWordpress({ ...exampleStravaActivity, description });
+  expect(result.content).toBe(content);
+});
+
 describe("postExerciseToWordpress", () => {
   const wpPayload: WordPressExercisePayload = {
     title: "Evening Run",
@@ -380,7 +388,7 @@ test("handler fetches Strava activity and posts it to WordPress", async () => {
     `https://www.strava.com/api/v3/activities/${exampleStravaActivity.id}`,
     expect.objectContaining({
       headers: expect.objectContaining({
-        Authorization: expect.stringContaining("Bearer"),
+        Authorization: "Bearer DUMMY_ACCESS_TOKEN_456",
       }),
       timeout: 10_000,
     }),
@@ -433,6 +441,26 @@ describe("handler: one Exercise per activity", () => {
       );
     },
   );
+
+  test("skips a create event for an athlete: no Strava fetch and no WordPress post", async () => {
+    await handler(
+      createPartialSqsEventWithBodies([
+        JSON.stringify({
+          object_type: "athlete",
+          object_id: 12345,
+          aspect_type: "create",
+          owner_id: 12345,
+        }),
+      ]) as SQSEvent,
+    );
+
+    expect(mockedAxiosGet).not.toHaveBeenCalled();
+    expect(mockedAxiosPost).not.toHaveBeenCalledWith(
+      expect.stringContaining("/bdt_exercises"),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
 
   test("logs no error when WordPress already has the Exercise (409)", async () => {
     const consoleErrorSpy = vi
@@ -653,6 +681,55 @@ describe("handler: failed records are reported for retry", () => {
     );
   });
 
+  const stravaNotFound = new AxiosError(
+    "Request failed with status code 404",
+    "ERR_BAD_REQUEST",
+    undefined,
+    undefined,
+    {
+      status: 404,
+      statusText: "",
+      headers: {},
+      config: {} as any,
+      data: { message: "Record Not Found" },
+    },
+  );
+
+  test.each([
+    ["Strava's error body", stravaNotFound, { message: "Record Not Found" }],
+    [
+      "the error message when there is no response",
+      new Error("socket hang up"),
+      "socket hang up",
+    ],
+  ])(
+    "reports the record as failed when the activity fetch fails, logging %s",
+    async (_case, fetchError, loggedDetail) => {
+      mockedAxiosGet.mockRejectedValueOnce(fetchError);
+
+      const result = await handler({
+        Records: [createRecord("msg-fails", 111)],
+      } as SQSEvent);
+
+      expect(result).toEqual({
+        batchItemFailures: [{ itemIdentifier: "msg-fails" }],
+      });
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Error fetching activity 111 from Strava:",
+        loggedDetail,
+      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Error processing SQS message msg-fails:",
+        fetchError,
+      );
+      expect(mockedAxiosPost).not.toHaveBeenCalledWith(
+        expect.stringContaining("/bdt_exercises"),
+        expect.anything(),
+        expect.anything(),
+      );
+    },
+  );
+
   test("throws, so the whole batch is retried, when the Strava token refresh fails", async () => {
     mockedAxiosPost.mockRejectedValueOnce(
       new Error("timeout of 10000ms exceeded"),
@@ -665,4 +742,23 @@ describe("handler: failed records are reported for retry", () => {
     ).rejects.toThrow("Failed to refresh Strava access token.");
     expect(mockedAxiosGet).not.toHaveBeenCalled();
   });
+
+  test.each([
+    ["a body without access_token", { token_type: "Bearer" }],
+    ["no body", undefined],
+  ])(
+    "throws, logging why, when Strava's token response has %s",
+    async (_case, data) => {
+      mockedAxiosPost.mockResolvedValueOnce({ data, status: 200 });
+
+      await expect(
+        handler({ Records: [createRecord("msg-one", 111)] } as SQSEvent),
+      ).rejects.toThrow("Failed to refresh Strava access token.");
+      expect(mockedAxiosGet).not.toHaveBeenCalled();
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        "Error refreshing Strava token:",
+        "Access token not found in Strava response.",
+      );
+    },
+  );
 });
