@@ -4,17 +4,8 @@ import { stringify } from "querystring";
 import { CookieJar } from "tough-cookie";
 import { load } from "cheerio";
 
-const cookieJar = new CookieJar();
-axios.defaults.jar = cookieJar;
-
 const urlBase = `https://overcast.fm`;
-const http = wrapper(
-  axios.create({
-    baseURL: urlBase,
-    withCredentials: true,
-    jar: cookieJar,
-  }),
-);
+const http = wrapper(axios.create({ jar: new CookieJar() }));
 
 export interface OvercastListen {
   pubDate: Date;
