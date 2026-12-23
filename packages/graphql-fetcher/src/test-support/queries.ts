@@ -1,6 +1,7 @@
 import nock from "nock";
 import {
   Kind,
+  OperationTypeNode,
   parse,
   print,
   type FieldNode,
@@ -34,23 +35,44 @@ export const normalised = (query: string) => print(parse(query));
 
 const oneLine = (printed: string) => printed.replace(/\s+/g, " ");
 
+const onlyQuery = (query: string): OperationDefinitionNode => {
+  const { definitions } = parse(query);
+  const [operation] = definitions;
+  if (
+    definitions.length !== 1 ||
+    operation?.kind !== Kind.OPERATION_DEFINITION ||
+    operation.operation !== OperationTypeNode.QUERY
+  ) {
+    throw new Error(`Expected a single query, got: ${query}`);
+  }
+  return operation;
+};
+
+const onlyField = (operation: OperationDefinitionNode, query: string) => {
+  const { selections } = operation.selectionSet;
+  const [connection] = selections;
+  if (selections.length !== 1 || connection?.kind !== Kind.FIELD) {
+    throw new Error(`Expected a single top-level field, got: ${query}`);
+  }
+  return connection;
+};
+
 export const requestedNode = (query: string) => {
-  const [operation] = parse(query).definitions as OperationDefinitionNode[];
-  const [node] = operation!.selectionSet.selections as FieldNode[];
-  const nodes = node!.selectionSet?.selections.find(
+  const connection = onlyField(onlyQuery(query), query);
+  const nodesField = connection.selectionSet?.selections.find(
     (selection): selection is FieldNode =>
       selection.kind === Kind.FIELD && selection.name.value === "nodes",
   );
 
   return {
-    node: node!.name.value,
+    node: connection.name.value,
     arguments: Object.fromEntries(
-      (node!.arguments ?? []).map((argument) => [
+      (connection.arguments ?? []).map((argument) => [
         argument.name.value,
         oneLine(print(argument.value)),
       ]),
     ),
-    fields: (nodes?.selectionSet?.selections ?? []).map((field) =>
+    fields: (nodesField?.selectionSet?.selections ?? []).map((field) =>
       oneLine(print(field)),
     ),
   };
