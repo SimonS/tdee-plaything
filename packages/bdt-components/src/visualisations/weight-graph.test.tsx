@@ -36,6 +36,24 @@ const generateWeighins = (n: number) => {
   return weighins;
 };
 
+const localIso = (
+  year: number,
+  month: number,
+  day: number,
+  hours = 0,
+  minutes = 0,
+  seconds = 0,
+) => new Date(year, month - 1, day, hours, minutes, seconds).toISOString();
+
+const weighinAt = (weighinTime: string, weight = 80): Weighin => ({
+  weighinTime,
+  weight,
+  bodyFatPercentage: 25,
+});
+
+const dotPositions = (container: HTMLElement) =>
+  getDots(container).map((dot) => Number(dot.getAttribute("cx")));
+
 describe("basic weight graph rendering", () => {
   const renderThreeDays = (maxWeight = 100) => {
     const weighins: Weighin[] = [
@@ -123,6 +141,41 @@ describe("basic weight graph rendering", () => {
     expect(getDots(container)).toHaveLength(2);
   });
 
+  it("keeps weigh-ins from the start of the first day to the last second of the last", () => {
+    const weighins = [
+      weighinAt(localIso(2020, 1, 1, 23, 59, 59)),
+      weighinAt(localIso(2020, 1, 2)),
+      weighinAt(localIso(2020, 1, 3, 23, 59, 59)),
+      weighinAt(localIso(2020, 1, 4)),
+    ];
+
+    const { container } = render(
+      <WeightGraph
+        weighins={weighins}
+        responsive={false}
+        filter={{ from: "2020-01-02T00:00:00", to: "2020-01-03T00:00:00" }}
+      />,
+    );
+
+    expect(getDots(container)).toHaveLength(2);
+  });
+
+  it("draws weigh-ins given out of order in time order", () => {
+    const weighins = [
+      weighinAt(localIso(2020, 1, 3), 90),
+      weighinAt(localIso(2020, 1, 1), 80),
+      weighinAt(localIso(2020, 1, 2), 85),
+    ];
+
+    const { container } = render(
+      <WeightGraph weighins={weighins} responsive={false} />,
+    );
+
+    const [first, second, third] = dotPositions(container);
+    expect(first).toBeLessThan(second!);
+    expect(second).toBeLessThan(third!);
+  });
+
   test("handles empty datasets gracefully", () => {
     const weighins: Weighin[] = [];
 
@@ -147,6 +200,18 @@ describe("basic weight graph rendering", () => {
     );
 
     expect(getAllByText("weight").length).toBeGreaterThan(0);
+  });
+});
+
+describe("date axis", () => {
+  it("labels a day's tick with its day and month, two digits each", () => {
+    const weighins = [5, 6, 7].map((day) => weighinAt(localIso(2020, 3, day)));
+
+    const { getByText } = render(
+      <WeightGraph weighins={weighins} responsive={false} />,
+    );
+
+    expect(getByText("05/03", { selector: "tspan" })).toBeInTheDocument();
   });
 });
 
@@ -273,6 +338,33 @@ describe("date selector", () => {
 
     expect(getByLabelText("From")).toHaveValue("Thu 2 Jan 2020");
     expect(getByLabelText("To")).toHaveValue("Sun 5 Jan 2020");
+  });
+
+  it("leaves to and from empty without a filter", () => {
+    const { getByLabelText } = render(
+      <WeightGraph weighins={generateWeighins(10)} responsive={false} />,
+    );
+
+    expect(getByLabelText("From")).toHaveValue("");
+    expect(getByLabelText("To")).toHaveValue("");
+  });
+
+  it("shows every weigh-in, with to and from empty, once the range is cleared", () => {
+    const { getByText, getByLabelText, container } = render(
+      <WeightGraph
+        weighins={generateWeighins(10)}
+        responsive={false}
+        filter={{ from: "2020-01-02T00:00:00", to: "2020-01-02T00:00:00" }}
+      />,
+    );
+    expect(getDots(container)).toHaveLength(1);
+
+    fireEvent.click(getByText("Change dates"));
+    fireEvent.click(getByText("2"));
+
+    expect(getByLabelText("From")).toHaveValue("");
+    expect(getByLabelText("To")).toHaveValue("");
+    expect(getDots(container)).toHaveLength(10);
   });
 
   it("date selector focused on current month", () => {
@@ -406,6 +498,17 @@ describe("line picker", () => {
     ).toHaveLength(3);
 
     expect(hasLegendText(container, "bodyFatPercentage")).toBeTruthy();
+  });
+
+  it("unchecking only the trend box hides the trend and keeps the weight line", () => {
+    const { getByLabelText, container } = render(
+      <WeightGraph weighins={generateWeighins(10)} responsive={false} />,
+    );
+
+    fireEvent.click(getByLabelText("Weight Trend"));
+
+    expect(hasLegendText(container, "weight")).toBeTruthy();
+    expect(hasLegendText(container, "weightTrend")).toBeFalsy();
   });
 
   it("unchecking the weight and trend boxes hides the respective lines", () => {

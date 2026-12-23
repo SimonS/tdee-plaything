@@ -6,6 +6,8 @@ const config = {
   coverageAnalysis: "perTest",
   plugins: ["@stryker-mutator/vitest-runner"],
   inPlace: true,
+  disableTypeChecks: false,
+  timeoutMS: 15000,
 };
 
 export default config;
