@@ -64,6 +64,9 @@ jobs:
       - name: Run lint
         run: pnpm lint
 
+      - name: ShellCheck the Claude Code hooks
+        run: shellcheck .claude/hooks/*.sh
+
       - name: Run type check
         run: pnpm typecheck
 

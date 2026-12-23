@@ -75,4 +75,4 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 ## CI/CD
 
-A pre-commit hook (husky, installed by `pnpm install`) runs `oxlint --fix` and `prettier --write` on staged files through lint-staged. GitHub Actions runs `pnpm lint`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.
+A pre-commit hook (husky, installed by `pnpm install`) runs `oxlint --fix` and `prettier --write` on staged files through lint-staged. GitHub Actions runs `pnpm lint`, ShellCheck on `.claude/hooks/*.sh`, `pnpm typecheck` and `pnpm test` on PRs to master. CodeQL analysis runs weekly and on pushes to master. Deployment is via Netlify (config in `netlify.toml`). WordPress is managed externally via Ansible.
