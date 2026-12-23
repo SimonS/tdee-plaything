@@ -36,6 +36,24 @@ const generateWeighins = (n: number) => {
   return weighins;
 };
 
+const localIso = (
+  year: number,
+  month: number,
+  day: number,
+  hours = 0,
+  minutes = 0,
+  seconds = 0,
+) => new Date(year, month - 1, day, hours, minutes, seconds).toISOString();
+
+const weighinAt = (weighinTime: string, weight = 80): Weighin => ({
+  weighinTime,
+  weight,
+  bodyFatPercentage: 25,
+});
+
+const dotPositions = (container: HTMLElement) =>
+  getDots(container).map((dot) => Number(dot.getAttribute("cx")));
+
 describe("basic weight graph rendering", () => {
   const renderThreeDays = (maxWeight = 100) => {
     const weighins: Weighin[] = [
@@ -123,6 +141,41 @@ describe("basic weight graph rendering", () => {
     expect(getDots(container)).toHaveLength(2);
   });
 
+  it("keeps weigh-ins from the start of the first day to the last second of the last", () => {
+    const weighins = [
+      weighinAt(localIso(2020, 1, 1, 23, 59, 59)),
+      weighinAt(localIso(2020, 1, 2)),
+      weighinAt(localIso(2020, 1, 3, 23, 59, 59)),
+      weighinAt(localIso(2020, 1, 4)),
+    ];
+
+    const { container } = render(
+      <WeightGraph
+        weighins={weighins}
+        responsive={false}
+        filter={{ from: "2020-01-02T00:00:00", to: "2020-01-03T00:00:00" }}
+      />,
+    );
+
+    expect(getDots(container)).toHaveLength(2);
+  });
+
+  it("draws weigh-ins given out of order in time order", () => {
+    const weighins = [
+      weighinAt(localIso(2020, 1, 3), 90),
+      weighinAt(localIso(2020, 1, 1), 80),
+      weighinAt(localIso(2020, 1, 2), 85),
+    ];
+
+    const { container } = render(
+      <WeightGraph weighins={weighins} responsive={false} />,
+    );
+
+    const [first, second, third] = dotPositions(container);
+    expect(first).toBeLessThan(second!);
+    expect(second).toBeLessThan(third!);
+  });
+
   test("handles empty datasets gracefully", () => {
     const weighins: Weighin[] = [];
 
@@ -150,75 +203,15 @@ describe("basic weight graph rendering", () => {
   });
 });
 
-const at = (...parts: [number, number, number, number?, number?, number?]) =>
-  new Date(...parts).toISOString();
-
-const dotPositions = (container: HTMLElement) =>
-  getDots(container).map((dot) => Number(dot.getAttribute("cx")));
-
-describe("order and range", () => {
-  it("draws weigh-ins given out of order in time order", () => {
-    const weighins: Weighin[] = [
-      { weighinTime: at(2020, 0, 3), weight: 90, bodyFatPercentage: 25 },
-      { weighinTime: at(2020, 0, 1), weight: 80, bodyFatPercentage: 25 },
-      { weighinTime: at(2020, 0, 2), weight: 85, bodyFatPercentage: 25 },
-    ];
-
-    const { container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    const [first, second, third] = dotPositions(container);
-    expect(first).toBeLessThan(second!);
-    expect(second).toBeLessThan(third!);
-  });
-
-  it("keeps weigh-ins from the start of the first day to the last second of the last", () => {
-    const weighins: Weighin[] = [
-      {
-        weighinTime: at(2020, 0, 1, 23, 59, 59),
-        weight: 80,
-        bodyFatPercentage: 25,
-      },
-      { weighinTime: at(2020, 0, 2), weight: 81, bodyFatPercentage: 25 },
-      {
-        weighinTime: at(2020, 0, 3, 23, 59, 59),
-        weight: 82,
-        bodyFatPercentage: 25,
-      },
-      { weighinTime: at(2020, 0, 4), weight: 83, bodyFatPercentage: 25 },
-    ];
-
-    const { container } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{ from: "2020-01-02T00:00:00", to: "2020-01-03T00:00:00" }}
-      />,
-    );
-
-    expect(getDots(container)).toHaveLength(2);
-  });
-});
-
 describe("date axis", () => {
   it("labels a day's tick with its day and month, two digits each", () => {
-    const weighins: Weighin[] = [5, 6, 7].map((day) => ({
-      weighinTime: at(2020, 2, day),
-      weight: 80,
-      bodyFatPercentage: 25,
-    }));
+    const weighins = [5, 6, 7].map((day) => weighinAt(localIso(2020, 3, day)));
 
-    const { container } = render(
+    const { getByText } = render(
       <WeightGraph weighins={weighins} responsive={false} />,
     );
 
-    const labels = Array.from(
-      container.querySelectorAll(
-        ".recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value",
-      ),
-    ).map((tick) => tick.textContent);
-    expect(labels).toContain("05/03");
+    expect(getByText("05/03", { selector: "tspan" })).toBeInTheDocument();
   });
 });
 
