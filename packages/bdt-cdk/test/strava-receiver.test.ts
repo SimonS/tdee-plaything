@@ -39,31 +39,34 @@ test("return 500 error if QUEUE_URL environment variable is not set", async () =
   expect(result.body).toContain("Internal configuration error");
 });
 
-test("should parse webhook, extract IDs, and send structured message to SQS", async () => {
-  const stravaEventPayload = makeStravaEvent();
+test.each(["create", "update"])(
+  "should parse an activity %s webhook, extract IDs, and send structured message to SQS",
+  async (aspect_type) => {
+    const stravaEventPayload = makeStravaEvent(aspect_type);
 
-  const mockEvent = createMockApiGatewayEvent(stravaEventPayload);
-  sqsMock.on(SendMessageCommand).resolves({
-    $metadata: { httpStatusCode: 200 },
-    MessageId: "mock-message-id-abc-123",
-  });
+    const mockEvent = createMockApiGatewayEvent(stravaEventPayload);
+    sqsMock.on(SendMessageCommand).resolves({
+      $metadata: { httpStatusCode: 200 },
+      MessageId: "mock-message-id-abc-123",
+    });
 
-  const result = await handler(mockEvent as APIGatewayProxyEventV2);
+    const result = await handler(mockEvent as APIGatewayProxyEventV2);
 
-  expect(result.statusCode).toBe(200);
-  expect(result.body).toBe("Message received and queued.");
-  expect(sqsMock.calls()).toHaveLength(1);
+    expect(result.statusCode).toBe(200);
+    expect(result.body).toBe("Message received and queued.");
+    expect(sqsMock.calls()).toHaveLength(1);
 
-  expect(sqsMock).toHaveReceivedCommandWith(SendMessageCommand, {
-    QueueUrl: testQueueUrl,
-    MessageBody: JSON.stringify({
-      object_type: stravaEventPayload.object_type,
-      object_id: stravaEventPayload.object_id,
-      aspect_type: stravaEventPayload.aspect_type,
-      owner_id: stravaEventPayload.owner_id,
-    }),
-  });
-});
+    expect(sqsMock).toHaveReceivedCommandWith(SendMessageCommand, {
+      QueueUrl: testQueueUrl,
+      MessageBody: JSON.stringify({
+        object_type: stravaEventPayload.object_type,
+        object_id: stravaEventPayload.object_id,
+        aspect_type: stravaEventPayload.aspect_type,
+        owner_id: stravaEventPayload.owner_id,
+      }),
+    });
+  },
+);
 
 test("return 200 OK but NOT queue message for non-activity events", async () => {
   const athleteEventPayload = makeStravaEvent("update", "athlete");
