@@ -27,6 +27,7 @@ const seededFiles = [
   "packages/wp-fetcher/src/getPosts.ts",
   "packages/bdt-components/src/dates/published-date.tsx",
   "packages/bdt-components/src/test-support/vitest-setup.ts",
+  "packages/bdt-components/src/media/films.module.css.d.ts",
 ];
 
 const change = (...paths) => paths.forEach((path) => write(path, "changed\n"));
@@ -53,6 +54,9 @@ const reminderFrom = (output) => {
   return hookSpecificOutput.additionalContext;
 };
 
+const mutateCommandFrom = (output) =>
+  reminderFrom(output).trimEnd().split("\n").at(-1);
+
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), "mutation-reminder-"));
   git("init", "-q");
@@ -74,25 +78,24 @@ describe("mutation-reminder.sh", () => {
       "packages/bdt-cdk/test/stack.test.ts",
     );
 
-    const reminder = reminderFrom(runHook("pnpm --filter @tdee/bdt-cdk test"));
+    const output = runHook("pnpm --filter @tdee/bdt-cdk test");
+    const reminder = reminderFrom(output);
 
     expect(reminder).toContain("packages/bdt-cdk/lambda/limits.ts");
     expect(reminder).not.toContain("stack.test.ts");
-    expect(reminder.trimEnd().split("\n").at(-1)).toBe(
+    expect(mutateCommandFrom(output)).toBe(
       "pnpm mutate --mutate packages/bdt-cdk/lambda/limits.ts,packages/bdt-cdk/lib/stack.ts",
     );
   });
 
-  it("names one mutate command for the changed source files of every package", () => {
+  it("names one mutate command for changed source files across packages", () => {
     change(
       "packages/bdt-cdk/lambda/limits.ts",
       "packages/wp-fetcher/src/getPosts.ts",
       "packages/bdt-components/src/dates/published-date.tsx",
     );
 
-    expect(
-      reminderFrom(runHook("pnpm test")).trimEnd().split("\n").at(-1),
-    ).toBe(
+    expect(mutateCommandFrom(runHook("pnpm test"))).toBe(
       "pnpm mutate --mutate packages/bdt-cdk/lambda/limits.ts,packages/bdt-components/src/dates/published-date.tsx,packages/wp-fetcher/src/getPosts.ts",
     );
   });
@@ -108,10 +111,11 @@ describe("mutation-reminder.sh", () => {
     },
   );
 
-  it("leaves out the mutate command when only test support changed", () => {
+  it("leaves out the mutate command when only test support and type declarations changed", () => {
     change(
       "packages/bdt-cdk/test/vitest-setup.ts",
       "packages/bdt-components/src/test-support/vitest-setup.ts",
+      "packages/bdt-components/src/media/films.module.css.d.ts",
     );
 
     expect(reminderFrom(runHook("pnpm test"))).not.toContain("mutate");
