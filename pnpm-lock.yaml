@@ -190,6 +190,9 @@ importers:
 
   .:
     devDependencies:
+      '@stryker-mutator/api':
+        specifier: ^10.2.0
+        version: 10.2.0
       '@stryker-mutator/core':
         specifier: ^10.2.0
         version: 10.2.0(@types/node@26.6.12)
