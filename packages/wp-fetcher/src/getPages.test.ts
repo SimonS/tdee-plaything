@@ -53,30 +53,14 @@ test("with no additional parameters, returns any pages where playground is 'true
   expect(meta.hasNextPage).toBeTruthy();
 });
 
-test("accepts 'after' as a parameter and sends it to graphql", async () => {
-  const after = "123";
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("pages"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => {
-      return body.query.indexOf(after) !== -1;
-    })
-    .reply(200, {
-      data: {
-        pages: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: true,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
+  await getPages("cursor-123");
 
-  const { meta } = await getPages(after);
-
-  expect(meta.hasPreviousPage).toBeTruthy();
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
 });
 
 test("asks for ten pages with their title, content and slug", async () => {

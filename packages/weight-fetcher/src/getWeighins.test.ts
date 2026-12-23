@@ -49,30 +49,14 @@ test("with no additional parameters, returns most recent weighins and basic meta
   expect(meta.hasNextPage).toBeTruthy();
 });
 
-test("accepts 'after' as a parameter and sends it to graphql", async () => {
-  const after = "123";
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("weighins"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => {
-      return body.query.indexOf(after) !== -1;
-    })
-    .reply(200, {
-      data: {
-        weighins: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: true,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
+  await getWeighins("cursor-123");
 
-  const { meta } = await getWeighins(after);
-
-  expect(meta.hasPreviousPage).toBeTruthy();
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
 });
 
 test("asks for ten weigh-ins with their readings and the post date and database ID that order the lifelog, in no particular order, as ordering by weigh-in time leaves out those without one", async () => {

@@ -48,16 +48,14 @@ test("returns activities and page info", async () => {
   expect(meta.hasNextPage).toBe(false);
 });
 
-test("passes 'after' cursor to GraphQL query", async () => {
-  const after = "cursor-123";
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("exercises"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => body.query.includes(after))
-    .reply(200, makeResponse([]));
+  await getActivities("cursor-123");
 
-  const { meta } = await getActivities(after);
-
-  expect(meta.hasPreviousPage).toBe(false);
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
 });
 
 test("asks for ten exercises, latest started first, with what an entry shows", async () => {

@@ -92,25 +92,12 @@ test("asks for the page size it's given", async () => {
   ]);
 });
 
-test("passes 'after' cursor to GraphQL query", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => body.query.includes("cursor123"))
-    .reply(200, {
-      data: {
-        posts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "cursor456",
-            startCursor: "cursor123",
-            hasNextPage: false,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("posts"));
 
-  const { meta } = await getPosts("cursor123");
+  await getPosts("cursor-123");
 
-  expect(meta.hasPreviousPage).toBe(true);
-  expect(nock.isDone()).toBe(true);
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
 });

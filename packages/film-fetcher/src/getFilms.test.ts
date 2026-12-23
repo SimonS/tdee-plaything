@@ -67,30 +67,14 @@ test("with no additional parameters, returns most recent films and basic meta ob
   expect(meta.hasNextPage).toBeTruthy();
 });
 
-test("accepts 'after' as a parameter and sends it to graphql", async () => {
-  const after = "123";
+test("sends the cursor it's given", async () => {
+  const queries = recordQueries(emptyPage("films"));
 
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => {
-      return body.query.indexOf(after) !== -1;
-    })
-    .reply(200, {
-      data: {
-        films: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: true,
-            hasPreviousPage: true,
-          },
-        },
-      },
-    });
+  await getFilms("cursor-123");
 
-  const { meta } = await getFilms(after);
-
-  expect(meta.hasPreviousPage).toBeTruthy();
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { after: '"cursor-123"' } },
+  ]);
 });
 
 test("asks for ten films, latest watched first, with what an entry shows and the post date and database ID that order the lifelog", async () => {
