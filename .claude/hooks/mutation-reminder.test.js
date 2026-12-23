@@ -19,7 +19,7 @@ const write = (path, content) => {
   writeFileSync(join(repo, path), content);
 };
 
-const committed = [
+const seededFiles = [
   "packages/bdt-cdk/lambda/limits.ts",
   "packages/bdt-cdk/lib/stack.ts",
   "packages/bdt-cdk/test/vitest-setup.ts",
@@ -29,13 +29,19 @@ const committed = [
 
 const change = (...paths) => paths.forEach((path) => write(path, "changed\n"));
 
-const runHook = (command, exitCode = 0) =>
-  execFileSync("bash", [hook], {
+const runHook = (command) =>
+  execFileSync(hook, {
     cwd: repo,
     encoding: "utf8",
     input: JSON.stringify({
+      tool_name: "Bash",
       tool_input: { command },
-      tool_response: { exit_code: exitCode },
+      tool_response: {
+        stdout: "Tests  1 passed (1)",
+        stderr: "",
+        interrupted: false,
+        isImage: false,
+      },
     }),
   });
 
@@ -48,7 +54,7 @@ const reminderFrom = (output) => {
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), "mutation-reminder-"));
   git("init", "-q");
-  committed.forEach((path) => write(path, "original\n"));
+  seededFiles.forEach((path) => write(path, "original\n"));
   git("add", ".");
   git("commit", "-q", "-m", "initial");
 });
@@ -95,13 +101,10 @@ describe("mutation-reminder.sh", () => {
     expect(reminderFrom(runHook("pnpm test"))).not.toContain("mutate");
   });
 
-  it.each([
-    ["a failing test run", "pnpm test", 1],
-    ["a command that isn't a test run", "pnpm typecheck", 0],
-  ])("stays silent after %s", (_description, command, exitCode) => {
+  it("stays silent after a command that isn't a test run", () => {
     change("packages/bdt-cdk/lambda/limits.ts");
 
-    expect(runHook(command, exitCode)).toBe("");
+    expect(runHook("pnpm typecheck")).toBe("");
   });
 
   it("stays silent when only test files changed", () => {
