@@ -5,7 +5,7 @@ const config = {
   testRunner: "vitest",
   coverageAnalysis: "perTest",
   plugins: ["@stryker-mutator/vitest-runner"],
-  ignorePatterns: ["dist"],
+  inPlace: true,
 };
 
 export default config;
