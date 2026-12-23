@@ -9,22 +9,29 @@ afterEach(() => nock.cleanAll());
 
 const rootUrl = "https://overcast.fm/";
 
-const setupLogin = async () => {
+const setupLogin = async (setCookie?: string) => {
   nock(rootUrl)
     .post("/login", "then=podcasts&email=email%40email.com&password=password")
-    .reply(302, undefined, { location: "podcasts" })
+    .reply(302, undefined, {
+      location: "podcasts",
+      ...(setCookie && { "set-cookie": setCookie }),
+    })
     .get("/podcasts")
     .reply(200);
 
   return await loginToOvercast("email@email.com", "password");
 };
 
-const setupOPML = (fixture: string) => {
+const setupOPML = (fixture: string, expectedCookie?: RegExp) => {
   const latestOPML = readFileSync(
     path.join(import.meta.dirname, `../__FIXTURES__/${fixture}.xml`),
   );
 
-  nock(rootUrl).get("/account/export_opml/extended").reply(200, latestOPML);
+  const opml = nock(rootUrl).get("/account/export_opml/extended");
+  (expectedCookie ? opml.matchHeader("cookie", expectedCookie) : opml).reply(
+    200,
+    latestOPML,
+  );
 };
 
 test("successfully logs into overcast", async () => {
@@ -44,24 +51,8 @@ test("reports a failed login when Overcast doesn't send it on to the podcasts pa
 });
 
 test("sends the session cookie the login set when it asks for listens", async () => {
-  nock(rootUrl)
-    .post("/login")
-    .reply(302, undefined, {
-      location: "podcasts",
-      "set-cookie": "o=session-from-login; Path=/; Secure; HttpOnly",
-    })
-    .get("/podcasts")
-    .reply(200);
-  await loginToOvercast("email@email.com", "password");
-  nock(rootUrl)
-    .get("/account/export_opml/extended")
-    .matchHeader("cookie", /(^|; )o=session-from-login(;|$)/)
-    .reply(
-      200,
-      readFileSync(
-        path.join(import.meta.dirname, "../__FIXTURES__/no-listens.xml"),
-      ),
-    );
+  await setupLogin("o=session-from-login; Path=/; Secure; HttpOnly");
+  setupOPML("no-listens", /(^|; )o=session-from-login(;|$)/);
 
   const result = await getOvercastListens();
 
