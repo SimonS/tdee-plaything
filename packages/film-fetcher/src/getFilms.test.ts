@@ -1,5 +1,10 @@
 import getFilms from "./getFilms";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -88,29 +93,30 @@ test("accepts 'after' as a parameter and sends it to graphql", async () => {
   expect(meta.hasPreviousPage).toBeTruthy();
 });
 
-test("asks for each film's post date and database ID, which order the lifelog", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post(
-      "/graphql",
-      (body) =>
-        /(^|\s)date(\s|$)/m.test(body.query) &&
-        /(^|\s)databaseId(\s|$)/m.test(body.query),
-    )
-    .reply(200, {
-      data: {
-        films: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: false,
-            hasPreviousPage: false,
-          },
-        },
-      },
-    });
+test("asks for ten films, latest watched first, with what an entry shows and the post date and database ID that order the lifelog", async () => {
+  const queries = recordQueries(emptyPage("films"));
 
   await getFilms();
 
-  expect(nock.isDone()).toBe(true);
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "films",
+      arguments: {
+        where: "{ orderby: { field: DATE_WATCHED, order: DESC } }",
+        first: "10",
+        after: '""',
+      },
+      fields: [
+        "watchedDate",
+        "filmTitle",
+        "year",
+        "rating",
+        "reviewLink",
+        "content",
+        "meta { image runtime original_language }",
+        "date",
+        "databaseId",
+      ],
+    },
+  ]);
 });

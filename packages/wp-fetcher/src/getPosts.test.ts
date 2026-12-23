@@ -1,5 +1,10 @@
 import getPosts from "./getPosts";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -50,86 +55,41 @@ test("returns posts and meta with expected fields", async () => {
   expect(meta.endCursor).toBe("cursor123");
 });
 
-test("includes all required fields in the GraphQL query", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) =>
-      [
+test("asks for ten posts, newest first, with their content and taxonomies", async () => {
+  const queries = recordQueries(emptyPage("posts"));
+
+  await getPosts();
+
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "posts",
+      arguments: {
+        where: "{ orderby: { field: DATE, order: DESC } }",
+        first: "10",
+        after: '""',
+      },
+      fields: [
         "id",
         "title",
         "slug",
         "date",
         "excerpt",
         "content",
-        "tags",
-        "categories",
-      ].every((f) => body.query.includes(f)),
-    )
-    .reply(200, {
-      data: {
-        posts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "cursor1",
-            startCursor: "cursor0",
-            hasNextPage: false,
-            hasPreviousPage: false,
-          },
-        },
-      },
-    });
-
-  await getPosts();
-
-  expect(nock.isDone()).toBe(true);
-});
-
-test("includes taxonomy sub-fields in the GraphQL query", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) =>
-      [
         "tags { nodes { name slug } }",
         "categories { nodes { name slug } }",
-      ].every((f) => body.query.includes(f)),
-    )
-    .reply(200, {
-      data: {
-        posts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "cursor1",
-            startCursor: "cursor0",
-            hasNextPage: false,
-            hasPreviousPage: false,
-          },
-        },
-      },
-    });
-
-  await getPosts();
-
-  expect(nock.isDone()).toBe(true);
+      ],
+    },
+  ]);
 });
 
-test("includes ordering clause in the GraphQL query", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql", (body) => body.query.includes("DATE"))
-    .reply(200, {
-      data: {
-        posts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "cursor1",
-            startCursor: "cursor0",
-            hasNextPage: false,
-            hasPreviousPage: false,
-          },
-        },
-      },
-    });
+test("asks for the page size it's given", async () => {
+  const queries = recordQueries(emptyPage("posts"));
 
-  await getPosts();
+  await getPosts(undefined, "25");
 
-  expect(nock.isDone()).toBe(true);
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { first: "25" } },
+  ]);
 });
 
 test("passes 'after' cursor to GraphQL query", async () => {

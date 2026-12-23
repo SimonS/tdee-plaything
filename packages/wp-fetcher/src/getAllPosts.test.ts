@@ -1,5 +1,10 @@
 import getAllPosts from "./getAllPosts";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -57,6 +62,16 @@ test("passes endCursor from each page to the next request", async () => {
 
   expect(posts).toHaveLength(2);
   expect(nock.isDone()).toBe(true);
+});
+
+test("asks for posts a hundred at a time", async () => {
+  const queries = recordQueries(emptyPage("posts"));
+
+  await getAllPosts();
+
+  expect(queries.map(requestedNode)).toMatchObject([
+    { arguments: { first: "100" } },
+  ]);
 });
 
 test("returns empty array when there are no posts", async () => {

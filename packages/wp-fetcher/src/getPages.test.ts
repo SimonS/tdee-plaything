@@ -1,5 +1,11 @@
 import getPages, { getPage } from "./getPages";
 import nock from "nock";
+import {
+  emptyPage,
+  normalised,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -71,6 +77,37 @@ test("accepts 'after' as a parameter and sends it to graphql", async () => {
   const { meta } = await getPages(after);
 
   expect(meta.hasPreviousPage).toBeTruthy();
+});
+
+test("asks for ten pages with their title, content and slug", async () => {
+  const queries = recordQueries(emptyPage("pages"));
+
+  await getPages();
+
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "pages",
+      arguments: { first: "10", after: '""' },
+      fields: ["id", "title", "content", "slug"],
+    },
+  ]);
+});
+
+test("getPage asks for the page with the id it's given", async () => {
+  const queries = recordQueries({ page: null });
+
+  await getPage("cGFnZToxMjM=");
+
+  expect(queries.map(normalised)).toEqual([
+    normalised(`{
+      page(id: "cGFnZToxMjM=") {
+        id
+        title
+        content
+        slug
+      }
+    }`),
+  ]);
 });
 
 test("getPage takes an id and returns a single page", async () => {

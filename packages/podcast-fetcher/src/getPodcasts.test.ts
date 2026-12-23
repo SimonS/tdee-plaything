@@ -1,5 +1,10 @@
 import getPodcasts from "./getPodcasts";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -82,29 +87,31 @@ test("accepts 'after' as a parameter and sends it to graphql", async () => {
   expect(meta.hasPreviousPage).toBeTruthy();
 });
 
-test("asks for each podcast's post date and database ID, which order the lifelog", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post(
-      "/graphql",
-      (body) =>
-        /(^|\s)date(\s|$)/m.test(body.query) &&
-        /(^|\s)databaseId(\s|$)/m.test(body.query),
-    )
-    .reply(200, {
-      data: {
-        podcasts: {
-          nodes: [],
-          pageInfo: {
-            endCursor: "123",
-            startCursor: "321",
-            hasNextPage: false,
-            hasPreviousPage: false,
-          },
-        },
-      },
-    });
+test("asks for ten podcasts, latest listened first, with what an entry shows and the post date and database ID that order the lifelog", async () => {
+  const queries = recordQueries(emptyPage("podcasts"));
 
   await getPodcasts();
 
-  expect(nock.isDone()).toBe(true);
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "podcasts",
+      arguments: {
+        where: "{ orderby: { field: LISTEN_DATE, order: DESC } }",
+        first: "10",
+        after: '""',
+      },
+      fields: [
+        "listenDate",
+        "podcastTitle",
+        "content(format: RENDERED)",
+        "overcastURL",
+        "feedURL",
+        "episodeURL",
+        "feedTitle",
+        "feedImage",
+        "date",
+        "databaseId",
+      ],
+    },
+  ]);
 });
