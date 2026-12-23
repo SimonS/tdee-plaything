@@ -26,7 +26,8 @@ pnpm --filter @tdee/bdt-astro typecheck
 pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
 # Mutation-test source files in packages/ with Stryker, running their Vitest tests: comma-separated
-# paths from the repo root, each optionally narrowed to <file>:<start>-<end>
+# paths from the repo root, each optionally narrowed to <file>:<start>-<end>. The run rewrites source
+# files in place until it ends, so every package's tests import the mutants
 pnpm mutate --mutate packages/bdt-cdk/lambda/strava-receiver/index.ts,packages/wp-fetcher/src/getAllPosts.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
