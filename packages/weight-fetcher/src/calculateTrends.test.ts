@@ -1,4 +1,14 @@
+import type { Weighin } from "@tdee/types/src/bdt";
 import calculateTrends from "./calculateTrends";
+
+const weighinAt = (weighinTime: string, weight: number): Weighin => ({
+  weight,
+  weighinTime,
+  bodyFatPercentage: 20,
+});
+
+const latestTrend = (weighins: Weighin[]) =>
+  calculateTrends(weighins).at(-1)?.weightTrend;
 
 test("given a one item array, returns only the extra field", () => {
   expect(
@@ -86,15 +96,6 @@ test("trend line ignores values more than a week ago", () => {
   ).toEqual([190.6, 173.6, 173.1, 172.5, 172.4, 172.2]);
 });
 
-const weighinAt = (weighinTime: string, weight: number) => ({
-  weight,
-  weighinTime,
-  bodyFatPercentage: 20,
-});
-
-const latestTrend = (weighins: ReturnType<typeof weighinAt>[]) =>
-  calculateTrends(weighins).at(-1)?.weightTrend;
-
 test("trend line keeps a weigh-in from exactly a week ago", () => {
   expect(
     latestTrend([
@@ -115,7 +116,7 @@ test("trend line averages at most the latest eight weigh-ins", () => {
   expect(latestTrend(tenWithinADay)).toBe(85.5);
 });
 
-test("trend line rounds a mean just under a half upwards", () => {
+test("trend line rounds a mean of exactly a half upwards despite floating-point error", () => {
   expect(
     latestTrend([
       weighinAt("2021-12-21T08:02:00+0000", 70.3),
