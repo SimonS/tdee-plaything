@@ -127,7 +127,7 @@ Not every surviving mutant warrants a new test. Some mutations produce equivalen
 - The mutation is in a code path that's also covered by integration/E2E tests
 - The surviving mutant feels like an equivalent mutant but you're not certain
 
-Present the mutation, explain why the current tests don't catch it, and let the human decide whether it's worth a new test.
+Present the mutation, explain why the current tests don't catch it, and let the human decide whether it's worth a new test. A survivor that gets no test is accepted in the code, as [Accepting a survivor](#accepting-a-survivor) says.
 
 When fixing, follow TDD — write the failing test first, verify it fails against the mutated code, then verify it passes against the original code.
 
@@ -340,7 +340,7 @@ it('saves order to database', () => {
 | **Survived** | Tests passed with mutant active | Bad — add/strengthen test |
 | **No Coverage** | No test exercises this code | Add behaviour test |
 | **Timeout** | Tests timed out (infinite loop) | Counted as detected |
-| **Equivalent** | Mutant produces same behaviour | No action — not a real bug |
+| **Ignored** | A disable directive or `stryker-ignorers.mjs` skipped it | Accepted, with its reason in the code |
 
 ### Metrics
 
@@ -350,12 +350,7 @@ it('saves order to database', () => {
 
 ### Target Mutation Score
 
-| Score | Quality |
-|-------|---------|
-| < 60% | Weak test suite — significant gaps |
-| 60–80% | Moderate — many improvements possible |
-| 80–90% | Good — but still gaps to address |
-| > 90% | Strong — but watch for equivalent mutants |
+100% for every file: each mutant is killed, timed out or Ignored. `stryker.config.mjs` breaks below 100%, so `pnpm mutate` exits 1 while any mutant survives, and the pre-push gate fails the push.
 
 ---
 
@@ -394,12 +389,20 @@ if (impossibleCondition) {
 }
 ```
 
-### How to Handle Equivalent Mutants
+### Accepting a survivor
 
-1. **Identify**: Analyse if mutation truly changes observable behaviour
-2. **Document**: Note why mutant is equivalent
-3. **Accept**: 100% mutation score may not be achievable
-4. **Consider refactoring**: Sometimes equivalent mutants indicate unclear code
+A survivor is accepted when no realistic bug would produce it: it's equivalent, visual only, a name, or response or log text.
+
+1. **Rewrite first**, when a rewrite that behaves the same removes the mutant: `Math.max(i - 7, 0)` for `i - 7 >= 0 ? i - 7 : 0`, `filter.from` once `filter?.from` has checked `filter`, deleting a branch no caller reaches.
+2. **Otherwise mark it** on the line above the mutant: `// Stryker disable next-line <Mutators>: <reason>`, the mutators comma-separated as the report names them, the reason saying why no bug hides there.
+
+Where a directive takes effect:
+
+- It applies to mutants whose node starts on the next line, and to every mutant of the named mutators there, killed ones included. Where a killed mutant shares the line, a rewrite keeps it reported.
+- In JSX, split an element so each attribute sits on its own line and put the directive between the attributes; for a child expression, put it inside the braces: `{` then the directive then `lede && …` then `}`.
+- A directive above `if (x) {` also covers the block that opens on that line. An `else` block opens on the `} else {` line, where no directive can sit: rewrite it, unless it only logs, which `stryker-ignorers.mjs` already Ignores.
+- In a method chain split over lines, a directive above a `.call(…)` line doesn't take: rewrite, as `Math.max(i - 7, 0)` replaced the ternary inside `.slice(…)`.
+- Rerun `pnpm mutate` on the file: the mutant reads Ignored with its reason. A killed mutant that moved to Ignored is the cue to rewrite instead.
 
 ---
 
