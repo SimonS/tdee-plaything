@@ -18,6 +18,9 @@
     "wpackagist-plugin/wp-graphql": "2.32.0"
   },
   "config": {
+    "platform": {
+      "php": "8.3"
+    },
     "allow-plugins": {
       "composer/installers": false,
       "dealerdirect/phpcodesniffer-composer-installer": true

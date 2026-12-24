@@ -2,11 +2,7 @@
 
 class GraphQLPageSizeTest extends \WP_UnitTestCase
 {
-    public function set_up()
-    {
-        parent::set_up();
-        \WPGraphQL::clear_schema();
-    }
+    use \bdt\UsesFreshGraphQLSchema;
 
     private function count_returned($connection, $first)
     {
