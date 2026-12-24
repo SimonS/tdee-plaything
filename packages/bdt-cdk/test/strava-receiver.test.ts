@@ -7,7 +7,6 @@ import { mockClient } from "aws-sdk-client-mock";
 
 const sqsMock = mockClient(SQSClient);
 
-const originalQueueUrl = process.env.QUEUE_URL;
 const testQueueUrl =
   "https://sqs.eu-west-2.amazonaws.com/123456789012/strava-webhook-queue-test";
 
@@ -20,24 +19,29 @@ afterAll(() => {
 });
 
 beforeEach(() => {
-  process.env.QUEUE_URL = testQueueUrl;
+  vi.stubEnv("QUEUE_URL", testQueueUrl);
+  vi.stubEnv("STRAVA_ATHLETE_ID", "987654");
+  vi.stubEnv("STRAVA_SUBSCRIPTION_ID", "281030");
   sqsMock.reset();
 });
 
 afterEach(() => {
-  process.env.QUEUE_URL = originalQueueUrl;
+  vi.unstubAllEnvs();
 });
 
-test("return 500 error if QUEUE_URL environment variable is not set", async () => {
-  delete process.env.QUEUE_URL;
-  const mockEvent = createMockApiGatewayEvent("error");
+test.each(["QUEUE_URL", "STRAVA_ATHLETE_ID", "STRAVA_SUBSCRIPTION_ID"])(
+  "return 500 error if %s environment variable is not set",
+  async (name) => {
+    vi.stubEnv(name, undefined);
+    const mockEvent = createMockApiGatewayEvent(makeStravaEvent("create"));
 
-  const result = await handler(mockEvent as APIGatewayProxyEventV2);
+    const result = await handler(mockEvent as APIGatewayProxyEventV2);
 
-  expect(result).toBeDefined();
-  expect(result.statusCode).toBe(500);
-  expect(result.body).toContain("Internal configuration error");
-});
+    expect(result.statusCode).toBe(500);
+    expect(result.body).toContain("Internal configuration error");
+    expect(sqsMock.calls()).toHaveLength(0);
+  },
+);
 
 test.each(["create", "update"])(
   "should parse an activity %s webhook, extract IDs, and send structured message to SQS",
@@ -84,6 +88,38 @@ test("return 200 OK but NOT queue message for deletes", async () => {
   const mockEvent = createMockApiGatewayEvent(deleteEvent);
 
   const result = await handler(mockEvent as APIGatewayProxyEventV2);
+
+  expect(result.statusCode).toBe(200);
+  expect(result.body).toContain("Event received but not processed");
+  expect(sqsMock.calls()).toHaveLength(0);
+});
+
+test("queues an event whose IDs are strings", async () => {
+  const event = {
+    ...makeStravaEvent("create"),
+    owner_id: "987654",
+    subscription_id: "281030",
+  };
+  sqsMock.on(SendMessageCommand).resolves({ MessageId: "mock-message-id" });
+
+  const result = await handler(
+    createMockApiGatewayEvent(event) as APIGatewayProxyEventV2,
+  );
+
+  expect(result.statusCode).toBe(200);
+  expect(sqsMock.calls()).toHaveLength(1);
+});
+
+test.each([
+  ["another athlete", { owner_id: 111111 }],
+  ["another subscription", { subscription_id: 222222 }],
+  ["no subscription", { subscription_id: undefined }],
+])("ignores an event for %s", async (_, ids) => {
+  const event = { ...makeStravaEvent("create"), ...ids };
+
+  const result = await handler(
+    createMockApiGatewayEvent(event) as APIGatewayProxyEventV2,
+  );
 
   expect(result.statusCode).toBe(200);
   expect(result.body).toContain("Event received but not processed");

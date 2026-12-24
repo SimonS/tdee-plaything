@@ -123,6 +123,8 @@ export class BdtCdkStack extends Stack {
           QUEUE_URL: webhookQueue.queueUrl,
           // Stryker disable next-line StringLiteral: config value; a test would only repeat it
           STRAVA_VERIFY_TOKEN: "averysecuretokenwithnospaces",
+          STRAVA_ATHLETE_ID: "2764169",
+          STRAVA_SUBSCRIPTION_ID: "281030",
         },
       },
     );
