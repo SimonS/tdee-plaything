@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { films } from "../stores/films";
@@ -158,6 +158,36 @@ it.each(["{Enter}", " "])(
     expect(yearButton(2025)).toHaveAttribute("aria-expanded", "true");
   },
 );
+
+it("shows only days for the current year on a wide screen", () => {
+  renderCalendar();
+
+  expect(screen.queryByRole("button", { name: /^2026: / })).toBeNull();
+  expect(screen.getByText("2026", { selector: "span" })).toBeVisible();
+  expect(screen.queryByText("2025", { selector: "span" })).toBeNull();
+  expect(screen.getAllByRole("group", { name: "2026: 3 films" })).toHaveLength(
+    1,
+  );
+});
+
+it("folds the current year into weeks for a phone, until it's opened", () => {
+  const { container } = renderCalendar();
+  const toggle = container.querySelector("button[aria-expanded]")!;
+  const current = toggle.parentElement!;
+  const grids = () =>
+    [...current.querySelectorAll("[role=group]")].map((grid) => grid.className);
+
+  expect(toggle).toHaveTextContent("2026");
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(current).toHaveAttribute("data-open", "false");
+  expect(grids()).toEqual(["daily", "weekly"]);
+
+  fireEvent.click(toggle);
+
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(current).toHaveAttribute("data-open", "true");
+  expect(grids()).toEqual(["daily"]);
+});
 
 const renderWithDayView = () =>
   render(

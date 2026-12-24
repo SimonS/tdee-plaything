@@ -28,6 +28,11 @@ button.yearLabel {
   text-underline-offset: 6px;
 }
 
+.year[data-current="true"] > button,
+.year[data-current="true"] > .weekly {
+  display: none;
+}
+
 .daily,
 .weekly {
   --cell: 14;
@@ -100,6 +105,22 @@ button.yearLabel {
     flex-wrap: nowrap;
   }
 
+  .year[data-current="true"] > span {
+    display: none;
+  }
+
+  .year[data-current="true"] > button {
+    display: block;
+  }
+
+  .year[data-current="true"] > .weekly {
+    display: grid;
+  }
+
+  .year[data-open="false"] > .daily {
+    display: none;
+  }
+
   .yearLabel {
     align-self: flex-start;
     flex-basis: auto;
@@ -125,6 +146,10 @@ button.yearLabel {
 
   .mark::before {
     width: calc(100% * var(--phone) / var(--cell));
+  }
+
+  .daily .mark[data-counted="false"]::before {
+    content: none;
   }
 
   .daily .mark {

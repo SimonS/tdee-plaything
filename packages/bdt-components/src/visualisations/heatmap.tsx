@@ -208,27 +208,24 @@ const Year = ({
   current: boolean;
   data: DayCount[];
 } & Section): JSX.Element => {
-  const [open, setOpen] = useState(current);
+  const [open, setOpen] = useState(false);
   const days = daysOfYear(year, data);
   const label = `${year}: ${counted(totalOf(days), section.noun)}`;
-  const Grid = open ? Days : Weeks;
 
   return (
-    <div className={yearClass}>
-      {current ? (
-        <span className={yearLabel}>{year}</span>
-      ) : (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={`${label}. ${open ? "Show by week" : "Show every day"}`}
-          className={yearLabel}
-          onClick={() => setOpen(!open)}
-        >
-          {year}
-        </button>
-      )}
-      <Grid key={String(open)} label={label} days={days} {...section} />
+    <div className={yearClass} data-current={current} data-open={open}>
+      {current && <span className={yearLabel}>{year}</span>}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`${label}. ${open ? "Show by week" : "Show every day"}`}
+        className={yearLabel}
+        onClick={() => setOpen(!open)}
+      >
+        {year}
+      </button>
+      {(current || open) && <Days label={label} days={days} {...section} />}
+      {!open && <Weeks label={label} days={days} {...section} />}
     </div>
   );
 };
