@@ -134,17 +134,17 @@ const Days = ({
     label={label}
     className={daily}
     sideways={7}
-    marks={days.map(({ date, count, month, dayOfMonth, week, weekday }) => ({
-      name: `${dayOfMonth} ${months[month - 1]} ${date.slice(0, 4)}: ${counted(count, noun)}`,
-      count,
-      step: stepFor(daySteps, count),
+    marks={days.map(({ day, value, month, dayOfMonth, week, weekday }) => ({
+      name: `${dayOfMonth} ${months[month - 1]} ${day.slice(0, 4)}: ${counted(value, noun)}`,
+      count: value,
+      step: stepFor(daySteps, value),
       place: {
         "--week": week,
         "--weekday": weekday,
         "--month": month,
         "--day": dayOfMonth,
       },
-      onSelect: () => onSelect(date),
+      onSelect: () => onSelect(day),
     }))}
   >
     {days
@@ -189,10 +189,7 @@ const Weeks = ({
           "--quarter": quarter + 1,
           "--week-of-quarter": i - quarter * weeksInQuarter + 1,
         },
-        onSelect: () =>
-          onSelectWeek(
-            week.map(({ date, count: value }) => ({ day: date, value })),
-          ),
+        onSelect: () => onSelectWeek(week),
       };
     })}
   />

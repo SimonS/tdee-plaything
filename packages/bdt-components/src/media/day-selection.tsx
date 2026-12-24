@@ -37,8 +37,9 @@ export function DaySelection<T>(props: DaySelectionProps<T>): JSX.Element {
   useEffect(() => {
     if (selection === seen.current || selection.status === "loading") return;
     seen.current = selection;
-    const element = view.current;
-    if (element && element.getBoundingClientRect().top >= window.innerHeight)
+    const element = view.current!;
+    const { top, bottom } = element.getBoundingClientRect();
+    if (top > window.innerHeight / 2 && bottom > window.innerHeight)
       element.scrollIntoView();
   }, [selection]);
 

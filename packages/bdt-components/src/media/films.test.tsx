@@ -96,10 +96,11 @@ describe("Films content", () => {
 
   describe("when a selection loads", () => {
     const scrollIntoView = vi.fn();
-    const headingAt = (top: number) =>
+    const filmsAt = (top: number, bottom: number) =>
       vi
         .spyOn(Element.prototype, "getBoundingClientRect")
-        .mockReturnValue({ top } as DOMRect);
+        .mockReturnValue({ top, bottom } as DOMRect);
+    const { innerHeight } = window;
     const load = (status: "loading" | "loaded") =>
       act(() =>
         filmsStore.set({ selected: "2022-01-01", status, entries: [] }),
@@ -112,7 +113,7 @@ describe("Films content", () => {
     afterEach(() => vi.restoreAllMocks());
 
     it("scrolls to films below the screen, once they're there", () => {
-      headingAt(window.innerHeight);
+      filmsAt(innerHeight, innerHeight + 100);
       render(<Films />);
 
       load("loading");
@@ -121,8 +122,8 @@ describe("Films content", () => {
       expect(scrollIntoView).toHaveBeenCalledOnce();
     });
 
-    it("stays put when the films are on screen", () => {
-      headingAt(window.innerHeight - 1);
+    it("stays put when all the films are on screen", () => {
+      filmsAt(innerHeight - 100, innerHeight);
       render(<Films />);
 
       load("loaded");
@@ -130,8 +131,26 @@ describe("Films content", () => {
       expect(scrollIntoView).not.toHaveBeenCalled();
     });
 
+    it("stays put when films that run off the screen start in its top half", () => {
+      filmsAt(innerHeight / 2, innerHeight + 1);
+      render(<Films />);
+
+      load("loaded");
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("scrolls to films that run off the screen from its lower half", () => {
+      filmsAt(innerHeight / 2 + 1, innerHeight + 1);
+      render(<Films />);
+
+      load("loaded");
+
+      expect(scrollIntoView).toHaveBeenCalledOnce();
+    });
+
     it("stays put on a page that opens with films already loaded", () => {
-      headingAt(window.innerHeight);
+      filmsAt(innerHeight, innerHeight + 100);
       load("loaded");
 
       render(<Films />);

@@ -25,15 +25,15 @@ describe("daysOfYear", () => {
     const days = daysOfYear(2025, []);
 
     expect(days).toHaveLength(365);
-    expect(days[0]?.date).toBe("2025-01-01");
-    expect(days.at(-1)?.date).toBe("2025-12-31");
+    expect(days[0]?.day).toBe("2025-01-01");
+    expect(days.at(-1)?.day).toBe("2025-12-31");
   });
 
   it("covers every day of a leap year", () => {
     const days = daysOfYear(2024, []);
 
     expect(days).toHaveLength(366);
-    expect(days[59]?.date).toBe("2024-02-29");
+    expect(days[59]?.day).toBe("2024-02-29");
   });
 
   it("counts the days in the data and gives the rest zero", () => {
@@ -42,12 +42,12 @@ describe("daysOfYear", () => {
       count("2025-01-02", 3),
     ]);
 
-    expect(days.slice(0, 3).map((day) => day.count)).toEqual([0, 3, 0]);
+    expect(days.slice(0, 3).map((day) => day.value)).toEqual([0, 3, 0]);
   });
 
   it("places a day by month and day of the month", () => {
     expect(daysOfYear(2025, [])[70]).toMatchObject({
-      date: "2025-03-12",
+      day: "2025-03-12",
       month: 3,
       dayOfMonth: 12,
     });
@@ -91,7 +91,7 @@ describe("weeksOf", () => {
 
     expect(weeks).toHaveLength(53);
     expect(weeks.slice(0, 3).map(totalOf)).toEqual([1, 5, 0]);
-    expect(weeks[1]?.map(({ date }) => date)).toEqual([
+    expect(weeks[1]?.map(({ day }) => day)).toEqual([
       "2025-01-06",
       "2025-01-07",
       "2025-01-08",

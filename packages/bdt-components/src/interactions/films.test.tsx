@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
+import { renderOnPhone } from "../test-support/phone";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { films } from "../stores/films";
 import { stepFor } from "../visualisations/heatmap-year";
@@ -170,23 +171,30 @@ it("shows only days for the current year on a wide screen", () => {
   );
 });
 
-it("folds the current year into weeks for a phone, until it's opened", () => {
-  const { container } = renderCalendar();
-  const toggle = container.querySelector("button[aria-expanded]")!;
-  const current = toggle.parentElement!;
-  const grids = () =>
-    [...current.querySelectorAll("[role=group]")].map((grid) => grid.className);
+it("starts every year as weeks on a phone, opening and folding its days", () => {
+  const phone = renderOnPhone(
+    <FilmCalendar aggregated={aggregated} currentYear={2026} />,
+  );
+  const toggle = () => phone.getByRole("button", { name: /^2026: / });
+  const marks = () =>
+    within(phone.getByRole("group", { name: "2026: 3 films" })).getAllByRole(
+      "button",
+    );
 
-  expect(toggle).toHaveTextContent("2026");
-  expect(toggle).toHaveAttribute("aria-expanded", "false");
-  expect(current).toHaveAttribute("data-open", "false");
-  expect(grids()).toEqual(["daily", "weekly"]);
+  expect(phone.getAllByRole("group")).toHaveLength(4);
+  expect(phone.queryByText("2026", { selector: "span" })).not.toBeVisible();
+  expect(toggle()).toHaveTextContent("2026");
+  expect(toggle()).toHaveAttribute("aria-expanded", "false");
+  expect(marks()).toHaveLength(53);
 
-  fireEvent.click(toggle);
+  fireEvent.click(toggle());
 
-  expect(toggle).toHaveAttribute("aria-expanded", "true");
-  expect(current).toHaveAttribute("data-open", "true");
-  expect(grids()).toEqual(["daily"]);
+  expect(toggle()).toHaveAttribute("aria-expanded", "true");
+  expect(marks()).toHaveLength(365);
+
+  fireEvent.click(toggle());
+
+  expect(marks()).toHaveLength(53);
 });
 
 const renderWithDayView = () =>

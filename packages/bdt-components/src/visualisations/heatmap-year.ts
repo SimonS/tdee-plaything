@@ -1,10 +1,8 @@
-import type { DayCount, IsoDate } from "@tdee/types/src/bdt";
+import type { DayCount } from "@tdee/types/src/bdt";
 
 export type Step = { from: number; desktop: number; phone: number };
 
-export type YearDay = {
-  date: IsoDate;
-  count: number;
+export type YearDay = DayCount & {
   month: number;
   dayOfMonth: number;
   week: number;
@@ -25,21 +23,21 @@ export const daysOfYear = (year: number, data: DayCount[]): YearDay[] => {
   const daysBefore = mondayFirst(new Date(start));
 
   return Array.from({ length }, (_, i) => {
-    const day = new Date(start + i * dayLength);
-    const date = day.toISOString().slice(0, 10);
+    const date = new Date(start + i * dayLength);
+    const day = date.toISOString().slice(0, 10);
     return {
-      date,
-      count: counts.get(date) ?? 0,
-      month: day.getUTCMonth() + 1,
-      dayOfMonth: day.getUTCDate(),
+      day,
+      value: counts.get(day) ?? 0,
+      month: date.getUTCMonth() + 1,
+      dayOfMonth: date.getUTCDate(),
       week: Math.floor((daysBefore + i) / 7) + 1,
-      weekday: mondayFirst(day) + 1,
+      weekday: mondayFirst(date) + 1,
     };
   });
 };
 
-export const totalOf = (counts: { count: number }[]): number =>
-  counts.reduce((total, { count }) => total + count, 0);
+export const totalOf = (days: DayCount[]): number =>
+  days.reduce((total, { value }) => total + value, 0);
 
 export const weeksOf = (days: YearDay[]): YearDay[][] =>
   [...new Set(days.map(({ week }) => week))].map((week) =>
