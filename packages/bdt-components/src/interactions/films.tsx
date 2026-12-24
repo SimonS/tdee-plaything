@@ -23,22 +23,16 @@ const FilmCalendar = ({
 }: {
   aggregated: DayCount[];
   currentYear: number;
-}) => {
-  const first = aggregated[0];
-  if (!first) return null;
-
-  return (
-    <Heatmap
-      data={aggregated}
-      firstYear={Number(first.day.slice(0, 4))}
-      currentYear={currentYear}
-      colour="var(--spot-films-deep)"
-      noun={{ one: "film", many: "films" }}
-      daySteps={daySteps}
-      weekSteps={weekSteps}
-      onSelect={films.select}
-    />
-  );
-};
+}) => (
+  <Heatmap
+    data={aggregated}
+    currentYear={currentYear}
+    colour="var(--spot-films-deep)"
+    noun={{ one: "film", many: "films" }}
+    daySteps={daySteps}
+    weekSteps={weekSteps}
+    onSelect={films.select}
+  />
+);
 
 export default FilmCalendar;

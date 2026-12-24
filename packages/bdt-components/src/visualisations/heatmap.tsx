@@ -228,33 +228,37 @@ const Year = ({
 
 const Heatmap = ({
   data,
-  firstYear,
   currentYear,
   colour,
   ...section
 }: {
   data: DayCount[];
-  firstYear: number;
   currentYear: number;
   colour: string;
-} & Section): JSX.Element => (
-  <div
-    className={heatmap}
-    style={{ "--heatmap-colour": colour } as CSSProperties}
-  >
-    {Array.from({ length: currentYear - firstYear + 1 }, (_, i) => {
-      const year = currentYear - i;
-      return (
-        <Year
-          key={year}
-          year={year}
-          current={i === 0}
-          data={data}
-          {...section}
-        />
-      );
-    })}
-  </div>
-);
+} & Section): JSX.Element | null => {
+  const first = data[0];
+  if (!first) return null;
+  const firstYear = Number(first.day.slice(0, 4));
+
+  return (
+    <div
+      className={heatmap}
+      style={{ "--heatmap-colour": colour } as CSSProperties}
+    >
+      {Array.from({ length: currentYear - firstYear + 1 }, (_, i) => {
+        const year = currentYear - i;
+        return (
+          <Year
+            key={year}
+            year={year}
+            current={i === 0}
+            data={data}
+            {...section}
+          />
+        );
+      })}
+    </div>
+  );
+};
 
 export default Heatmap;

@@ -41,6 +41,7 @@ button.yearLabel {
 
 .mark {
   aspect-ratio: 1;
+  background: transparent;
   border: 0;
   display: grid;
   min-width: 0;
@@ -69,6 +70,7 @@ button.yearLabel {
   font-size: var(--credits-size);
   font-weight: 700;
   inset: 100% 0 auto;
+  justify-self: stretch;
   line-height: 1.75rem;
   pointer-events: none;
   position: absolute;

@@ -11,7 +11,6 @@ const renderHeatmap = () =>
   render(
     <Heatmap
       data={[{ day: "2025-01-01", value: 1 }]}
-      firstYear={2025}
       currentYear={2026}
       colour="var(--spot-podcasts-deep)"
       noun={{ one: "listen", many: "listens" }}
