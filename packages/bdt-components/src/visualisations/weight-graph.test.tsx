@@ -109,6 +109,28 @@ describe("basic weight graph rendering", () => {
     expect(dots).toHaveLength(0);
   });
 
+  const renderEveryLine = (count: number) => {
+    const weighins = generateWeighins(count).map((weighin) => ({
+      ...weighin,
+      weightTrend: weighin.weight,
+    }));
+    const view = render(<WeightGraph weighins={weighins} responsive={false} />);
+    fireEvent.click(view.getByLabelText("Bodyfat"));
+    return view;
+  };
+
+  it("draws a dot for each of 31 weigh-ins on every line", () => {
+    const { container } = renderEveryLine(31);
+
+    expect(getDots(container)).toHaveLength(93);
+  });
+
+  it("draws no dots on any line for 32 weigh-ins", () => {
+    const { container } = renderEveryLine(32);
+
+    expect(getDots(container)).toHaveLength(0);
+  });
+
   it("filters using from", () => {
     const weighins = generateWeighins(3);
 
