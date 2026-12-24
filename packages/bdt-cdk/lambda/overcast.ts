@@ -22,6 +22,7 @@ async function getOvercastSecrets(): Promise<OvercastSecrets> {
 
   if (!emailParamName || !passwordParamName || !bdtAuthTokenParamName) {
     throw new Error(
+      // Stryker disable next-line StringLiteral: response or error text
       "Missing required SSM parameter name environment variables (OVERCAST_EMAIL_PARAM_NAME, OVERCAST_PASSWORD_PARAM_NAME, BDT_AUTH_TOKEN_PARAM_NAME).",
     );
   }
@@ -34,6 +35,7 @@ async function getOvercastSecrets(): Promise<OvercastSecrets> {
   const { Parameters: params, InvalidParameters } =
     await ssmClient.send(command);
   if (InvalidParameters && InvalidParameters.length > 0) {
+    // Stryker disable next-line StringLiteral: response or error text
     throw new Error(`Invalid SSM parameters: ${InvalidParameters.join(", ")}`);
   }
   if (!params || params.length !== 3) {
@@ -194,6 +196,7 @@ export const handler = async function (event: { since?: string }) {
 
   return {
     statusCode: 200,
+    // Stryker disable next-line ObjectLiteral,StringLiteral: response header
     headers: { "content-type": "text/json" },
     body: statuses,
   };

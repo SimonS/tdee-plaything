@@ -54,6 +54,7 @@ export interface OvercastListens {
 type EpisodeAttributes = Record<string, string | undefined>;
 
 const toDate = (value: string | undefined) => {
+  // Stryker disable next-line StringLiteral: both make an invalid date
   const date = new Date(value ?? "");
   return Number.isNaN(date.getTime()) ? undefined : date;
 };

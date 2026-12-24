@@ -44,7 +44,13 @@ const TintFilter = ({ spot }: { spot: Spot }): JSX.Element => {
 };
 
 export const TintFilters = ({ spots }: { spots: Spot[] }): JSX.Element => (
-  <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+  <svg
+    width="0"
+    height="0"
+    aria-hidden="true"
+    // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+    style={{ position: "absolute" }}
+  >
     <defs>
       {spots.map((spot) => (
         <TintFilter key={spot} spot={spot} />

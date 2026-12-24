@@ -5,6 +5,7 @@ import { colours } from "../tokens/tokens";
 
 const PodcastCalendar = ({
   aggregated,
+  // Stryker disable next-line BooleanLiteral: visual only (responsive sizing and animation)
   responsive = true,
 }: {
   aggregated: CalendarDatum[];

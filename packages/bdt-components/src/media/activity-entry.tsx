@@ -50,7 +50,10 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
             )}
           </div>
         </div>
-        <div style={{ maxWidth: "154px" }}>
+        <div
+          // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+          style={{ maxWidth: "154px" }}
+        >
           {activity.mapSummaryPolyline ? (
             <RoutePreview encodedPolyline={activity.mapSummaryPolyline} />
           ) : null}

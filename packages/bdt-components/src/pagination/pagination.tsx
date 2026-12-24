@@ -37,7 +37,9 @@ const getLinks = ({ pageInfo, urlRoot, pageNumber = 1 }: LinkProps) => (
 
 const getButtons = ({
   pageInfo,
+  // Stryker disable next-line ArrowFunction: the default handler only logs
   nextPageEvent = (e) => console.log(e),
+  // Stryker disable next-line ArrowFunction: the default handler only logs
   previousPageEvent = (e) => console.log(e),
 }: ButtonProps) => (
   <>

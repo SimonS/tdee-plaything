@@ -20,6 +20,7 @@ export const handler = async (
     return receiveEvent(event);
   }
 
+  // Stryker disable next-line StringLiteral: response or error text
   return respondWith(405, "Method Not Allowed");
 };
 
@@ -42,6 +43,7 @@ const verifySubscription = (event: APIGatewayProxyEventV2) => {
     return respondWith(200, JSON.stringify({ "hub.challenge": challenge }));
   } else {
     console.error("Strava webhook verification failed. Invalid verify token.");
+    // Stryker disable next-line StringLiteral: response or error text
     return respondWith(403, "Forbidden");
   }
 };
@@ -58,9 +60,11 @@ const receiveEvent = async (event: APIGatewayProxyEventV2) => {
 
   let parsedBody;
   try {
+    // Stryker disable next-line StringLiteral: both make JSON.parse throw
     parsedBody = JSON.parse(event.body ? event.body : "");
   } catch (error) {
     console.error("Error parsing JSON body:", error);
+    // Stryker disable next-line StringLiteral: response or error text
     return respondWith(400, "Invalid JSON body.");
   }
   console.log("Successfully parsed body:", parsedBody);

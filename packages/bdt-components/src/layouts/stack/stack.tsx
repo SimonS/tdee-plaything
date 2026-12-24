@@ -11,6 +11,7 @@ interface StackProps {
 const Stack = ({
   as = "div",
   className,
+  // Stryker disable next-line BooleanLiteral: visual only
   compressed = false,
   children,
 }: StackProps): JSX.Element => {
@@ -18,7 +19,9 @@ const Stack = ({
 
   return (
     <Tag
+      // Stryker disable next-line StringLiteral: visual only
       className={`${layoutStyles.stack} ${
+        // Stryker disable next-line StringLiteral: visual only
         compressed ? layoutStyles.compressed : ""
       } ${className}`}
     >

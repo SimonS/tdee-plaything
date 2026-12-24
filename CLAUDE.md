@@ -29,8 +29,8 @@ pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 # paths from the repo root, each optionally narrowed to <file>:<start>-<end>. The run rewrites the
 # files it mutates in place until it ends, so every package's tests import the mutants. Log text
 # passed straight to console.* (template literals only when every placeholder is a plain name or
-# property), and deleting a log of only text and plain values, is reported as Ignored
-# (stryker-ignorers.mjs)
+# property), and deleting a log of only text and plain values or a block of nothing else, is
+# reported as Ignored (stryker-ignorers.mjs)
 pnpm mutate --mutate packages/bdt-cdk/lambda/strava-receiver/index.ts,packages/wp-fetcher/src/getAllPosts.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
@@ -60,7 +60,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **British English is required** in all documentation and user-facing strings: `customisation` not customization, `centred` not centered, `organisation` not organization.
 
-**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files; for source files in `packages/`, the `mutate` command above generates and runs the mutants.
+**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files; for source files in `packages/`, the `mutate` command above generates and runs the mutants. A survivor that no realistic bug would produce (equivalent, visual only, a name, or response text) gets `// Stryker disable next-line <Mutator>: <reason>` on the line above it; in JSX that goes between the attributes or inside a child's braces. The directive covers every mutant of that mutator on its line, killed ones included, so where a rewrite removes the equivalent mutant instead, prefer the rewrite.
 
 **TypeScript** — Strict mode in every package. Every package but bdt-astro extends `tsconfig.base.json`; bdt-astro extends Astro's.
 

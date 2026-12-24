@@ -23,6 +23,7 @@ export const Masthead = ({
 }: MastheadProps): JSX.Element => (
   <header
     className={
+      // Stryker disable next-line StringLiteral: visual only
       spot ? `${styles.masthead} ${styles.spotBlock}` : styles.masthead
     }
     style={spot ? spotColours(spot) : undefined}
@@ -30,8 +31,14 @@ export const Masthead = ({
     <h1 className={styles.title}>{title}</h1>
     {(lede || figure) && (
       <div className={styles.aside}>
-        {lede && <div className={styles.lede}>{lede}</div>}
-        {figure && <div className={styles.figure}>{figure}</div>}
+        {
+          // Stryker disable next-line LogicalOperator: visual only
+          lede && <div className={styles.lede}>{lede}</div>
+        }
+        {
+          // Stryker disable next-line LogicalOperator: visual only
+          figure && <div className={styles.figure}>{figure}</div>
+        }
       </div>
     )}
   </header>

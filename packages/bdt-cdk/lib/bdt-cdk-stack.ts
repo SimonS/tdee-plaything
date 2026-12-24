@@ -41,7 +41,9 @@ export class BdtCdkStack extends Stack {
       runtime: lambdaRuntime,
       logRetention,
       timeout: Duration.seconds(60),
+      // Stryker disable next-line ObjectLiteral: bundling, which the tests skip
       bundling: {
+        // Stryker disable next-line ArrayDeclaration,StringLiteral: bundling, which the tests skip
         externalModules: ["deasync"],
       },
       environment: {
@@ -67,6 +69,7 @@ export class BdtCdkStack extends Stack {
 
     overcastLambda.addToRolePolicy(
       new PolicyStatement({
+        // Stryker disable next-line StringLiteral: CDK name, sid or description
         sid: "ReadOvercastSSMParams",
         effect: Effect.ALLOW,
         actions: ["ssm:GetParameter", "ssm:GetParameters"],
@@ -80,6 +83,7 @@ export class BdtCdkStack extends Stack {
 
     overcastLambda.addToRolePolicy(
       new PolicyStatement({
+        // Stryker disable next-line StringLiteral: CDK name, sid or description
         sid: "DecryptOvercastSecureParams",
         effect: Effect.ALLOW,
         actions: ["kms:Decrypt"],
@@ -87,7 +91,9 @@ export class BdtCdkStack extends Stack {
       }),
     );
 
+    // Stryker disable next-line ObjectLiteral: CDK name, sid or description
     const httpApi = new HttpApi(this, "StravaWebhookApi", {
+      // Stryker disable next-line StringLiteral: CDK name, sid or description
       apiName: "StravaWebhookApi",
     });
 
@@ -115,6 +121,7 @@ export class BdtCdkStack extends Stack {
         handler: "handler",
         environment: {
           QUEUE_URL: webhookQueue.queueUrl,
+          // Stryker disable next-line StringLiteral: config value; a test would only repeat it
           STRAVA_VERIFY_TOKEN: "averysecuretokenwithnospaces",
         },
       },
@@ -184,7 +191,9 @@ export class BdtCdkStack extends Stack {
 
     alarmWhenAboveZero(
       "StravaWebhookDLQAlarm",
+      // Stryker disable next-line StringLiteral: CDK name, sid or description
       "A Strava event is waiting in strava-webhook-dlq.",
+      // Stryker disable next-line ObjectLiteral: the same as CDK's defaults
       webhookDeadLetterQueue.metricApproximateNumberOfMessagesVisible({
         period: Duration.minutes(5),
         statistic: "Maximum",
@@ -193,7 +202,9 @@ export class BdtCdkStack extends Stack {
 
     alarmWhenAboveZero(
       "StravaEventProcessorErrorsAlarm",
+      // Stryker disable next-line StringLiteral: CDK name, sid or description
       "stravaEventProcessorLambda threw or timed out.",
+      // Stryker disable next-line ObjectLiteral: the same as CDK's defaults
       processorLambda.metricErrors({
         period: Duration.minutes(5),
         statistic: "Sum",
@@ -202,7 +213,9 @@ export class BdtCdkStack extends Stack {
 
     alarmWhenAboveZero(
       "OvercastSyncErrorsAlarm",
+      // Stryker disable next-line StringLiteral: CDK name, sid or description
       "overcastLambda failed to sync listens, threw or timed out.",
+      // Stryker disable next-line ObjectLiteral: the same as CDK's defaults
       overcastLambda.metricErrors({
         period: Duration.minutes(5),
         statistic: "Sum",
@@ -212,6 +225,7 @@ export class BdtCdkStack extends Stack {
     const hourlySum = { period: Duration.hours(1), statistic: "Sum" };
     const hoursWithoutASuccessfulSync = 24 + 1;
     new Alarm(this, "OvercastSyncNotRunAlarm", {
+      // Stryker disable next-line StringLiteral: CDK name, sid or description
       alarmDescription: `overcastLambda has not synced successfully in ${hoursWithoutASuccessfulSync} hours.`,
       metric: new MathExpression({
         expression: "FILL(invocations, 0) - FILL(errors, 0)",
@@ -240,6 +254,7 @@ export class BdtCdkStack extends Stack {
 
     processorLambda.addToRolePolicy(
       new PolicyStatement({
+        // Stryker disable next-line StringLiteral: CDK name, sid or description
         sid: "ReadProcessorSSMParams",
         effect: Effect.ALLOW,
         actions: ["ssm:GetParameter", "ssm:GetParameters"],
@@ -254,6 +269,7 @@ export class BdtCdkStack extends Stack {
 
     processorLambda.addToRolePolicy(
       new PolicyStatement({
+        // Stryker disable next-line StringLiteral: CDK name, sid or description
         sid: "DecryptStravaSecureParams",
         effect: Effect.ALLOW,
         actions: ["kms:Decrypt"],

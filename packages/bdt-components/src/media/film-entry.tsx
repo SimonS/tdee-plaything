@@ -29,7 +29,10 @@ export const FilmEntry = ({ film }: FilmProps): JSX.Element => (
         style={{ filter: tint("films") }}
       />
     )}
-    <div className={`h-entry ${text}`}>
+    <div
+      // Stryker disable next-line StringLiteral: visual only
+      className={`h-entry ${text}`}
+    >
       <h2 className={filmTitle}>
         {film.filmTitle} <span className={year}>{film.year}</span>
       </h2>

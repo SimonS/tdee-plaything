@@ -21,13 +21,18 @@ export const PodcastEntry = ({ podcast }: PodcastProps): JSX.Element => (
       src={
         podcast.feedImage
           ? podcast.feedImage
-          : `https://placekitten.com/154/154?pod=${podcast.episodeURL}`
+          : // Stryker disable next-line StringLiteral: placeholder image
+            `https://placekitten.com/154/154?pod=${podcast.episodeURL}`
       }
       alt={podcast.feedTitle}
+      // Stryker disable next-line StringLiteral: visual only
       className={`${picture} ${squarePicture}`}
       style={{ filter: tint("podcasts") }}
     />
-    <div className={`h-entry ${text}`}>
+    <div
+      // Stryker disable next-line StringLiteral: visual only
+      className={`h-entry ${text}`}
+    >
       <h2 className={podcastTitle}>{podcast.podcastTitle}</h2>
       <Credits
         items={[

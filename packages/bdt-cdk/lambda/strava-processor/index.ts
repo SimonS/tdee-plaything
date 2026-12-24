@@ -170,6 +170,7 @@ async function getStravaAccessToken(): Promise<string> {
       timeout: REQUEST_TIMEOUT_MS,
     });
 
+    // Stryker disable next-line OptionalChaining: missing data throws the same error either way
     if (response.data?.access_token) {
       console.log("Successfully obtained new access token.");
       return response.data.access_token;
@@ -211,6 +212,7 @@ async function getStravaCredentials(): Promise<StravaCredentials> {
   const { Parameters: params, InvalidParameters } =
     await ssmClient.send(command);
   if (InvalidParameters && InvalidParameters.length > 0) {
+    // Stryker disable next-line StringLiteral: response or error text
     throw new Error(`Invalid parameters: ${InvalidParameters.join(", ")}`);
   }
   if (!params || params.length !== 3) {
