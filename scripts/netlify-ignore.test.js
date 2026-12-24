@@ -99,7 +99,7 @@ describe("ignore", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["production", "branch-deploy"])(
+  it.each(["branch-deploy", "a-new-context"])(
     "builds a %s deploy without asking GitHub",
     async (context) => {
       expect(await ignore({ ...env, CONTEXT: context })).toEqual({
@@ -171,5 +171,108 @@ describe("ignore", () => {
       nock("https://api.github.com", { badheaders: ["authorization"] }),
     );
     expect((await ignore(env)).build).toBe(false);
+  });
+
+  describe("in production", () => {
+    const production = {
+      CONTEXT: "production",
+      CACHED_COMMIT_REF: "aaa111",
+      COMMIT_REF: "bbb222",
+    };
+    const compare = "/repos/SimonS/tdee-plaything/compare/aaa111...bbb222";
+    const compared = (files, status = "ahead", scope = github()) =>
+      scope.get(compare).reply(200, { status, files });
+
+    it("skips a push that changes no Playground file, naming the commits", async () => {
+      compared(changed("packages/bdt-cdk/lib/stack.ts", "docs/notes.md"));
+      const { build, reason } = await ignore(production);
+      expect(build).toBe(false);
+      expect(reason).toContain("aaa111...bbb222");
+    });
+
+    it("builds when any commit since the last build changed a Playground file, naming both", async () => {
+      compared(changed("docs/notes.md", "packages/types/index.ts"));
+      const { build, reason } = await ignore(production);
+      expect(build).toBe(true);
+      expect(reason).toContain("aaa111...bbb222");
+      expect(reason).toContain("packages/types/index.ts");
+    });
+
+    it.each([
+      ["out of", "packages/types/a.ts", "docs/a.ts"],
+      ["into", "docs/a.ts", "packages/types/a.ts"],
+    ])("builds when a file moved %s the Playground", async (_, from, to) => {
+      compared([{ filename: to, previous_filename: from }]);
+      expect((await ignore(production)).build).toBe(true);
+    });
+
+    it.each(["aaa111", "bbb222"])(
+      "builds %s for a build hook without asking GitHub, naming the hook",
+      async (commit) => {
+        expect(
+          await ignore({
+            ...production,
+            COMMIT_REF: commit,
+            INCOMING_HOOK_TITLE: "Daily",
+          }),
+        ).toEqual({ build: true, reason: "the build hook Daily triggered it" });
+      },
+    );
+
+    it("builds the same commit again without asking GitHub", async () => {
+      expect(await ignore({ ...production, COMMIT_REF: "aaa111" })).toEqual({
+        build: true,
+        reason: "aaa111 is also the last commit built",
+      });
+    });
+
+    it("builds without asking GitHub when CACHED_COMMIT_REF is unset", async () => {
+      expect(
+        await ignore({ CONTEXT: "production", COMMIT_REF: "bbb222" }),
+      ).toEqual({ build: true, reason: "CACHED_COMMIT_REF is unset" });
+    });
+
+    it("builds when GitHub answers with an error, saying which", async () => {
+      github().get(compare).reply(404, {});
+      const { build, reason } = await ignore(production);
+      expect(build).toBe(true);
+      expect(reason).toContain("aaa111...bbb222");
+      expect(reason).toContain("answered 404");
+    });
+
+    it.each(["behind", "diverged"])(
+      "builds when the commit is %s the last one built",
+      async (status) => {
+        compared(changed("README.md"), status);
+        const { build, reason } = await ignore(production);
+        expect(build).toBe(true);
+        expect(reason).toContain(status);
+      },
+    );
+
+    it("skips a push of 299 files outside the Playground", async () => {
+      compared(changed(...Array(299).fill("README.md")));
+      expect((await ignore(production)).build).toBe(false);
+    });
+
+    it("builds a push of 300 files, where GitHub's list stops", async () => {
+      compared(changed(...Array(300).fill("README.md")));
+      const { build, reason } = await ignore(production);
+      expect(build).toBe(true);
+      expect(reason).toContain("300 files");
+    });
+
+    it("sends GITHUB_TOKEN to GitHub when it is set", async () => {
+      compared(
+        changed("README.md"),
+        "ahead",
+        nock("https://api.github.com", {
+          reqheaders: { authorization: "Bearer a-token" },
+        }),
+      );
+      expect(
+        (await ignore({ ...production, GITHUB_TOKEN: "a-token" })).build,
+      ).toBe(false);
+    });
   });
 });
