@@ -31,14 +31,8 @@ export const Masthead = ({
     <h1 className={styles.title}>{title}</h1>
     {(lede || figure) && (
       <div className={styles.aside}>
-        {
-          // Stryker disable next-line LogicalOperator: visual only
-          lede && <div className={styles.lede}>{lede}</div>
-        }
-        {
-          // Stryker disable next-line LogicalOperator: visual only
-          figure && <div className={styles.figure}>{figure}</div>
-        }
+        {lede && <div className={styles.lede}>{lede}</div>}
+        {figure && <div className={styles.figure}>{figure}</div>}
       </div>
     )}
   </header>

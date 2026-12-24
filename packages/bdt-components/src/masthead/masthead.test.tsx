@@ -18,17 +18,19 @@ describe("Masthead", () => {
   });
 
   it("renders a lede on its own", () => {
-    const { getByText } = render(
+    const { container, getByText } = render(
       <Masthead title="Weigh ins" lede={<p>Down a little this week</p>} />,
     );
     expect(getByText("Down a little this week")).toBeInTheDocument();
+    expect(container.querySelector("header > div")?.children).toHaveLength(1);
   });
 
   it("renders a figure on its own", () => {
-    const { getByText } = render(
+    const { container, getByText } = render(
       <Masthead title="Weigh ins" figure={<span>82.4 kg</span>} />,
     );
     expect(getByText("82.4 kg")).toBeInTheDocument();
+    expect(container.querySelector("header > div")?.children).toHaveLength(1);
   });
 
   it("sets nothing on the spot when given no spot", () => {
