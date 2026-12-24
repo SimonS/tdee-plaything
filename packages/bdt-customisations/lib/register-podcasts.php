@@ -140,6 +140,11 @@ function bdt_posts_orderby($query)
 }
 
 // ---- GraphQL set-up
+function bdt_decode_entities($text)
+{
+    return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
 add_action('graphql_register_types', function () {
     $post_types = WPGraphQL::get_allowed_post_types();
     $type_name = get_post_type_object($post_types['bdt_podcast'])->graphql_single_name;
@@ -204,7 +209,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Title of podcast this episode is from'),
         'resolve' => function ($post) {
-            return get_post_meta($post->ID, 'feed_title', true);
+            return bdt_decode_entities(get_post_meta($post->ID, 'feed_title', true));
         },
     ]);
 
@@ -212,7 +217,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Thumbnail for podcast'),
         'resolve' => function ($post) {
-            return get_post_meta($post->ID, 'feed_image', true);
+            return bdt_decode_entities(get_post_meta($post->ID, 'feed_image', true));
         },
     ]);
 
