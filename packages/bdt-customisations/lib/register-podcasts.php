@@ -242,3 +242,7 @@ add_action('graphql_register_types', function () {
         return $query_args;
     }, 10, 3);
 });
+
+add_filter('graphql_connection_max_query_amount', function ($max_amount, $source, $args, $context, $info) {
+    return $info->fieldName === 'podcasts' ? 500 : $max_amount;
+}, 10, 5);
