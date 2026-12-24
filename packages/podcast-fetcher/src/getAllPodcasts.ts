@@ -25,7 +25,7 @@ export const getAllPodcasts = async () => {
     }: {
       podcasts: WithPostOrder<Podcast>[];
       meta: GraphQLMeta;
-    } = await getPodcasts(next, "100");
+    } = await getPodcasts(next, "500");
 
     allPodcasts = [...allPodcasts, ...podcasts];
     morePages = meta.hasNextPage;
