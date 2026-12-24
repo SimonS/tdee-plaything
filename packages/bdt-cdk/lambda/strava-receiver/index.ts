@@ -28,6 +28,8 @@ const respondWith = (statusCode: number, body: string) => {
   return { statusCode, body, headers: { "Content-Type": "application/json" } };
 };
 
+const acknowledgeEvent = () => respondWith(200, "Event received.");
+
 const verifySubscription = (event: APIGatewayProxyEventV2) => {
   console.log(
     "Strava webhook verification successful. Responding with challenge.",
@@ -79,7 +81,7 @@ const receiveEvent = async (event: APIGatewayProxyEventV2) => {
     object_type !== "activity"
   ) {
     console.log(`Ignoring event: ${object_type} / ${aspect_type}`);
-    return respondWith(200, "Event received but not processed (delete/other).");
+    return acknowledgeEvent();
   }
 
   if (
@@ -89,7 +91,7 @@ const receiveEvent = async (event: APIGatewayProxyEventV2) => {
     console.log(
       `Ignoring event for athlete ${owner_id} / subscription ${subscription_id}`,
     );
-    return respondWith(200, "Event received but not processed (delete/other).");
+    return acknowledgeEvent();
   }
 
   type StravaEvent = {
@@ -115,7 +117,7 @@ const receiveEvent = async (event: APIGatewayProxyEventV2) => {
     const sqsResult = await sqsClient.send(command);
 
     console.log("Successfully sent message to SQS:", sqsResult.MessageId);
-    return respondWith(200, "Message received and queued.");
+    return acknowledgeEvent();
   } catch (error) {
     console.error("Error sending message to SQS:", error);
     return respondWith(500, "Failed to queue message.");

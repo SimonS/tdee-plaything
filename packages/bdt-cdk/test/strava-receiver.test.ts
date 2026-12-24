@@ -57,7 +57,7 @@ test.each(["create", "update"])(
     const result = await handler(mockEvent as APIGatewayProxyEventV2);
 
     expect(result.statusCode).toBe(200);
-    expect(result.body).toBe("Message received and queued.");
+    expect(result.body).toBe("Event received.");
     expect(sqsMock.calls()).toHaveLength(1);
 
     expect(sqsMock).toHaveReceivedCommandWith(SendMessageCommand, {
@@ -79,7 +79,7 @@ test("return 200 OK but NOT queue message for non-activity events", async () => 
   const result = await handler(mockEvent as APIGatewayProxyEventV2);
 
   expect(result.statusCode).toBe(200);
-  expect(result.body).toContain("Event received but not processed");
+  expect(result.body).toBe("Event received.");
   expect(sqsMock.calls()).toHaveLength(0);
 });
 
@@ -90,7 +90,7 @@ test("return 200 OK but NOT queue message for deletes", async () => {
   const result = await handler(mockEvent as APIGatewayProxyEventV2);
 
   expect(result.statusCode).toBe(200);
-  expect(result.body).toContain("Event received but not processed");
+  expect(result.body).toBe("Event received.");
   expect(sqsMock.calls()).toHaveLength(0);
 });
 
@@ -122,8 +122,11 @@ test.each([
   );
 
   expect(result.statusCode).toBe(200);
-  expect(result.body).toContain("Event received but not processed");
+  expect(result.body).toBe("Event received.");
   expect(sqsMock.calls()).toHaveLength(0);
+  expect(consoleLogSpy).toHaveBeenCalledWith(
+    `Ignoring event for athlete ${event.owner_id} / subscription ${event.subscription_id}`,
+  );
 });
 
 test("returns 500 error if SQS send fails", async () => {
