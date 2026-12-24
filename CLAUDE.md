@@ -25,11 +25,11 @@ pnpm --filter @tdee/bdt-astro typecheck
 # Run a single test file
 pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
-# Mutation-test source files in packages/ with Stryker, running their Vitest tests: comma-separated
-# paths from the repo root, each optionally narrowed to <file>:<start>-<end>. The run rewrites the
-# files it mutates in place until it ends, so every package's tests import the mutants. Log text
-# passed straight to console.* (template literals only when every placeholder is a plain name or
-# property), and deleting a log of only text and plain values or a block of nothing else, is
+# Mutation-test source files in packages/ and scripts/*.js with Stryker, running their Vitest tests:
+# comma-separated paths from the repo root, each optionally narrowed to <file>:<start>-<end>. The run
+# rewrites the files it mutates in place until it ends, so every package's tests import the mutants.
+# Log text passed straight to console.* (template literals only when every placeholder is a plain name
+# or property), and deleting a log of only text and plain values or a block of nothing else, is
 # reported as Ignored (stryker-ignorers.mjs)
 pnpm mutate --mutate packages/bdt-cdk/lambda/strava-receiver/index.ts,packages/wp-fetcher/src/getAllPosts.ts
 
@@ -60,7 +60,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **British English is required** in all documentation and user-facing strings: `customisation` not customization, `centred` not centered, `organisation` not organization.
 
-**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files; for source files in `packages/`, the `mutate` command above generates and runs the mutants. Every file holds at 100%: a survivor gets a test, or is accepted in the code as the skill's "Accepting a survivor" says. `git push` runs `scripts/mutation-gate.sh`, which mutates the source the branch changes and fails the push below 100%; allow it a few minutes.
+**TDD** — Follow the Red-Green-Mutate-Kill Mutants-Refactor cycle. Tests use Vitest. HTTP mocking uses `nock`. Test files: `*.test.ts`, `*.spec.ts`, `*.integration.ts`. After tests pass, apply the `mutation-testing` skill to verify test quality on changed source files; for source files in `packages/` and `scripts/*.js`, the `mutate` command above generates and runs the mutants. Every file holds at 100%: a survivor gets a test, or is accepted in the code as the skill's "Accepting a survivor" says. `git push` runs `scripts/mutation-gate.sh`, which mutates the source the branch changes and fails the push below 100%; allow it a few minutes.
 
 **TypeScript** — Strict mode in every package. Every package but bdt-astro extends `tsconfig.base.json`; bdt-astro extends Astro's.
 
@@ -76,7 +76,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **Hooks** — `.claude/settings.json` configures two automatic hooks:
 - After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: `oxlint --fix` and `prettier --write` run on the changed file.
-- After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files, with one `mutate` command for those in `packages/`.
+- After a successful test run: a reminder fires to apply the `mutation-testing` skill to any changed source files, with one `mutate` command for those in `packages/` and `scripts/`.
 
 ## CI/CD
 

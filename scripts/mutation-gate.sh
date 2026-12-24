@@ -30,6 +30,7 @@ while read -r _ local_sha remote_ref _; do
     git diff --name-only --diff-filter=d "$base" "$local_sha" -- \
       ':(glob)packages/*/src/**/*.ts' ':(glob)packages/*/src/**/*.tsx' \
       ':(glob)packages/*/lambda/**/*.ts' ':(glob)packages/*/lib/**/*.ts' \
+      ':(glob)scripts/**/*.js' \
       ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*.spec.*' \
       ':(exclude,glob)**/*.integration.*' ':(exclude,glob)**/*.stories.*' \
       ':(exclude,glob)**/*.d.ts' ':(exclude,glob)**/test-support/**' \
