@@ -72,7 +72,7 @@ test("getAllPodcasts returns aggregate of many pages", async () => {
   expect(podcasts).toHaveLength(2);
 });
 
-test("getAllPodcasts paginates 100 at a time", async () => {
+test("getAllPodcasts paginates 500 at a time", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .persist() // persist interceptor to catch infinite loops
     .post("/graphql")
@@ -88,7 +88,7 @@ test("getAllPodcasts paginates 100 at a time", async () => {
 
   const podcasts = await getAllPodcasts();
 
-  expect(podcasts).toHaveLength(200);
+  expect(podcasts).toHaveLength(1000);
 });
 
 test("sortPodcasts sorts podcasts", () => {
