@@ -1,0 +1,260 @@
+import {
+  type CSSProperties,
+  type JSX,
+  type KeyboardEvent,
+  type ReactNode,
+  useState,
+} from "react";
+import type { IsoDate } from "@tdee/types/src/bdt";
+import { credits } from "../typography/credits.module.css";
+import {
+  type DayCount,
+  type Step,
+  type YearDay,
+  daysOfYear,
+  stepFor,
+  totalOf,
+  weekTotals,
+} from "./heatmap-year";
+import {
+  daily,
+  heatmap,
+  mark,
+  monthRest,
+  weekly,
+  year as yearClass,
+  yearLabel,
+} from "./heatmap.module.css";
+
+type Noun = { one: string; many: string };
+
+type Section = {
+  noun: Noun;
+  daySteps: Step[];
+  weekSteps: Step[];
+  onSelect: (day: IsoDate) => void;
+};
+
+type Mark = {
+  name: string;
+  count: number;
+  step: Step;
+  place: Record<`--${string}`, number>;
+  onSelect?: () => void;
+};
+
+const months = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+const weeksInQuarter = 13;
+
+const counted = (count: number, { one, many }: Noun): string =>
+  `${count} ${count === 1 ? one : many}`;
+
+const Marks = ({
+  label,
+  className,
+  marks,
+  sideways,
+  children,
+}: {
+  label: string;
+  className: string;
+  marks: Mark[];
+  sideways: number;
+  children?: ReactNode;
+}): JSX.Element => {
+  const [reached, setReached] = useState(0);
+
+  const move = (event: KeyboardEvent<HTMLElement>) => {
+    const destinations: Record<string, number> = {
+      ArrowUp: reached - 1,
+      ArrowDown: reached + 1,
+      ArrowLeft: reached - sideways,
+      ArrowRight: reached + sideways,
+      Home: 0,
+      End: marks.length - 1,
+    };
+    const destination = destinations[event.key];
+    if (destination === undefined) return;
+    event.preventDefault();
+    event.currentTarget
+      .querySelector<HTMLElement>(`[data-index="${destination}"]`)
+      ?.focus();
+  };
+
+  return (
+    <div role="group" aria-label={label} className={className} onKeyDown={move}>
+      {marks.map(({ name, count, step, place, onSelect }, i) => {
+        const shared = {
+          "aria-label": name,
+          className: mark,
+          "data-counted": count > 0,
+          "data-index": i,
+          onFocus: () => setReached(i),
+          style: {
+            ...place,
+            "--desktop": step.desktop,
+            "--phone": step.phone,
+          } as CSSProperties,
+          tabIndex: i === reached ? 0 : -1,
+        };
+        return onSelect ? (
+          <button key={name} type="button" onClick={onSelect} {...shared} />
+        ) : (
+          <span key={name} role="img" {...shared} />
+        );
+      })}
+      {children}
+    </div>
+  );
+};
+
+const Days = ({
+  label,
+  days,
+  noun,
+  daySteps,
+  onSelect,
+}: { label: string; days: YearDay[] } & Section): JSX.Element => (
+  <Marks
+    label={label}
+    className={daily}
+    sideways={7}
+    marks={days.map(({ date, count, month, dayOfMonth, week, weekday }) => ({
+      name: `${dayOfMonth} ${months[month - 1]} ${date.slice(0, 4)}: ${counted(count, noun)}`,
+      count,
+      step: stepFor(daySteps, count),
+      place: {
+        "--week": week,
+        "--weekday": weekday,
+        "--month": month,
+        "--day": dayOfMonth,
+      },
+      onSelect: () => onSelect(date),
+    }))}
+  >
+    {days
+      .filter(({ dayOfMonth }) => dayOfMonth === 1)
+      .map(({ month, week }) => {
+        const name = months[month - 1]!;
+        return (
+          <span
+            key={month}
+            aria-hidden="true"
+            className={credits}
+            data-month={month}
+            style={{ "--week": week, "--month": month } as CSSProperties}
+          >
+            {name.slice(0, 1)}
+            <span className={monthRest}>{name.slice(1)}</span>
+          </span>
+        );
+      })}
+  </Marks>
+);
+
+const Weeks = ({
+  label,
+  days,
+  noun,
+  weekSteps,
+}: { label: string; days: YearDay[] } & Section): JSX.Element => (
+  <Marks
+    label={label}
+    className={weekly}
+    sideways={1}
+    marks={weekTotals(days).map((count, i) => {
+      const quarter = Math.min(Math.floor(i / weeksInQuarter), 3);
+      return {
+        name: `Week ${i + 1}: ${counted(count, noun)}`,
+        count,
+        step: stepFor(weekSteps, count),
+        place: {
+          "--quarter": quarter + 1,
+          "--week-of-quarter": i - quarter * weeksInQuarter + 1,
+        },
+      };
+    })}
+  />
+);
+
+const Year = ({
+  year,
+  current,
+  data,
+  ...section
+}: {
+  year: number;
+  current: boolean;
+  data: DayCount[];
+} & Section): JSX.Element => {
+  const [open, setOpen] = useState(current);
+  const days = daysOfYear(year, data);
+  const label = `${year}: ${counted(totalOf(days), section.noun)}`;
+  const Grid = open ? Days : Weeks;
+
+  return (
+    <div className={yearClass}>
+      {current ? (
+        <span className={yearLabel}>{year}</span>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={`${label}. ${open ? "Show by week" : "Show every day"}`}
+          className={yearLabel}
+          onClick={() => setOpen(!open)}
+        >
+          {year}
+        </button>
+      )}
+      <Grid key={String(open)} label={label} days={days} {...section} />
+    </div>
+  );
+};
+
+const Heatmap = ({
+  data,
+  firstYear,
+  currentYear,
+  colour,
+  ...section
+}: {
+  data: DayCount[];
+  firstYear: number;
+  currentYear: number;
+  colour: string;
+} & Section): JSX.Element => (
+  <div
+    className={heatmap}
+    style={{ "--heatmap-colour": colour } as CSSProperties}
+  >
+    {Array.from({ length: currentYear - firstYear + 1 }, (_, i) => {
+      const year = currentYear - i;
+      return (
+        <Year
+          key={year}
+          year={year}
+          current={i === 0}
+          data={data}
+          {...section}
+        />
+      );
+    })}
+  </div>
+);
+
+export default Heatmap;
