@@ -1,5 +1,6 @@
+import { spawnSync } from "node:child_process";
 import nock from "nock";
-import { decide, ignore } from "./netlify-ignore";
+import { decide, ignore, main } from "./netlify-ignore";
 
 const preview = (branch, files) => decide({ branch, files });
 
@@ -45,6 +46,7 @@ describe("decide", () => {
     "pnpm-lock.yaml",
     "package.json",
     "pnpm-workspace.yaml",
+    "tsconfig.base.json",
     ".nvmrc",
   ])("builds a preview of a PR that changes %s", (file) => {
     expect(preview("fix/something", ["README.md", file]).build).toBe(true);
@@ -57,12 +59,22 @@ describe("decide", () => {
     [["packages/bdt-astro-old/notes.md", "packages/fetcher/README.md"]],
     [["packages/bdt-cdk/package.json"]],
     [["docs/packages/types/notes.md"]],
+    [["package.json.md", "docs/package.json"]],
   ])("skips a preview of a PR that changes only %j", (files) => {
     expect(preview("fix/something", files).build).toBe(false);
   });
 
-  it("builds a preview when the changed files are unknown", () => {
-    expect(preview("fix/something", null).build).toBe(true);
+  it("builds a preview when the changed files are unknown, saying so", () => {
+    expect(preview("fix/something", null)).toEqual({
+      build: true,
+      reason: "the PR's changed files are unknown",
+    });
+  });
+
+  it("says that no changed file made it build", () => {
+    expect(preview("fix/something", ["README.md"]).reason).toBe(
+      "no changed file is part of the Playground's build",
+    );
   });
 
   it("says which file made it build", () => {
@@ -164,6 +176,20 @@ describe("ignore", () => {
     );
   });
 
+  it("tells GitHub's API who is asking and which format it wants", async () => {
+    pullOn(
+      "fix/something",
+      changed("README.md"),
+      nock("https://api.github.com", {
+        reqheaders: {
+          accept: "application/vnd.github+json",
+          "user-agent": "netlify-ignore",
+        },
+      }),
+    );
+    expect((await ignore(env)).build).toBe(false);
+  });
+
   it("sends no token to GitHub when GITHUB_TOKEN is unset", async () => {
     pullOn(
       "fix/something",
@@ -190,7 +216,7 @@ describe("ignore", () => {
       expect(reason).toContain("aaa111...bbb222");
     });
 
-    it("builds when any commit since the last build changed a Playground file, naming both", async () => {
+    it("builds when the changes since the last build include a Playground file, naming both", async () => {
       compared(changed("docs/notes.md", "packages/types/index.ts"));
       const { build, reason } = await ignore(production);
       expect(build).toBe(true);
@@ -273,6 +299,42 @@ describe("ignore", () => {
       expect(
         (await ignore({ ...production, GITHUB_TOKEN: "a-token" })).build,
       ).toBe(false);
+    });
+  });
+
+  describe("as Netlify's ignore command", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      process.exitCode = undefined;
+    });
+
+    it.each([
+      ["README.md", 0, "skipping: no changed file is"],
+      ["packages/types/index.ts", 1, "building: packages/types/index.ts is"],
+    ])(
+      "for a change to %s, sets exit code %i and logs why",
+      async (file, exitCode, log) => {
+        vi.stubEnv("CONTEXT", env.CONTEXT);
+        vi.stubEnv("REVIEW_ID", env.REVIEW_ID);
+        pullOn("fix/something", changed(file));
+        await main();
+        expect(process.exitCode).toBe(exitCode);
+        expect(console.log).toHaveBeenCalledWith(
+          `netlify-ignore: ${log} part of the Playground's build`,
+        );
+      },
+    );
+
+    it("runs when node is given the script", () => {
+      const { status, stdout } = spawnSync(
+        process.execPath,
+        ["scripts/netlify-ignore.js"],
+        { env: { CONTEXT: "branch-deploy" }, encoding: "utf8" },
+      );
+      expect(status).toBe(1);
+      expect(stdout).toBe(
+        "netlify-ignore: building: branch-deploy deploys always build\n",
+      );
     });
   });
 });

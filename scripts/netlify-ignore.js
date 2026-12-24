@@ -1,18 +1,18 @@
 // Netlify's ignore command: exit 0 skips the build, exit 1 builds.
 // Deploy previews build only when a PR can change the Playground. Renovate's
 // branches skip theirs, apart from renovate/playground. Production builds only
-// when a commit since the last one built can change the Playground, or when a
-// build hook or a rebuild of the same commit asks for it. When the branch or
-// the changed files can't be read, either builds. GITHUB_TOKEN, when set,
-// authenticates the calls to GitHub's API, which otherwise share a rate limit
-// per IP address.
+// when the changes since the last commit built can affect the Playground, or
+// when a build hook or a rebuild of the same commit asks for it. When the
+// branch or the changed files can't be read, either builds. GITHUB_TOKEN, when
+// set, authenticates the calls to GitHub's API, which otherwise share a rate
+// limit per IP address.
 
 const RENOVATE_PREFIX = "renovate/";
 const PREVIEWED_RENOVATE_BRANCH = "renovate/playground";
 
 const PLAYGROUND_PATHS = [
   /^packages\/(bdt-astro|bdt-components|[^/]+-fetcher|types|data-wranglers)\//,
-  /^(netlify\.toml|pnpm-lock\.yaml|package\.json|pnpm-workspace\.yaml|\.nvmrc)$/,
+  /^(netlify\.toml|pnpm-lock\.yaml|package\.json|pnpm-workspace\.yaml|tsconfig\.base\.json|\.nvmrc)$/,
 ];
 
 const REPO_URL = "https://api.github.com/repos/SimonS/tdee-plaything";
@@ -122,13 +122,12 @@ async function ignorePreview({ REVIEW_ID, GITHUB_TOKEN }) {
   if (!REVIEW_ID) {
     return { build: true, reason: "REVIEW_ID is unset" };
   }
-  let pull = { branch: null, files: null };
   try {
-    pull = await fetchPull(REVIEW_ID, GITHUB_TOKEN);
+    return decide(await fetchPull(REVIEW_ID, GITHUB_TOKEN));
   } catch (error) {
     console.log(`netlify-ignore: ${error.message}`);
+    return decide({});
   }
-  return decide(pull);
 }
 
 async function ignore(env) {
@@ -147,8 +146,7 @@ async function main() {
   process.exitCode = build ? 1 : 0;
 }
 
-if (require.main === module) {
-  main();
-}
+// Stryker disable next-line ConditionalExpression,EqualityOperator,CallExpression: a test runs the script in a child process, where no mutant is active
+if (require.main === module) main();
 
-module.exports = { decide, ignore };
+module.exports = { decide, ignore, main };
