@@ -27,7 +27,10 @@ pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 
 # Mutation-test source files in packages/ with Stryker, running their Vitest tests: comma-separated
 # paths from the repo root, each optionally narrowed to <file>:<start>-<end>. The run rewrites the
-# files it mutates in place until it ends, so every package's tests import the mutants
+# files it mutates in place until it ends, so every package's tests import the mutants. Log text
+# passed straight to console.* (template literals only when every placeholder is a plain name or
+# property), and deleting a log of only text and plain values, is reported as Ignored
+# (stryker-ignorers.mjs)
 pnpm mutate --mutate packages/bdt-cdk/lambda/strava-receiver/index.ts,packages/wp-fetcher/src/getAllPosts.ts
 
 # CDK (aws-cdk CLI is a devDependency of bdt-cdk, use pnpm exec to invoke it)
