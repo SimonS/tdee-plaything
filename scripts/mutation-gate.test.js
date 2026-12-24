@@ -110,8 +110,15 @@ describe("mutation-gate.sh", () => {
 
     expect(result.status).toBe(0);
     expect(mutatedFiles()).toBe(
-      "packages/bdt-cdk/lambda/limits.ts,packages/bdt-components/src/masthead/masthead.tsx,packages/wp-fetcher/src/getPosts.ts",
+      "packages/bdt-cdk/lambda/limits.ts,packages/bdt-components/src/masthead/masthead.tsx,packages/wp-fetcher/src/getPosts.ts,scripts/netlify-ignore.js",
     );
+  });
+
+  it("lets a push through without mutating when only script tests and shell scripts changed", () => {
+    commit("scripts/netlify-ignore.test.js", "scripts/mutation-gate.sh");
+
+    expect(push().status).toBe(0);
+    expect(mutatedFiles()).toBeUndefined();
   });
 
   it("leaves deleted source files out", () => {

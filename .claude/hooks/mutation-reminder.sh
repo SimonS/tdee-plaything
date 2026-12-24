@@ -1,8 +1,8 @@
 #!/bin/bash
 # After a successful test run, remind Claude to apply the mutation-testing skill
 # to any changed source files — ensuring tests would catch real bugs, not just execute code.
-# The mutate command takes every changed file in packages/ outside test folders and
-# type declarations. Known limit: it also takes files no test imports, such as
+# The mutate command takes every changed file in packages/ and scripts/ outside test
+# folders and type declarations. Known limit: it also takes files no test imports, such as
 # packages/types and packages/bdt-cdk/bin; given only those, Stryker stops with
 # "No tests were executed". Deleted files are left out, and it stays quiet while the changed
 # source is the same as at its last reminder (kept in .git/mutation-reminder-last).
@@ -11,7 +11,7 @@ cmd=$(echo "$input" | jq -r '.tool_input.command // empty')
 
 echo "$cmd" | grep -qE 'pnpm ([^;&|]* )?test|vitest' || exit 0
 
-changed=$(git diff --name-only --diff-filter=d HEAD -- '*.ts' '*.tsx' 2>/dev/null \
+changed=$(git diff --name-only --diff-filter=d HEAD -- '*.ts' '*.tsx' ':(glob)scripts/**/*.js' 2>/dev/null \
   | grep -v '\.test\.' \
   | grep -v '\.spec\.' \
   | grep -v '\.integration\.')
@@ -25,7 +25,7 @@ echo "$diff_id" > "$last_reminded"
 reminder="Tests passed. Apply the mutation-testing skill to verify test quality for these changed source files:
 $changed"
 
-mutable=$(echo "$changed" | grep '^packages/' | grep -vE '/(test|test-support)/|\.d\.ts$' | paste -sd, -)
+mutable=$(echo "$changed" | grep -E '^(packages|scripts)/' | grep -vE '/(test|test-support)/|\.d\.ts$' | paste -sd, -)
 if [ -n "$mutable" ]; then
   reminder="$reminder
 Mutate them with Stryker:

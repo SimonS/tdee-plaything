@@ -29,6 +29,9 @@ const seededFiles = [
   "packages/bdt-components/src/test-support/vitest-setup.ts",
   "packages/bdt-components/src/media/films.module.css.d.ts",
   "packages/bdt-astro/src/pages/films/day/[day].json.ts",
+  "scripts/netlify-ignore.js",
+  "scripts/netlify-ignore.test.js",
+  "scripts/mutation-gate.sh",
 ];
 
 const change = (...paths) => paths.forEach((path) => write(path, "changed\n"));
@@ -99,6 +102,28 @@ describe("mutation-reminder.sh", () => {
     expect(mutateCommandFrom(runHook("pnpm test"))).toBe(
       "pnpm mutate --mutate packages/bdt-cdk/lambda/limits.ts,packages/bdt-components/src/dates/published-date.tsx,packages/wp-fetcher/src/getPosts.ts",
     );
+  });
+
+  it("names a changed script in the mutate command", () => {
+    change("scripts/netlify-ignore.js");
+
+    expect(mutateCommandFrom(runHook("pnpm test"))).toBe(
+      "pnpm mutate --mutate scripts/netlify-ignore.js",
+    );
+  });
+
+  it("names one mutate command for a changed script and package file", () => {
+    change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
+
+    expect(mutateCommandFrom(runHook("pnpm test"))).toBe(
+      "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts,scripts/netlify-ignore.js",
+    );
+  });
+
+  it("stays silent when only script tests and shell scripts changed", () => {
+    change("scripts/netlify-ignore.test.js", "scripts/mutation-gate.sh");
+
+    expect(runHook("pnpm test")).toBe("");
   });
 
   it.each(["pnpm test", "pnpm vitest run packages/wp-fetcher"])(
