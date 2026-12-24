@@ -36,15 +36,16 @@ const commit = (...paths) => {
   git("commit", "-q", "-m", "change");
 };
 
-const push = (
-  ref = "refs/heads/feature",
+const push = ({
+  localRef = "refs/heads/feature",
+  remoteRef = "refs/heads/feature",
   sha = git("rev-parse", "HEAD"),
   mutateExit = 0,
-) =>
+} = {}) =>
   spawnSync(gate, ["origin", join(root, "origin.git")], {
     cwd: repo,
     encoding: "utf8",
-    input: `${ref} ${sha} ${ref} ${noCommit}\n`,
+    input: `${localRef} ${sha} ${remoteRef} ${noCommit}\n`,
     env: {
       ...process.env,
       MUTATION_GATE_MUTATE: join(root, "mutate-stub.sh"),
@@ -132,7 +133,7 @@ describe("mutation-gate.sh", () => {
   it("fails the push when the mutation run fails", () => {
     commit("packages/wp-fetcher/src/getPosts.ts");
 
-    expect(push(undefined, undefined, 1).status).not.toBe(0);
+    expect(push({ mutateExit: 1 }).status).not.toBe(0);
   });
 
   it("refuses a pushed commit that isn't the checked-out one, without mutating", () => {
@@ -140,7 +141,7 @@ describe("mutation-gate.sh", () => {
     const pushed = git("rev-parse", "HEAD");
     git("switch", "-q", "master");
 
-    const result = push("refs/heads/feature", pushed);
+    const result = push({ sha: pushed });
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("check out");
@@ -158,10 +159,53 @@ describe("mutation-gate.sh", () => {
     expect(mutatedFiles()).toBeUndefined();
   });
 
+  it("mutates a push that names HEAD as its local ref", () => {
+    commit("packages/wp-fetcher/src/getPosts.ts");
+
+    push({ localRef: "HEAD" });
+
+    expect(mutatedFiles()).toBe("packages/wp-fetcher/src/getPosts.ts");
+  });
+
+  it("refuses an uncommitted file whose name holds brackets, beside a file its pattern would match", () => {
+    commit(
+      "packages/bdt-astro/src/pages/films/day/[day].json.ts",
+      "packages/bdt-astro/src/pages/films/day/d.json.ts",
+    );
+    write(
+      "packages/bdt-astro/src/pages/films/day/[day].json.ts",
+      "uncommitted\n",
+    );
+
+    const result = push();
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("[day].json.ts");
+    expect(mutatedFiles()).toBeUndefined();
+  });
+
+  it("refuses, saying to fetch, when the remote's master isn't known locally", () => {
+    commit("packages/wp-fetcher/src/getPosts.ts");
+    git("update-ref", "-d", "refs/remotes/origin/master");
+
+    const result = push();
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("git fetch origin");
+    expect(mutatedFiles()).toBeUndefined();
+  });
+
+  it("lets a push through without mutating when only shared types changed", () => {
+    commit("packages/types/src/bdt.ts");
+
+    expect(push().status).toBe(0);
+    expect(mutatedFiles()).toBeUndefined();
+  });
+
   it("lets a branch deletion through without mutating", () => {
     commit("packages/wp-fetcher/src/getPosts.ts");
 
-    expect(push("refs/heads/feature", noCommit).status).toBe(0);
+    expect(push({ sha: noCommit }).status).toBe(0);
     expect(mutatedFiles()).toBeUndefined();
   });
 });
