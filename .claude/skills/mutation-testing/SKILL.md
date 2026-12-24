@@ -63,10 +63,10 @@ When verifying test effectiveness, **actually mutate the code and run the tests.
 
 ```bash
 # Get files changed on the branch
-git diff main...HEAD --name-only | grep -E '\.(ts|js|tsx|jsx)$' | grep -v '\.test\.'
+git diff origin/master...HEAD --name-only | grep -E '\.(ts|js|tsx|jsx|php)$' | grep -vE '\.test\.|/tests/'
 
 # Get detailed diff for analysis
-git diff main...HEAD -- src/
+git diff origin/master...HEAD
 ```
 
 ### Step 2: Apply Mutations and Run Tests

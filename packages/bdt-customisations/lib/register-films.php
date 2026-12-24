@@ -55,12 +55,12 @@ function show_film_watch_columns($name)
             $date = get_post_meta($post->ID, 'watched_date', true);
             if ($date) {
                 $parsedDate = new DateTime($date);
-                echo $parsedDate->format('Y/m/d');
+                echo esc_html($parsedDate->format('Y/m/d'));
             }
             break;
 
         case 'rating':
-            echo get_post_meta($post->ID, 'rating', true);
+            echo esc_html(get_post_meta($post->ID, 'rating', true));
             break;
     }
 }
@@ -170,7 +170,9 @@ add_action('graphql_register_types', function () {
         'description' => __('Rating out of 5'),
         'resolve' => function ($post) {
             $result = get_post_meta($post->ID, 'rating', true);
-            if ($result === "") return null;
+            if ($result === "") {
+                return null;
+            }
             return $result;
         },
     ]);

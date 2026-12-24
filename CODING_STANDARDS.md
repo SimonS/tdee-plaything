@@ -1,6 +1,6 @@
 # Coding standards
 
-Judgement calls for review. Anything mechanical belongs in Oxlint or Prettier (`pnpm lint`) instead.
+Judgement calls for review. Anything mechanical belongs in Oxlint or Prettier (`pnpm lint`), or in PHP_CodeSniffer for the plugin, instead.
 
 ## Comments
 

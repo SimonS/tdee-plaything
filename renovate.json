@@ -64,6 +64,12 @@
             "matchPackageNames": ["phpunit/phpunit"],
             "matchUpdateTypes": ["major"],
             "enabled": false
+        },
+        {
+            "description": "Nothing holds a refreshed Composer lock file back 3 days, so composer.lock changes only with the plugin's direct dependencies.",
+            "matchManagers": ["composer"],
+            "matchUpdateTypes": ["lockFileMaintenance"],
+            "enabled": false
         }
     ]
 }

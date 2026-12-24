@@ -1,9 +1,11 @@
 <?php
+
 /**
  * PHPUnit bootstrap file
  *
  * @package Bdt_Customisations
  */
+
 require_once 'vendor/yoast/phpunit-polyfills/phpunitpolyfills-autoload.php';
 require_once 'vendor/dms/phpunit-arraysubset-asserts/assertarraysubset-autoload.php';
 
@@ -39,3 +41,4 @@ require $_tests_dir . '/includes/bootstrap.php';
 define('TMDB_API_KEY', 'ABCDEFG');
 
 require_once __DIR__ . '/captures-error-log.php';
+require_once __DIR__ . '/uses-fresh-graphql-schema.php';

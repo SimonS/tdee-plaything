@@ -2,6 +2,8 @@
 
 class PodcastGraphQLTest extends \WP_UnitTestCase
 {
+    use \bdt\UsesFreshGraphQLSchema;
+
     public function stored_and_returned()
     {
         return [

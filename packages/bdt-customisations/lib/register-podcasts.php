@@ -45,13 +45,16 @@ function bdt_reject_duplicate_podcast($prepared_post, $request)
     $meta_data = $request->get_param('meta');
     $source_url = $meta_data['source_url'] ?? '';
 
-    if ($source_url !== '' && (new WP_Query([
-        'post_type' => 'bdt_podcast',
-        'meta_key' => 'source_url',
-        'meta_value' => $source_url,
-        'fields' => 'ids',
-        'posts_per_page' => 1,
-    ]))->have_posts()) {
+    if (
+        $source_url !== ''
+        && (new WP_Query([
+            'post_type' => 'bdt_podcast',
+            'meta_key' => 'source_url',
+            'meta_value' => $source_url,
+            'fields' => 'ids',
+            'posts_per_page' => 1,
+        ]))->have_posts()
+    ) {
         return new WP_Error('duplicate_podcast', 'Podcast already exists', array('status' => 409));
     }
 
@@ -96,19 +99,19 @@ function bdt_podcast_column($column, $post_id)
     if ('image' === $column) {
         $img = get_post_meta($post_id, 'feed_image', true);
 
-        echo '<img src="' . $img . '" style="max-width:100px;">';
+        echo '<img src="' . esc_url($img) . '" style="max-width:100px;">';
     }
 
     if ($column === 'podcast_title') {
         $title = get_post_meta($post_id, 'podcast_title', true);
 
-        echo $title;
+        echo esc_html($title);
     }
 
     if ($column === 'listen_date') {
         $listen_date = get_post_meta($post_id, 'listen_date', true);
 
-        echo $listen_date;
+        echo esc_html($listen_date);
     }
 }
 

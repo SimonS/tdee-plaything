@@ -71,11 +71,11 @@ function show_weighins_columns($name)
             $date = get_post_meta($post->ID, 'weighin_time', true);
             if ($date) {
                 $parsedDate = new DateTime($date);
-                echo $parsedDate->format('Y/m/d H:i:s');
+                echo esc_html($parsedDate->format('Y/m/d H:i:s'));
             }
             break;
         case 'weight':
-            echo get_post_meta($post->ID, 'weight', true);
+            echo esc_html(get_post_meta($post->ID, 'weight', true));
             break;
     }
 }

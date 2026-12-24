@@ -1,4 +1,5 @@
 <?php
+
 namespace bdt;
 
 require_once dirname(dirname(__FILE__)) . '/lib/tmdb-fetcher.php';
@@ -10,7 +11,7 @@ function wp_remote_get($query)
         $query,
         $urlMatches
     );
-    
+
     parse_str(parse_url($query, PHP_URL_QUERY), $vals);
 
     switch ($urlMatches[1]) {
@@ -24,7 +25,7 @@ function wp_remote_get($query)
             $filename = '';
     }
 
-    return array('body' => file_get_contents(dirname(__file__)."/fixtures/$filename"));
+    return array('body' => file_get_contents(dirname(__file__) . "/fixtures/$filename"));
 }
 
 class TMDBFetcherTest extends \WP_UnitTestCase

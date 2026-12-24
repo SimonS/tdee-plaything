@@ -2,6 +2,8 @@
 
 class GraphQLPageSizeTest extends \WP_UnitTestCase
 {
+    use \bdt\UsesFreshGraphQLSchema;
+
     private function count_returned($connection, $first)
     {
         $result = graphql(['query' => "{ $connection(first: $first) { nodes { databaseId } } }"]);

@@ -1,9 +1,10 @@
 <?php
+
 namespace bdt;
 
 function extract_image($html)
 {
-    $dom = new \DOMDocument;
+    $dom = new \DOMDocument();
     $dom->loadHTML($html);
     return $dom->getElementsByTagName("img")[0]->getAttribute("src");
 }
@@ -16,7 +17,7 @@ function extract_review($html)
         return false;
     }
 
-    $dom = new \DOMDocument;
+    $dom = new \DOMDocument();
     $dom->loadHTML("<div>$html</div>");
 
     $xpath = new \DOMXPath($dom);
@@ -46,7 +47,7 @@ function get_updated_feeds()
     $updated = array_filter($films, function ($film) {
         return !(empty($film->get_item_tags("https://letterboxd.com", "filmTitle")) ||
             (new \WP_Query([
-                'post_type'=>'bdt_film',
+                'post_type' => 'bdt_film',
                 'meta_key' => 'review_link',
                 'meta_value' => $film->get_link()
             ]))->have_posts());

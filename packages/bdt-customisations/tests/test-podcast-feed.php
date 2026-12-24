@@ -1,11 +1,12 @@
 <?php
+
 namespace bdt;
 
 class Test_Podcast_Feed extends \WP_UnitTestCase
 {
     use CapturesErrorLog;
 
-    const FEED_URL = 'https://feeds.example.com/podcast.rss';
+    private const FEED_URL = 'https://feeds.example.com/podcast.rss';
 
     /**
      * @var \WP_REST_Server
@@ -19,7 +20,7 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
         bdt_register_podcast_listen();
 
         global $wp_rest_server;
-        $this->server = $wp_rest_server = new \WP_REST_Server;
+        $this->server = $wp_rest_server = new \WP_REST_Server();
         do_action('rest_api_init');
 
         wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));

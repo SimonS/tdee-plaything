@@ -35,6 +35,14 @@ An example film query might look like:
 
 To build, run `pnpm build`. And then upload to WP blog manually.
 
+## Lint
+
+```
+bin/lint-docker.sh
+```
+
+This runs PHP_CodeSniffer with the rules in `.phpcs.xml.dist`. Arguments go to `phpcs`. It needs one earlier run of `bin/test-docker.sh`, which builds its image and fills `vendor/`.
+
 ## PHPUnit Tests
 
 With Docker running, from this folder:
