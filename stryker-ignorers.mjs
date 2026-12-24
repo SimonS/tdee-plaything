@@ -29,10 +29,15 @@ const isInertLogStatement = (path) =>
   isConsoleCall(path.get("expression")) &&
   path.get("expression.arguments").every(isInertArgument);
 
+const isInertLogBlock = (path) =>
+  path.isBlockStatement() &&
+  path.node.body.length > 0 &&
+  path.get("body").every(isInertLogStatement);
+
 export const strykerPlugins = [
   declareValuePlugin(PluginKind.Ignore, "console-text", {
     shouldIgnore: (path) =>
-      isInertLogStatement(path) || isTextArgument(path)
+      isInertLogBlock(path) || isInertLogStatement(path) || isTextArgument(path)
         ? IGNORE_REASON
         : undefined,
   }),
