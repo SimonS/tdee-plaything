@@ -1,11 +1,12 @@
 #!/bin/bash
 # After a successful test run, remind Claude to apply the mutation-testing skill
 # to any changed source files — ensuring tests would catch real bugs, not just execute code.
-# The mutate command takes every changed file in packages/ and scripts/ outside test
-# folders and type declarations. Known limit: it also takes files no test imports, such as
-# packages/types and packages/bdt-cdk/bin; given only those, Stryker stops with
-# "No tests were executed". Deleted files are left out, and it stays quiet while the changed
-# source is the same as at its last reminder (kept in .git/mutation-reminder-last).
+# The mutate command takes every changed .ts or .tsx file in packages/ and .js file in
+# scripts/, outside tests, test folders and type declarations. Known limit: it also takes
+# files no test imports, such as packages/types and packages/bdt-cdk/bin; given only those,
+# Stryker stops with "No tests were executed". Deleted files are left out, and it stays
+# quiet while the changed source is the same as at its last reminder (kept in
+# .git/mutation-reminder-last).
 input=$(cat)
 cmd=$(echo "$input" | jq -r '.tool_input.command // empty')
 
