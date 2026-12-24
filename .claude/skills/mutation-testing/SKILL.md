@@ -350,7 +350,7 @@ it('saves order to database', () => {
 
 ### Target Mutation Score
 
-100% for every file: each mutant is killed, timed out or Ignored, with none Survived or NoCoverage.
+100% for every file: each mutant is killed, timed out or Ignored. `stryker.config.mjs` breaks below 100%, so `pnpm mutate` exits 1 while any mutant survives, and the pre-push gate fails the push.
 
 ---
 
@@ -400,7 +400,8 @@ Where a directive takes effect:
 
 - It applies to mutants whose node starts on the next line, and to every mutant of the named mutators there, killed ones included. Where a killed mutant shares the line, a rewrite keeps it reported.
 - In JSX, split an element so each attribute sits on its own line and put the directive between the attributes; for a child expression, put it inside the braces: `{` then the directive then `lede && …` then `}`.
-- A block's own BlockStatement mutant and a call in the middle of a method chain can't be reached: rewrite the code. A block that only logs is already Ignored by `stryker-ignorers.mjs`.
+- A directive above `if (x) {` also covers the block that opens on that line. An `else` block opens on the `} else {` line, where no directive can sit: rewrite it, unless it only logs, which `stryker-ignorers.mjs` already Ignores.
+- In a method chain split over lines, a directive above a `.call(…)` line doesn't take: rewrite, as `Math.max(i - 7, 0)` replaced the ternary inside `.slice(…)`.
 - Rerun `pnpm mutate` on the file: the mutant reads Ignored with its reason. A killed mutant that moved to Ignored is the cue to rewrite instead.
 
 ---
