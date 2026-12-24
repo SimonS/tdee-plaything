@@ -39,10 +39,8 @@ const WeightGraph = ({
   );
 
   const defaultSelected: DateRange = {
-    // Stryker disable next-line OptionalChaining: the first ?. has already checked filter
-    from: filter?.from ? new Date(filter?.from) : undefined,
-    // Stryker disable next-line OptionalChaining: the first ?. has already checked filter
-    to: filter?.to ? new Date(filter?.to) : undefined,
+    from: filter?.from ? new Date(filter.from) : undefined,
+    to: filter?.to ? new Date(filter.to) : undefined,
   };
 
   type Filters = {
