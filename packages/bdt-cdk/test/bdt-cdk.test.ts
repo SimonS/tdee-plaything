@@ -138,6 +138,8 @@ test("Stack should contain the Strava Webhook Receiver Lambda function", () => {
         QUEUE_URL: {
           Ref: Match.stringLikeRegexp("StravaWebhookQueue*"),
         },
+        STRAVA_ATHLETE_ID: "2764169",
+        STRAVA_SUBSCRIPTION_ID: "281030",
       }),
     }),
   });
