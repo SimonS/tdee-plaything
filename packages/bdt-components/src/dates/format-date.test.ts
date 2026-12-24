@@ -1,4 +1,4 @@
-import { formatDate } from "./format-date";
+import { formatDate, formatDateRange } from "./format-date";
 
 describe("formatDate", () => {
   it.each([
@@ -24,5 +24,15 @@ describe("formatDate", () => {
 
   it("reads an ISO date string", () => {
     expect(formatDate("2024-05-05T10:00:00")).toBe("Sun 5 May 2024");
+  });
+});
+
+describe("formatDateRange", () => {
+  it.each([
+    ["2025-03-10", "2025-03-16", "10–16 Mar 2025"],
+    ["2025-04-28", "2025-05-04", "28 Apr – 4 May 2025"],
+    ["2023-01-01", "2023-01-01", "Sun 1 Jan 2023"],
+  ])("formats %s to %s as %s", (from, to, expected) => {
+    expect(formatDateRange(from, to)).toBe(expected);
   });
 });

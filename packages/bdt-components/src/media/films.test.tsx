@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import type { FilmSummary } from "@tdee/types/src/bdt";
 import { films as filmsStore } from "../stores/films";
 import Films from "./films";
@@ -30,7 +30,7 @@ describe("Films content", () => {
   it("shows instructional text before selection", () => {
     const { container } = render(<Films />);
     expect(container).toHaveTextContent(
-      "Click a date to show films watched that day",
+      "Click a day or a week to show the films watched",
     );
   });
 
@@ -44,7 +44,7 @@ describe("Films content", () => {
       }),
     );
     expect(container).not.toHaveTextContent(
-      "Click a date to show films watched that day",
+      "Click a day or a week to show the films watched",
     );
     expect(container).toHaveTextContent("Film #1");
     expect(container).toHaveTextContent("Film #2");
@@ -79,6 +79,67 @@ describe("Films content", () => {
     expect(container.querySelector("h2")).toHaveTextContent(/^Sat 1 Jan 2022$/);
   });
 
+  it("heads a week with its first and last days", () => {
+    render(<Films />);
+    act(() =>
+      filmsStore.set({
+        selected: "2025-03-10",
+        until: "2025-03-16",
+        status: "loaded",
+        entries: mockFilms,
+      }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "10–16 Mar 2025" }),
+    ).toBeInTheDocument();
+  });
+
+  describe("when a selection loads", () => {
+    const scrollIntoView = vi.fn();
+    const headingAt = (top: number) =>
+      vi
+        .spyOn(Element.prototype, "getBoundingClientRect")
+        .mockReturnValue({ top } as DOMRect);
+    const load = (status: "loading" | "loaded") =>
+      act(() =>
+        filmsStore.set({ selected: "2022-01-01", status, entries: [] }),
+      );
+
+    beforeEach(() => {
+      scrollIntoView.mockReset();
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it("scrolls to films below the screen, once they're there", () => {
+      headingAt(window.innerHeight);
+      render(<Films />);
+
+      load("loading");
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      load("loaded");
+      expect(scrollIntoView).toHaveBeenCalledOnce();
+    });
+
+    it("stays put when the films are on screen", () => {
+      headingAt(window.innerHeight - 1);
+      render(<Films />);
+
+      load("loaded");
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("stays put on a page that opens with films already loaded", () => {
+      headingAt(window.innerHeight);
+      load("loaded");
+
+      render(<Films />);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+  });
+
   it("says the day is loading while its films are fetched", () => {
     const { container } = render(<Films />);
     act(() =>
@@ -99,7 +160,7 @@ describe("Films content", () => {
       filmsStore.set({ selected: "2022-01-01", status: "error", entries: [] }),
     );
     expect(container).toHaveTextContent(
-      "Couldn't load this day's films. Try again.",
+      "Couldn't load these films. Try again.",
     );
     expect(container).not.toHaveTextContent("No films watched");
   });

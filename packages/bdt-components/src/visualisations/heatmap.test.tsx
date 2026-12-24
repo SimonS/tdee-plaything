@@ -12,28 +12,29 @@ const renderHeatmap = () =>
     <Heatmap
       data={[{ day: "2025-01-01", value: 1 }]}
       currentYear={2026}
-      colour="var(--spot-podcasts-deep)"
+      spot="podcasts"
       noun={{ one: "listen", many: "listens" }}
       daySteps={steps}
       weekSteps={steps}
       onSelect={() => {}}
+      onSelectWeek={() => {}}
     />,
   );
 
 const day = (date: string) =>
   screen.getByRole("button", { name: `${date} 2026: 0 listens` });
 
-const week = (name: string) => screen.getByRole("img", { name });
+const week = (name: string) => screen.getByRole("button", { name });
 
 it("takes its colour and wording from its caller", () => {
   const { container } = renderHeatmap();
 
   expect(week("Week 1: 1 listen")).toBeInTheDocument();
-  expect(
-    (container.firstElementChild as HTMLElement).style.getPropertyValue(
-      "--heatmap-colour",
-    ),
-  ).toBe("var(--spot-podcasts-deep)");
+  const { style } = container.firstElementChild as HTMLElement;
+  expect(style.getPropertyValue("--heatmap-fill")).toBe("var(--spot-podcasts)");
+  expect(style.getPropertyValue("--heatmap-outline")).toBe(
+    "var(--spot-podcasts-deep)",
+  );
 });
 
 it("names the months along the current year", () => {

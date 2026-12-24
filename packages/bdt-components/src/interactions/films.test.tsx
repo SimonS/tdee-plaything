@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { films } from "../stores/films";
 import { stepFor } from "../visualisations/heatmap-year";
@@ -100,16 +100,13 @@ it("shows an older year as a mark a week, named with its number and total", () =
   renderCalendar();
 
   const weeks = within(year("2025: 3 films"));
-  expect(weeks.getAllByRole("img")).toHaveLength(53);
-  expect(weeks.getByRole("img", { name: "Week 11: 3 films" })).toHaveAttribute(
-    "data-counted",
-    "true",
-  );
-  expect(weeks.getByRole("img", { name: "Week 12: 0 films" })).toHaveAttribute(
-    "data-counted",
-    "false",
-  );
-  expect(weeks.queryByRole("button")).not.toBeInTheDocument();
+  expect(weeks.getAllByRole("button")).toHaveLength(53);
+  expect(
+    weeks.getByRole("button", { name: "Week 11: 3 films" }),
+  ).toHaveAttribute("data-counted", "true");
+  expect(
+    weeks.getByRole("button", { name: "Week 12: 0 films" }),
+  ).toHaveAttribute("data-counted", "false");
 });
 
 it("sizes each mark by its count", () => {
@@ -122,7 +119,7 @@ it("sizes each mark by its count", () => {
     markSizes(screen.getByRole("button", { name: "3 Jan 2026: 0 films" })),
   ).toEqual(["3", "2"]);
   expect(
-    markSizes(screen.getByRole("img", { name: "Week 11: 3 films" })),
+    markSizes(screen.getByRole("button", { name: "Week 11: 3 films" })),
   ).toEqual(["9", "10"]);
 });
 
@@ -146,7 +143,7 @@ it("opens an older year's days and folds them again with the mouse", async () =>
   await user.click(yearButton(2025));
 
   expect(yearButton(2025)).toHaveAttribute("aria-expanded", "false");
-  expect(within(year("2025: 3 films")).getAllByRole("img")).toHaveLength(53);
+  expect(within(year("2025: 3 films")).getAllByRole("button")).toHaveLength(53);
 });
 
 it.each(["{Enter}", " "])(
@@ -196,6 +193,46 @@ it.each(["{Enter}", " "])(
     expect(await screen.findByText("Film #1")).toBeInTheDocument();
   },
 );
+
+it.each([
+  ["the mouse", (user: UserEvent, week: HTMLElement) => user.click(week)],
+  [
+    "Enter",
+    (user: UserEvent, week: HTMLElement) => {
+      week.focus();
+      return user.keyboard("{Enter}");
+    },
+  ],
+])("shows a week's films in the day view with %s", async (_, activate) => {
+  const user = userEvent.setup();
+  renderWithDayView();
+
+  await activate(
+    user,
+    screen.getByRole("button", { name: "Week 11: 3 films" }),
+  );
+
+  expect(fetchMock.mock.calls).toEqual([
+    ["/films/day/2025-03-10.json"],
+    ["/films/day/2025-03-12.json"],
+  ]);
+  expect(await screen.findAllByText("Film #1")).toHaveLength(2);
+  expect(
+    screen.getByRole("heading", { name: "10–16 Mar 2025" }),
+  ).toBeInTheDocument();
+});
+
+it("says so when a week has no films", async () => {
+  const user = userEvent.setup();
+  renderWithDayView();
+
+  await user.click(
+    screen.getAllByRole("button", { name: "Week 12: 0 films" })[0]!,
+  );
+
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(await screen.findByText("No films watched")).toBeInTheDocument();
+});
 
 it("renders nothing when there are no films", () => {
   const { container } = render(

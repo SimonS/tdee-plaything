@@ -5,16 +5,16 @@ import {
   type ReactNode,
   useState,
 } from "react";
-import type { IsoDate } from "@tdee/types/src/bdt";
+import type { DayCount, IsoDate } from "@tdee/types/src/bdt";
+import { type Spot, deepSpotColour, spotColour } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
 import {
-  type DayCount,
   type Step,
   type YearDay,
   daysOfYear,
   stepFor,
   totalOf,
-  weekTotals,
+  weeksOf,
 } from "./heatmap-year";
 import {
   daily,
@@ -33,6 +33,7 @@ type Section = {
   daySteps: Step[];
   weekSteps: Step[];
   onSelect: (day: IsoDate) => void;
+  onSelectWeek: (days: DayCount[]) => void;
 };
 
 type Mark = {
@@ -40,7 +41,7 @@ type Mark = {
   count: number;
   step: Step;
   place: Record<`--${string}`, number>;
-  onSelect?: () => void;
+  onSelect: () => void;
 };
 
 const months = [
@@ -97,26 +98,26 @@ const Marks = ({
 
   return (
     <div role="group" aria-label={label} className={className} onKeyDown={move}>
-      {marks.map(({ name, count, step, place, onSelect }, i) => {
-        const shared = {
-          "aria-label": name,
-          className: mark,
-          "data-counted": count > 0,
-          "data-index": i,
-          onFocus: () => setReached(i),
-          style: {
-            ...place,
-            "--desktop": step.desktop,
-            "--phone": step.phone,
-          } as CSSProperties,
-          tabIndex: i === reached ? 0 : -1,
-        };
-        return onSelect ? (
-          <button key={name} type="button" onClick={onSelect} {...shared} />
-        ) : (
-          <span key={name} role="img" {...shared} />
-        );
-      })}
+      {marks.map(({ name, count, step, place, onSelect }, i) => (
+        <button
+          key={name}
+          type="button"
+          aria-label={name}
+          className={mark}
+          data-counted={count > 0}
+          data-index={i}
+          onClick={onSelect}
+          onFocus={() => setReached(i)}
+          style={
+            {
+              ...place,
+              "--desktop": step.desktop,
+              "--phone": step.phone,
+            } as CSSProperties
+          }
+          tabIndex={i === reached ? 0 : -1}
+        />
+      ))}
       {children}
     </div>
   );
@@ -171,12 +172,14 @@ const Weeks = ({
   days,
   noun,
   weekSteps,
+  onSelectWeek,
 }: { label: string; days: YearDay[] } & Section): JSX.Element => (
   <Marks
     label={label}
     className={weekly}
     sideways={1}
-    marks={weekTotals(days).map((count, i) => {
+    marks={weeksOf(days).map((week, i) => {
+      const count = totalOf(week);
       const quarter = Math.min(Math.floor(i / weeksInQuarter), 3);
       return {
         name: `Week ${i + 1}: ${counted(count, noun)}`,
@@ -186,6 +189,10 @@ const Weeks = ({
           "--quarter": quarter + 1,
           "--week-of-quarter": i - quarter * weeksInQuarter + 1,
         },
+        onSelect: () =>
+          onSelectWeek(
+            week.map(({ date, count: value }) => ({ day: date, value })),
+          ),
       };
     })}
   />
@@ -229,12 +236,12 @@ const Year = ({
 const Heatmap = ({
   data,
   currentYear,
-  colour,
+  spot,
   ...section
 }: {
   data: DayCount[];
   currentYear: number;
-  colour: string;
+  spot: Spot;
 } & Section): JSX.Element | null => {
   const first = data[0];
   if (!first) return null;
@@ -243,7 +250,12 @@ const Heatmap = ({
   return (
     <div
       className={heatmap}
-      style={{ "--heatmap-colour": colour } as CSSProperties}
+      style={
+        {
+          "--heatmap-fill": spotColour(spot),
+          "--heatmap-outline": deepSpotColour(spot),
+        } as CSSProperties
+      }
     >
       {Array.from({ length: currentYear - firstYear + 1 }, (_, i) => {
         const year = currentYear - i;

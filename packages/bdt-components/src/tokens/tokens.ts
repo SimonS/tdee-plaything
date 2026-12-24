@@ -3,6 +3,9 @@ export type Spot =
 
 export const spotColour = (spot: Spot): string => `var(--spot-${spot})`;
 
+export const deepSpotColour = (spot: Spot): string =>
+  `var(--spot-${spot}-deep)`;
+
 export const onSpotColour = (spot: Spot): string => `var(--spot-${spot}-on)`;
 
 const ink = "#0B0B0B";

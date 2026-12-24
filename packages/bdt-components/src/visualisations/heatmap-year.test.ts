@@ -1,4 +1,4 @@
-import { daysOfYear, stepFor, weekTotals } from "./heatmap-year";
+import { daysOfYear, stepFor, totalOf, weeksOf } from "./heatmap-year";
 
 const count = (day: string, value: number) => ({ day, value });
 
@@ -78,9 +78,9 @@ describe("daysOfYear", () => {
   });
 });
 
-describe("weekTotals", () => {
-  it("adds up each week's days", () => {
-    const totals = weekTotals(
+describe("weeksOf", () => {
+  it("splits a year into its weeks", () => {
+    const weeks = weeksOf(
       daysOfYear(2025, [
         count("2025-01-05", 1),
         count("2025-01-06", 2),
@@ -89,8 +89,17 @@ describe("weekTotals", () => {
       ]),
     );
 
-    expect(totals).toHaveLength(53);
-    expect(totals.slice(0, 3)).toEqual([1, 5, 0]);
-    expect(totals[52]).toBe(4);
+    expect(weeks).toHaveLength(53);
+    expect(weeks.slice(0, 3).map(totalOf)).toEqual([1, 5, 0]);
+    expect(weeks[1]?.map(({ date }) => date)).toEqual([
+      "2025-01-06",
+      "2025-01-07",
+      "2025-01-08",
+      "2025-01-09",
+      "2025-01-10",
+      "2025-01-11",
+      "2025-01-12",
+    ]);
+    expect(totalOf(weeks[52]!)).toBe(4);
   });
 });

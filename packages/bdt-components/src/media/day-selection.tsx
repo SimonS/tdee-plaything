@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from "react";
-import { formatDate } from "../dates/format-date";
+import { type JSX, type ReactNode, useEffect, useRef } from "react";
+import { formatDateRange } from "../dates/format-date";
 import type { ReadableAtom } from "nanostores";
 import { useStore } from "@nanostores/react";
 import type { DayEntries } from "../stores/day-entries";
@@ -29,13 +29,24 @@ function EntriesForDay<T>({
 }
 
 export function DaySelection<T>(props: DaySelectionProps<T>): JSX.Element {
-  const { selected } = useStore(props.store);
+  const selection = useStore(props.store);
+  const { selected, until } = selection;
+  const seen = useRef(selection);
+  const view = useRef<HTMLDivElement>(null);
 
-  if (selected === undefined) return <p>{props.prompt}</p>;
+  useEffect(() => {
+    if (selection === seen.current || selection.status === "loading") return;
+    seen.current = selection;
+    const element = view.current;
+    if (element && element.getBoundingClientRect().top >= window.innerHeight)
+      element.scrollIntoView();
+  }, [selection]);
+
+  if (!selected) return <p>{props.prompt}</p>;
 
   return (
-    <div className="stack selected-media">
-      <h2>{formatDate(selected)}</h2>
+    <div ref={view} className="stack selected-media">
+      <h2>{formatDateRange(selected, until ?? selected)}</h2>
       <EntriesForDay {...props} />
     </div>
   );

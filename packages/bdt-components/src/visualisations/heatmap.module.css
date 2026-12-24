@@ -43,13 +43,13 @@ button.yearLabel {
   aspect-ratio: 1;
   background: transparent;
   border: 0;
+  cursor: pointer;
   display: grid;
   min-width: 0;
   place-items: center;
 }
 
 .daily .mark {
-  cursor: pointer;
   grid-area: var(--weekday) / var(--week);
 }
 
@@ -61,7 +61,9 @@ button.yearLabel {
 }
 
 .mark[data-counted="true"]::before {
-  background: var(--heatmap-colour);
+  background: var(--heatmap-fill);
+  border: 1px solid var(--heatmap-outline);
+  box-sizing: border-box;
 }
 
 .mark:is(:hover, :focus)::after {

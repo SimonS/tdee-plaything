@@ -1,4 +1,5 @@
-import type { DayCount, Step } from "../visualisations/heatmap-year";
+import type { DayCount } from "@tdee/types/src/bdt";
+import type { Step } from "../visualisations/heatmap-year";
 import Heatmap from "../visualisations/heatmap";
 import { films } from "../stores/films";
 
@@ -27,11 +28,12 @@ const FilmCalendar = ({
   <Heatmap
     data={aggregated}
     currentYear={currentYear}
-    colour="var(--spot-films-deep)"
+    spot="films"
     noun={{ one: "film", many: "films" }}
     daySteps={daySteps}
     weekSteps={weekSteps}
     onSelect={films.select}
+    onSelectWeek={films.selectWeek}
   />
 );
 
