@@ -25,7 +25,7 @@ MYSQL_IMAGE=$(workflow_value image)
 IMAGE=bdt-phpunit:php$PHP_VERSION
 
 cleanup() {
-  docker rm -f "$DB" >/dev/null 2>&1 || true
+  docker rm -fv "$DB" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
 cleanup
