@@ -65,8 +65,8 @@ function bdt_register_exercise()
         '_raw_data_json' => [
             'type' => 'string',
             'description' => 'Full raw JSON response from the source API for this activity.',
-            'auth_callback' => function() {
-                return current_user_can( 'edit_posts' );
+            'auth_callback' => function () {
+                return current_user_can('edit_posts');
             }
         ],
     ];
@@ -93,14 +93,17 @@ function bdt_reject_duplicate_exercise($prepared_post, $request)
     $meta_data = $request->get_param('meta');
     $source_id = $meta_data['source_id'] ?? '';
 
-    if ($source_id !== '' && (new WP_Query([
-        'post_type' => 'bdt_exercise',
-        'post_status' => 'any',
-        'meta_key' => 'source_id',
-        'meta_value' => $source_id,
-        'fields' => 'ids',
-        'posts_per_page' => 1,
-    ]))->have_posts()) {
+    if (
+        $source_id !== ''
+        && (new WP_Query([
+            'post_type' => 'bdt_exercise',
+            'post_status' => 'any',
+            'meta_key' => 'source_id',
+            'meta_value' => $source_id,
+            'fields' => 'ids',
+            'posts_per_page' => 1,
+        ]))->have_posts()
+    ) {
         return new WP_Error('duplicate_exercise', 'Exercise already exists', array('status' => 409));
     }
 

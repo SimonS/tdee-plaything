@@ -1,10 +1,11 @@
 <?php
+
 namespace bdt;
 
 class Test_Exercise_Duplicates extends \WP_UnitTestCase
 {
-    const SOURCE_ID = '17954327092';
-    const OTHER_SOURCE_ID = '17954327093';
+    private const SOURCE_ID = '17954327092';
+    private const OTHER_SOURCE_ID = '17954327093';
 
     /**
      * @var \WP_REST_Server
@@ -19,7 +20,7 @@ class Test_Exercise_Duplicates extends \WP_UnitTestCase
         bdt_register_exercise();
 
         global $wp_rest_server;
-        $this->server = $wp_rest_server = new \WP_REST_Server;
+        $this->server = $wp_rest_server = new \WP_REST_Server();
         do_action('rest_api_init');
 
         wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));

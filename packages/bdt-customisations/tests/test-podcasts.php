@@ -1,10 +1,11 @@
 <?php
+
 namespace bdt;
 
 class Test_Podcast_Duplicates extends \WP_UnitTestCase
 {
-    const SOURCE_URL = 'https://example.com/episode-72.mp3';
-    const OTHER_SOURCE_URL = 'https://example.com/episode-73.mp3';
+    private const SOURCE_URL = 'https://example.com/episode-72.mp3';
+    private const OTHER_SOURCE_URL = 'https://example.com/episode-73.mp3';
 
     /**
      * @var \WP_REST_Server
@@ -19,7 +20,7 @@ class Test_Podcast_Duplicates extends \WP_UnitTestCase
         remove_action('rest_after_insert_bdt_podcast', 'new_podcast');
 
         global $wp_rest_server;
-        $this->server = $wp_rest_server = new \WP_REST_Server;
+        $this->server = $wp_rest_server = new \WP_REST_Server();
         do_action('rest_api_init');
 
         wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));

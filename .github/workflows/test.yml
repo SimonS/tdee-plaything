@@ -147,12 +147,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: packages/bdt-customisations/vendor
-          key: composer-${{ hashFiles('packages/bdt-customisations/composer.json') }}
+          key: composer-${{ hashFiles('packages/bdt-customisations/composer.lock') }}
           restore-keys: composer-
 
       - name: Install Composer dependencies
         working-directory: packages/bdt-customisations
         run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHP lint
+        working-directory: packages/bdt-customisations
+        run: ./vendor/bin/phpcs -q
 
       - name: Get cache week key
         id: cache-date

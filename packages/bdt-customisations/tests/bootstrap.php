@@ -1,9 +1,11 @@
 <?php
+
 /**
  * PHPUnit bootstrap file
  *
  * @package Bdt_Customisations
  */
+
 require_once 'vendor/yoast/phpunit-polyfills/phpunitpolyfills-autoload.php';
 require_once 'vendor/dms/phpunit-arraysubset-asserts/assertarraysubset-autoload.php';
 

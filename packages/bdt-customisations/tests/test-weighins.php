@@ -1,4 +1,5 @@
 <?php
+
 namespace bdt;
 
 class Test_Weighin_Filter extends \WP_UnitTestCase
@@ -18,7 +19,7 @@ class Test_Weighin_Filter extends \WP_UnitTestCase
 
         // Initiating the REST API.
         global $wp_rest_server;
-        $this->server = $wp_rest_server = new \WP_REST_Server;
+        $this->server = $wp_rest_server = new \WP_REST_Server();
         do_action('rest_api_init');
 
         $this->user_id = wp_insert_user([

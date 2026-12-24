@@ -1,4 +1,5 @@
 <?php
+
 namespace bdt;
 
 use DMS\PHPUnitExtensions\ArraySubset\Assert;
@@ -55,7 +56,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
         ]));
         $this->assertEquals(3, count(get_updated_feeds()));
     }
-    
+
     public function test_maps_to_correct_fields()
     {
         $film = get_updated_feeds()[0];
@@ -67,7 +68,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
             'filmYear' => '2012'
         ), $film);
     }
-    
+
     public function test_pulls_in_image()
     {
         $film = get_updated_feeds()[0];
@@ -75,7 +76,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
             'image' => 'https://a.ltrbxd.com/resized/film-poster/7/9/8/4/5/79845-nina-conti-her-master-s-voice-0-500-0-750-crop.jpg?k=32fa68989e',
         ), $film);
     }
-    
+
     public function test_pulls_in_review()
     {
         $film = get_updated_feeds()[1];
@@ -83,7 +84,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
             'review' => '<p>Lovely</p>',
         ), $film);
     }
-    
+
     public function test_preserves_formatting()
     {
         $film = get_updated_feeds()[2];
@@ -91,7 +92,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
             'review' => '<p>Separate</p><p>P</p><p>tags.</p>',
         ), $film);
     }
-    
+
     public function test_ignores_non_reviews()
     {
         $film = get_updated_feeds()[0];

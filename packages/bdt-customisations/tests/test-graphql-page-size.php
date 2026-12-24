@@ -2,6 +2,12 @@
 
 class GraphQLPageSizeTest extends \WP_UnitTestCase
 {
+    public function set_up()
+    {
+        parent::set_up();
+        \WPGraphQL::clear_schema();
+    }
+
     private function count_returned($connection, $first)
     {
         $result = graphql(['query' => "{ $connection(first: $first) { nodes { databaseId } } }"]);
