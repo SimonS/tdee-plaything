@@ -53,6 +53,7 @@ test("creates and wires up an overcast lambda", () => {
     FunctionName: "overcastLambda",
     MemorySize: 512,
     Runtime: DEPLOYED_RUNTIME,
+    Handler: "index.handler",
   });
 });
 
