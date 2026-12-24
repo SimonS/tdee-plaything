@@ -28,6 +28,7 @@ const seededFiles = [
   "packages/bdt-components/src/dates/published-date.tsx",
   "packages/bdt-components/src/test-support/vitest-setup.ts",
   "packages/bdt-components/src/media/films.module.css.d.ts",
+  "packages/bdt-astro/src/pages/films/day/[day].json.ts",
 ];
 
 const change = (...paths) => paths.forEach((path) => write(path, "changed\n"));
@@ -131,5 +132,49 @@ describe("mutation-reminder.sh", () => {
     change("packages/bdt-cdk/test/stack.test.ts");
 
     expect(runHook("pnpm test")).toBe("");
+  });
+
+  it("leaves deleted source files out of the mutate command", () => {
+    git("rm", "-q", "packages/bdt-cdk/lib/stack.ts");
+    change("packages/bdt-cdk/lambda/limits.ts");
+
+    const output = runHook("pnpm test");
+
+    expect(reminderFrom(output)).not.toContain("stack.ts");
+    expect(mutateCommandFrom(output)).toBe(
+      "pnpm mutate --mutate packages/bdt-cdk/lambda/limits.ts",
+    );
+  });
+
+  it("stays silent when the only changed source files were deleted", () => {
+    git("rm", "-q", "packages/bdt-cdk/lib/stack.ts");
+
+    expect(runHook("pnpm test")).toBe("");
+  });
+
+  it("stays silent when the source changes are those it last reminded about", () => {
+    change("packages/bdt-cdk/lambda/limits.ts");
+    runHook("pnpm test");
+
+    expect(runHook("pnpm test")).toBe("");
+  });
+
+  it("reminds again once a source file it named changes again", () => {
+    change("packages/bdt-cdk/lambda/limits.ts");
+    runHook("pnpm test");
+    write("packages/bdt-cdk/lambda/limits.ts", "changed again\n");
+
+    expect(reminderFrom(runHook("pnpm test"))).toContain(
+      "packages/bdt-cdk/lambda/limits.ts",
+    );
+  });
+
+  it("reminds again once a source file with brackets in its name changes again", () => {
+    const dayPage = "packages/bdt-astro/src/pages/films/day/[day].json.ts";
+    change(dayPage);
+    runHook("pnpm test");
+    write(dayPage, "changed again\n");
+
+    expect(reminderFrom(runHook("pnpm test"))).toContain(dayPage);
   });
 });
