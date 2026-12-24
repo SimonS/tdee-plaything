@@ -32,6 +32,8 @@ const seededFiles = [
   "scripts/netlify-ignore.js",
   "scripts/netlify-ignore.test.js",
   "scripts/mutation-gate.sh",
+  "packages/bdt-customisations/lib/register-films.php",
+  "packages/bdt-customisations/tests/test-films.php",
 ];
 
 const change = (...paths) => paths.forEach((path) => write(path, "changed\n"));
@@ -136,6 +138,54 @@ describe("mutation-reminder.sh", () => {
       );
     },
   );
+
+  it.each([
+    "packages/bdt-customisations/bin/test-docker.sh",
+    "cd packages/bdt-customisations && bin/test-docker.sh --filter test_films",
+  ])(
+    "asks for hand-made mutants of changed plugin source after %s",
+    (command) => {
+      change(
+        "packages/bdt-customisations/lib/register-films.php",
+        "packages/bdt-customisations/tests/test-films.php",
+      );
+
+      const reminder = reminderFrom(runHook(command));
+
+      expect(reminder).toContain(
+        "packages/bdt-customisations/lib/register-films.php",
+      );
+      expect(reminder).not.toContain("test-films.php");
+      expect(reminder).toContain("by hand");
+      expect(reminder).not.toContain("pnpm mutate");
+    },
+  );
+
+  it("keeps plugin source out of the mutate command", () => {
+    change(
+      "packages/bdt-customisations/lib/register-films.php",
+      "packages/wp-fetcher/src/getPosts.ts",
+    );
+
+    const output = runHook("pnpm test");
+
+    expect(reminderFrom(output)).toContain("by hand");
+    expect(mutateCommandFrom(output)).toBe(
+      "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+    );
+  });
+
+  it("asks for no hand-made mutants when no plugin source changed", () => {
+    change("packages/wp-fetcher/src/getPosts.ts");
+
+    expect(reminderFrom(runHook("pnpm test"))).not.toContain("by hand");
+  });
+
+  it("stays silent when only plugin tests changed", () => {
+    change("packages/bdt-customisations/tests/test-films.php");
+
+    expect(runHook("bin/test-docker.sh")).toBe("");
+  });
 
   it("leaves out the mutate command when only test support and type declarations changed", () => {
     change(
