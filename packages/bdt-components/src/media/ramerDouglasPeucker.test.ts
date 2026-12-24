@@ -102,4 +102,74 @@ describe("ramerDouglasPeucker", () => {
       [0, 2],
     ]);
   });
+
+  it("keeps the corner of an L-shaped route and drops the points along its arms", () => {
+    const points: LatLng[] = [
+      [0, 0],
+      [0, 1],
+      [0, 2],
+      [1, 2],
+      [2, 2],
+    ];
+    expect(ramerDouglasPeucker(points, 0.0001)).toEqual([
+      [0, 0],
+      [0, 2],
+      [2, 2],
+    ]);
+  });
+
+  it("drops the middle of a near-straight diagonal away from the origin", () => {
+    const points: LatLng[] = [
+      [51.5, -0.1],
+      [51.505, -0.09501],
+      [51.51, -0.09],
+    ];
+    expect(ramerDouglasPeucker(points, 0.0001)).toEqual([
+      [51.5, -0.1],
+      [51.51, -0.09],
+    ]);
+  });
+
+  it("collapses an out-and-back that barely leaves its start away from the origin", () => {
+    const points: LatLng[] = [
+      [51.5, -0.1],
+      [51.50001, -0.1],
+      [51.5, -0.1],
+    ];
+    expect(ramerDouglasPeucker(points, 0.0001)).toEqual([
+      [51.5, -0.1],
+      [51.5, -0.1],
+    ]);
+  });
+
+  it("keeps every bend before the farthest point of a zigzag", () => {
+    const points: LatLng[] = [
+      [0, 0],
+      [1, 1],
+      [2, 0],
+      [3, 3],
+      [4, 0],
+    ];
+    expect(ramerDouglasPeucker(points, 0.0001)).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 0],
+      [3, 3],
+      [4, 0],
+    ]);
+  });
+
+  it("splits at the first of two equally distant points", () => {
+    const points: LatLng[] = [
+      [0, 0],
+      [1, 1],
+      [2, 1],
+      [3, 0],
+    ];
+    expect(ramerDouglasPeucker(points, 0.5)).toEqual([
+      [0, 0],
+      [1, 1],
+      [3, 0],
+    ]);
+  });
 });
