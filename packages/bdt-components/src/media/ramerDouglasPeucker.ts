@@ -22,11 +22,13 @@ export const ramerDouglasPeucker = (
   points: LatLng[],
   epsilon: number,
 ): LatLng[] => {
+  // Stryker disable next-line EqualityOperator: two points come back as an equal copy
   if (points.length <= 2) return points;
   const start = points[0]!;
   const end = points[points.length - 1]!;
   let maxDist = 0;
   let maxIndex = 0;
+  // Stryker disable next-line EqualityOperator: the end point's distance from its own segment is rounding error
   for (let i = 1; i < points.length - 1; i++) {
     const dist = perpendicularDistance(points[i]!, start, end);
     if (dist > maxDist) {

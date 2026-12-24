@@ -23,6 +23,7 @@ const lineColours = {
 
 const WeightGraph = ({
   weighins,
+  // Stryker disable next-line BooleanLiteral: visual only (responsive sizing and animation)
   responsive = true,
   filter,
 }: {
@@ -33,12 +34,13 @@ const WeightGraph = ({
   if (weighins.length === 0) return <div>No data to display</div>;
 
   weighins.sort((a, b) =>
+    // Stryker disable next-line EqualityOperator: equal times have no order to keep
     new Date(a.weighinTime) < new Date(b.weighinTime) ? -1 : 1,
   );
 
   const defaultSelected: DateRange = {
-    from: filter?.from ? new Date(filter?.from) : undefined,
-    to: filter?.to ? new Date(filter?.to) : undefined,
+    from: filter?.from ? new Date(filter.from) : undefined,
+    to: filter?.to ? new Date(filter.to) : undefined,
   };
 
   type Filters = {
@@ -184,7 +186,9 @@ const WeightGraph = ({
             <XAxis
               dataKey="weighinTime"
               domain={[
+                // Stryker disable next-line LogicalOperator,StringLiteral: differs only when no weigh-in is in range
                 formatted[0]?.weighinTime ?? "dataMin",
+                // Stryker disable next-line ArithmeticOperator,LogicalOperator,StringLiteral: differs only when no weigh-in is in range
                 formatted[formatted.length - 1]?.weighinTime ?? "dataMax",
               ]}
               type="number"
@@ -199,18 +203,23 @@ const WeightGraph = ({
             />
             <YAxis
               type="number"
+              // Stryker disable next-line StringLiteral: visual only
               domain={["dataMin-0.1", "dataMax+0.1"]}
               tickFormatter={tickWeightFormatter}
               yAxisId="bfp"
               orientation="right"
             />
-            <Tooltip labelFormatter={(value) => formatDate(value as number)} />
+            <Tooltip
+              // Stryker disable next-line ArrowFunction: visual only
+              labelFormatter={(value) => formatDate(value as number)}
+            />
             <Legend />
             {filters.weight && (
               <Line
                 type="monotone"
                 dataKey="weight"
                 stroke={lineColours.weight}
+                // Stryker disable next-line ObjectLiteral: visual only
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 isAnimationActive={responsive}
@@ -223,9 +232,11 @@ const WeightGraph = ({
                 type="monotone"
                 dataKey="weightTrend"
                 stroke={lineColours.weightTrend}
+                // Stryker disable next-line ObjectLiteral: visual only
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 strokeDasharray="12 4"
+                // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
                 dot={formatted.length <= 31 ? { strokeDasharray: "" } : false}
                 isAnimationActive={responsive}
                 yAxisId="weight"
@@ -236,6 +247,7 @@ const WeightGraph = ({
                 type="monotone"
                 dataKey="bodyFatPercentage"
                 stroke={lineColours.bodyFatPercentage}
+                // Stryker disable next-line ObjectLiteral: visual only
                 activeDot={{ r: 8 }}
                 strokeWidth={2}
                 dot={formatted.length <= 31}

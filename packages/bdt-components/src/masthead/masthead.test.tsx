@@ -10,18 +10,27 @@ describe("Masthead", () => {
     expect(headings[0]?.tagName).toBe("H1");
   });
 
+  it("holds only its heading when given no lede or figure", () => {
+    const { container } = render(<Masthead title="Films" />);
+    const masthead = container.firstElementChild as HTMLElement;
+    expect(masthead.children).toHaveLength(1);
+    expect(masthead.firstElementChild?.tagName).toBe("H1");
+  });
+
   it("renders a lede on its own", () => {
-    const { getByText } = render(
+    const { container, getByText } = render(
       <Masthead title="Weigh ins" lede={<p>Down a little this week</p>} />,
     );
     expect(getByText("Down a little this week")).toBeInTheDocument();
+    expect(container.querySelector("header > div")?.children).toHaveLength(1);
   });
 
   it("renders a figure on its own", () => {
-    const { getByText } = render(
+    const { container, getByText } = render(
       <Masthead title="Weigh ins" figure={<span>82.4 kg</span>} />,
     );
     expect(getByText("82.4 kg")).toBeInTheDocument();
+    expect(container.querySelector("header > div")?.children).toHaveLength(1);
   });
 
   it("sets nothing on the spot when given no spot", () => {

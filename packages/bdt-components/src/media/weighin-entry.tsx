@@ -24,7 +24,10 @@ export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => {
             />
           </div>
         </div>
-        <div style={{ maxWidth: "154px" }} />
+        <div
+          // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+          style={{ maxWidth: "154px" }}
+        />
       </div>
     </article>
   );

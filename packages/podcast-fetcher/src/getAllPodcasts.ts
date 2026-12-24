@@ -36,6 +36,7 @@ export const getAllPodcasts = async () => {
 };
 
 const sortPodcasts = (podcasts: Podcast[]) => {
+  // Stryker disable next-line EqualityOperator: only listens at the same moment tie, and their order is unspecified
   podcasts.sort((a, b) => (a.listenDate < b.listenDate ? -1 : 1));
   return podcasts;
 };

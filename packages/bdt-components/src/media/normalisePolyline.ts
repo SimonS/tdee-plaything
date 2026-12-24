@@ -4,6 +4,7 @@ const VIEWBOX_SIZE = 100;
 const PADDING = 5;
 
 export const normalisePolyline = (points: LatLng[]): string => {
+  // Stryker disable next-line ConditionalExpression: an empty route maps to an empty string anyway
   if (points.length === 0) return "";
 
   const lats = points.map(([lat]) => lat);

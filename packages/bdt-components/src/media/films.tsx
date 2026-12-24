@@ -9,6 +9,7 @@ export const Films = (): JSX.Element => (
     prompt="Click a date to show films watched that day"
     empty="No films watched"
     failed="Couldn't load this day's films. Try again."
+    // Stryker disable next-line StringLiteral: React key; the list renders the same
     renderEntry={(film, i) => <FilmEntry key={`film-${i}`} film={film} />}
   />
 );

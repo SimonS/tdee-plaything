@@ -68,6 +68,15 @@ test("renders no tag links when post has no tags", () => {
   ).not.toBeInTheDocument();
 });
 
+test("renders no empty lists when post has neither categories nor tags", () => {
+  render(
+    <PostEntry
+      post={{ ...mockPost, categories: { nodes: [] }, tags: { nodes: [] } }}
+    />,
+  );
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});
+
 test("renders category links even when post has no tags", () => {
   render(<PostEntry post={{ ...mockPost, tags: { nodes: [] } }} />);
   expect(screen.getByRole("link", { name: "Tech" })).toBeInTheDocument();

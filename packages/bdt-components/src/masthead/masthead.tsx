@@ -23,6 +23,7 @@ export const Masthead = ({
 }: MastheadProps): JSX.Element => (
   <header
     className={
+      // Stryker disable next-line StringLiteral: visual only
       spot ? `${styles.masthead} ${styles.spotBlock}` : styles.masthead
     }
     style={spot ? spotColours(spot) : undefined}

@@ -13,6 +13,7 @@ const mealAt = (date: Date): Meal => {
 
 const useCurrentMeal = (): Meal | undefined => {
   const [meal, setMeal] = useState<Meal>();
+  // Stryker disable next-line ArrayDeclaration: a constant dependency runs the effect once, as none does
   useEffect(() => setMeal(mealAt(new Date())), []);
   return meal;
 };

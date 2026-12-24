@@ -77,6 +77,16 @@ describe("basic weight graph rendering", () => {
     return render(<WeightGraph weighins={weighins} responsive={false} />);
   };
 
+  const renderEveryLine = (count: number) => {
+    const weighins = generateWeighins(count).map((weighin) => ({
+      ...weighin,
+      weightTrend: weighin.weight,
+    }));
+    const view = render(<WeightGraph weighins={weighins} responsive={false} />);
+    fireEvent.click(view.getByLabelText("Bodyfat"));
+    return view;
+  };
+
   it("renders the graph", () => {
     const { container } = renderThreeDays();
 
@@ -98,15 +108,16 @@ describe("basic weight graph rendering", () => {
     expect(dots).toHaveLength(3);
   });
 
-  it("renders renders no dots if there are more than 31", () => {
-    const weighins = generateWeighins(32);
+  it("draws a dot for each of 31 weigh-ins on every line", () => {
+    const { container } = renderEveryLine(31);
 
-    const { container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
+    expect(getDots(container)).toHaveLength(31 * 3);
+  });
 
-    const dots = getDots(container);
-    expect(dots).toHaveLength(0);
+  it("draws no dots on any line for 32 weigh-ins", () => {
+    const { container } = renderEveryLine(32);
+
+    expect(getDots(container)).toHaveLength(0);
   });
 
   it("filters using from", () => {

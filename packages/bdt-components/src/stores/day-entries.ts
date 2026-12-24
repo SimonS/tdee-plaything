@@ -10,6 +10,7 @@ export type DayEntries<T> = {
 async function fetchEntries<T>(url: string): Promise<T[]> {
   const response = await fetch(url);
   if (response.status === 404) return [];
+  // Stryker disable next-line StringLiteral: response or error text
   if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   return response.json();
 }

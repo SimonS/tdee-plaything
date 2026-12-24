@@ -7,6 +7,13 @@ const fetchMock = stubFetch();
 
 const urlFor = (day: string) => `/things/day/${day}.json`;
 
+it("starts idle, with no day selected and no entries", () => {
+  const store = createDayStore<Entry>(urlFor);
+
+  expect(store.get()).toEqual({ status: "idle", entries: [] });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
 it("loads the selected day's entries from its file", async () => {
   fetchMock.mockReturnValue(respondWith(200, [{ title: "First" }]));
   const store = createDayStore<Entry>(urlFor);

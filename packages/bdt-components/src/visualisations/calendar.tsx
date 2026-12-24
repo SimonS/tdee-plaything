@@ -23,6 +23,7 @@ export const dayRange = (
 ): { from: string; to: string } | undefined => {
   const first = data[0];
   const last = data.at(-1);
+  // Stryker disable next-line LogicalOperator: first and last are both set or both unset
   return first && last ? { from: first.day, to: last.day } : undefined;
 };
 
@@ -31,6 +32,7 @@ const Calendar = ({
   from,
   to,
   shades,
+  // Stryker disable next-line BooleanLiteral: visual only (responsive sizing and animation)
   responsive = true,
   onClick,
 }: {
@@ -52,6 +54,7 @@ const Calendar = ({
     data,
     from,
     to,
+    // Stryker disable next-line ObjectLiteral: visual only
     margin: { top: 20, right: 0, bottom: 20, left: 20 },
     monthBorderColor: colours.ground,
     dayBorderWidth: 2,
