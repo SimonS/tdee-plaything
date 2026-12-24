@@ -18,7 +18,7 @@ const calculateTrends = (weighins: Weighin[]) =>
     );
 
     const window = weighins
-      .slice(i - 7 >= 0 ? i - 7 : 0, i + 1)
+      .slice(Math.max(i - 7, 0), i + 1)
       .filter((day) => new Date(day.weighinTime) >= sevenDaysAgo);
 
     const newAcc = [...acc];
