@@ -60,6 +60,9 @@ describe("FilmEntry", () => {
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Watched · Mon 15 Jan 2024$/,
     );
+    expect(screen.getByRole("paragraph").firstElementChild?.tagName).toBe(
+      "TIME",
+    );
   });
 
   it("shows the rating as squares", () => {

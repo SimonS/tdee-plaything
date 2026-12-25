@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { LifeLogEntry } from "./lifelog-entry";
 import type { Film, Podcast, Weighin } from "@tdee/types/src/bdt";
+import { colours } from "../tokens/tokens";
+import "../tokens/tokens.css";
 
 const film: Film = {
   watchedDate: "2024-01-15",
@@ -29,44 +31,66 @@ const weighin: Weighin = {
   bodyFatPercentage: 20,
 };
 
-describe("LifeLogEntry type dispatch", () => {
-  it("renders FilmEntry for a Film entry", () => {
-    const { container } = render(<LifeLogEntry entry={film} />);
-    expect(screen.getByRole("paragraph")).toHaveTextContent(
-      /^Watched · Mon 15 Jan 2024$/,
-    );
-    expect(container).toHaveTextContent("Test Film");
+const square = () =>
+  screen.getByRole("paragraph").querySelector("[aria-hidden=true]");
+
+describe("LifeLogEntry", () => {
+  it("credits a film as watched, with the films square and no date", () => {
+    render(<LifeLogEntry entry={film} />);
+
+    expect(screen.getByRole("paragraph")).toHaveTextContent(/^Watched$/);
+    expect(square()).toHaveStyle({ backgroundColor: colours.spotFilms });
   });
 
   it("links to a film's review when it has one", () => {
-    const { container } = render(<LifeLogEntry entry={film} />);
-    expect(container).toHaveTextContent("I wrote some thoughts on Letterboxd");
+    render(<LifeLogEntry entry={film} />);
+
+    expect(
+      screen.getByRole("link", { name: "I wrote some thoughts on Letterboxd" }),
+    ).toHaveAttribute("href", "https://letterboxd.com");
   });
 
-  it("renders PodcastEntry for a Podcast entry", () => {
-    const { container } = render(<LifeLogEntry entry={podcast} />);
+  it("credits a podcast as listened to, with the podcasts square and no date", () => {
+    render(<LifeLogEntry entry={podcast} />);
+
     expect(screen.getByRole("paragraph")).toHaveTextContent(
-      /^Listened · Mon 15 Jan 2024 · Test Podcast$/,
+      /^Listened · Test Podcast$/,
     );
-    expect(container).toHaveTextContent("Test Episode");
+    expect(square()).toHaveStyle({ backgroundColor: colours.spotPodcasts });
   });
 
-  it("renders WeighinEntry for a Weighin entry", () => {
-    const { container } = render(<LifeLogEntry entry={weighin} />);
-    expect(container).toHaveTextContent("Weighed in at 80 kg");
+  it("credits a weigh-in as weighed, with the weigh-ins square and no date", () => {
+    render(<LifeLogEntry entry={weighin} />);
+
     expect(screen.getByRole("paragraph")).toHaveTextContent(
-      /^Mon 15 Jan 2024 · 20% body fat$/,
+      /^Weighed · 20% body fat$/,
     );
+    expect(square()).toHaveStyle({ backgroundColor: colours.spotWeighIns });
   });
 
-  it("leaves out a date that doesn't parse", () => {
-    render(<LifeLogEntry entry={{ ...weighin, weighinTime: "" }} />);
-    expect(screen.getByRole("paragraph")).toHaveTextContent(/^20% body fat$/);
+  it.each([
+    ["Test Film 2024", film],
+    ["Test Episode", podcast],
+    ["Weighed in at 80 kg", weighin],
+  ])("titles %s one level below its day's heading", (title, entry) => {
+    render(<LifeLogEntry entry={entry} />);
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: title }),
+    ).toBeInTheDocument();
   });
 
-  it.each([film, podcast, weighin])("labels no metadata in bold", (entry) => {
-    const { container } = render(<LifeLogEntry entry={entry} />);
-    expect(container.querySelector("dl")).toBeNull();
+  it("shows a weigh-in's weight on a decorative tile in the weigh-ins spot", () => {
+    render(<LifeLogEntry entry={weighin} />);
+    const tile = screen.getByText("80").parentElement;
+
+    expect(tile).toHaveTextContent(/^80KG$/);
+    expect(tile).toHaveAttribute("aria-hidden", "true");
+    expect(tile).toHaveStyle({
+      width: "112px",
+      aspectRatio: "1",
+      backgroundColor: colours.spotWeighIns,
+    });
   });
 
   it("throws error for unrecognised entry type", () => {

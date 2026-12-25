@@ -75,6 +75,10 @@ export interface Weighin {
   bodyFatPercentage: number;
 }
 
+export type LifelogEntry = Weighin | Film | Podcast;
+
+export type LifelogItem = { day: IsoDate; entry: LifelogEntry };
+
 export type CalculatedWeighin = Weighin & { weightTrend: number };
 
 export type PostDate =

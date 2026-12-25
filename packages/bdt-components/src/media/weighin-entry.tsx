@@ -1,34 +1,34 @@
 import type { JSX } from "react";
-import { Credits } from "../credits/credits";
-import { dateCredit } from "../dates/published-date";
 import type { Weighin } from "@tdee/types/src/bdt";
+import { credits } from "../typography/credits.module.css";
+import { EntryText } from "./entry-text";
+import {
+  entry,
+  picture,
+  squarePicture,
+  textTitle,
+  tile,
+  tileFigure,
+} from "./media-entry.module.css";
 
 interface WeighinProps {
   weighin: Weighin;
 }
 
-export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => {
-  return (
-    <article className="sidebar right">
-      <div>
-        <div>
-          <div className="h-entry stack compressed">
-            <header>
-              <h2>Weighed in at {weighin.weight} kg</h2>
-            </header>
-            <Credits
-              items={[
-                dateCredit(weighin.weighinTime),
-                `${weighin.bodyFatPercentage}% body fat`,
-              ]}
-            />
-          </div>
-        </div>
-        <div
-          // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
-          style={{ maxWidth: "154px" }}
-        />
-      </div>
-    </article>
-  );
-};
+export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => (
+  <article className={entry}>
+    <div className={`${picture} ${squarePicture} ${tile}`} aria-hidden="true">
+      <span className={tileFigure}>{weighin.weight}</span>
+      <span className={credits}>KG</span>
+    </div>
+    <EntryText
+      title={`Weighed in at ${weighin.weight} kg`}
+      titleStyle={textTitle}
+      spot="weigh-ins"
+      type="Weighed"
+      date={weighin.weighinTime}
+      underDay
+      credits={[`${weighin.bodyFatPercentage}% body fat`]}
+    />
+  </article>
+);
