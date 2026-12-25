@@ -33,7 +33,7 @@ An example film query might look like:
 
 ## Private podcast feeds
 
-A listen is private when its feed is listed under Settings > Reading > Private podcast feeds, or when its feed URL or title looks like a subscriber's own (`bdt_is_private_podcast` has the rules). GraphQL's `isPrivate` and REST's `is_private` say so. Readers who can't edit a private listen get its feed's name and none of its links.
+A listen is private when its feed is listed under Settings > Reading > Private podcast feeds, or when its feed URL or title looks like a subscriber's own (`bdt_is_private_podcast` has the rules). GraphQL's `isPrivate` and REST's `is_private` say so. GraphQL gives everyone a private listen's feed name and none of its links. So does REST, except to users who can edit the listen, who get what's stored.
 
 ## Building
 

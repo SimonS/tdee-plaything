@@ -115,6 +115,26 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
         $this->assertStringNotContainsString('podcast.rss', $logged);
     }
 
+    public function test_logs_a_failed_fetch_without_the_end_of_a_feed_url_with_a_space()
+    {
+        add_filter('pre_http_request', fn() => [
+            'headers' => ['content-type' => 'application/rss+xml'],
+            'body' => '<rss><channel>',
+            'response' => ['code' => 200, 'message' => ''],
+            'cookies' => [],
+            'filename' => null,
+        ]);
+        $id = self::factory()->post->create([
+            'post_type' => 'bdt_podcast',
+            'meta_input' => ['feed_url' => 'https://feeds.example.com/private/made-up token'],
+        ]);
+
+        [, $logged] = $this->capture_error_log(fn() => $this->update_listen($id));
+
+        $this->assertStringContainsString('is invalid XML', $logged);
+        $this->assertStringNotContainsString('token', $logged);
+    }
+
     public function test_restores_error_reporting_after_a_fetch()
     {
         $this->fail_feed_fetch();

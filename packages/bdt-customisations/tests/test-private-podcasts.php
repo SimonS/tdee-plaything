@@ -218,7 +218,7 @@ class Test_Private_Podcasts extends \WP_UnitTestCase
         $this->assertArrayNotHasKey('meta', $this->rest_listen($this->create_private_listen(), ['context' => 'embed']));
     }
 
-    public function test_a_user_who_can_edit_a_private_listen_gets_the_stored_values()
+    public function test_a_user_who_can_edit_a_private_listen_gets_the_stored_values_from_rest()
     {
         $id = $this->create_private_listen();
         $this->sign_in_as('editor');
@@ -229,7 +229,21 @@ class Test_Private_Podcasts extends \WP_UnitTestCase
         foreach (array_keys(self::LISTEN) as $key) {
             $this->assertSame(get_post_meta($id, $key, true), $rest['meta'][$key]);
         }
-        $this->assertSame(get_post_meta($id, 'feed_url', true), $this->graphql_listen($id)['feedURL']);
+    }
+
+    public function test_graphql_hides_a_private_listens_links_from_a_user_who_can_edit_it()
+    {
+        $id = $this->create_private_listen();
+        $this->sign_in_as('administrator');
+
+        $this->assertSame([
+            'isPrivate' => true,
+            'feedTitle' => 'Some Show & Tell',
+            'overcastURL' => null,
+            'sourceURL' => null,
+            'episodeURL' => null,
+            'feedURL' => null,
+        ], $this->graphql_listen($id));
     }
 
     public function test_a_reader_can_ask_for_is_private_alone()
@@ -278,6 +292,30 @@ class Test_Private_Podcasts extends \WP_UnitTestCase
         $this->assertStringContainsString('name="bdt_private_podcast_feeds"', $html);
         $this->assertStringContainsString("https://feeds.example.com/one\n&lt;/textarea&gt;</textarea>", $html);
         $this->assertStringContainsString('next build', $html);
+    }
+
+    public function roles()
+    {
+        return [
+            'an administrator' => ['administrator', true],
+            'an editor' => ['editor', false],
+            'an author' => ['author', false],
+            'a subscriber' => ['subscriber', false],
+            'logged out' => ['', false],
+        ];
+    }
+
+    /**
+     * @dataProvider roles
+     */
+    public function test_only_an_administrator_has_the_reading_settings_capability($role, $allowed)
+    {
+        $this->render_settings();
+        $this->sign_in_as($role);
+
+        $capability = apply_filters('option_page_capability_reading', 'manage_options');
+
+        $this->assertSame($allowed, current_user_can($capability));
     }
 
     public function test_the_list_is_saved_with_the_reading_settings_and_kept_out_of_the_apis()

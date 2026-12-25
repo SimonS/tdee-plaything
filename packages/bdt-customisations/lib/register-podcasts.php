@@ -219,7 +219,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Direct link to the episode MP3'),
         'resolve' => function ($post) {
-            return bdt_podcast_link($post->ID, 'source_url');
+            return bdt_public_podcast_link($post->ID, 'source_url');
         },
     ]);
 
@@ -227,7 +227,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Link to the overcast enclosure for an episode'),
         'resolve' => function ($post) {
-            return bdt_podcast_link($post->ID, 'overcast_url');
+            return bdt_public_podcast_link($post->ID, 'overcast_url');
         },
     ]);
 
@@ -235,7 +235,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Link to the URL as listed for that episode'),
         'resolve' => function ($post) {
-            return bdt_podcast_link($post->ID, 'url');
+            return bdt_public_podcast_link($post->ID, 'url');
         },
     ]);
 
@@ -251,7 +251,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Podcast RSS feed URL'),
         'resolve' => function ($post) {
-            return bdt_podcast_link($post->ID, 'feed_url');
+            return bdt_public_podcast_link($post->ID, 'feed_url');
         },
     ]);
 
@@ -259,7 +259,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Title of podcast this episode is from'),
         'resolve' => function ($post) {
-            return bdt_decode_entities(bdt_podcast_feed_title($post->ID));
+            return bdt_decode_entities(bdt_public_podcast_feed_title($post->ID));
         },
     ]);
 

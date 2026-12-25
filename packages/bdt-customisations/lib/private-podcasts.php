@@ -1,5 +1,7 @@
 <?php
 
+const BDT_PRIVATE_FEED_MARKER = '(private feed for';
+
 function bdt_normalise_feed_url($feed_url)
 {
     return rtrim(preg_replace('#^https?://#i', '', trim($feed_url)), '/');
@@ -16,7 +18,7 @@ function bdt_is_private_podcast($feed_url, $feed_title)
 {
     return str_contains($feed_url, '?')
         || str_contains((string) wp_parse_url($feed_url, PHP_URL_PATH), '/private/')
-        || str_contains($feed_title, '(private feed for')
+        || str_contains($feed_title, BDT_PRIVATE_FEED_MARKER)
         || in_array(bdt_normalise_feed_url($feed_url), bdt_private_podcast_feeds(), true);
 }
 
@@ -28,23 +30,16 @@ function bdt_is_private_listen($post_id)
     );
 }
 
-function bdt_hides_podcast_links($post_id)
+function bdt_public_podcast_link($post_id, $meta_key)
 {
-    return bdt_is_private_listen($post_id) && !current_user_can('edit_post', $post_id);
+    return bdt_is_private_listen($post_id) ? null : get_post_meta($post_id, $meta_key, true);
 }
 
-function bdt_podcast_link($post_id, $meta_key)
-{
-    return bdt_hides_podcast_links($post_id) ? null : get_post_meta($post_id, $meta_key, true);
-}
-
-function bdt_podcast_feed_title($post_id)
+function bdt_public_podcast_feed_title($post_id)
 {
     $feed_title = get_post_meta($post_id, 'feed_title', true);
 
-    return bdt_hides_podcast_links($post_id)
-        ? preg_replace('/\s*\(private feed for.*/s', '', $feed_title)
-        : $feed_title;
+    return rtrim(explode(BDT_PRIVATE_FEED_MARKER, $feed_title, 2)[0]);
 }
 
 add_action('rest_api_init', function () {
@@ -63,14 +58,18 @@ add_action('rest_api_init', function () {
 add_filter('rest_prepare_bdt_podcast', function ($response, $post) {
     $data = $response->get_data();
 
-    if (!isset($data['meta']) || !bdt_hides_podcast_links($post->ID)) {
+    if (
+        !isset($data['meta'])
+        || !bdt_is_private_listen($post->ID)
+        || current_user_can('edit_post', $post->ID)
+    ) {
         return $response;
     }
 
     foreach (['overcast_url', 'source_url', 'url', 'feed_url'] as $meta_key) {
         $data['meta'][$meta_key] = '';
     }
-    $data['meta']['feed_title'] = bdt_podcast_feed_title($post->ID);
+    $data['meta']['feed_title'] = bdt_public_podcast_feed_title($post->ID);
     $response->set_data($data);
 
     return $response;
