@@ -129,3 +129,77 @@ it("ends on the second day when the first day's request fails after it", async (
     entries: [{ title: "Second" }],
   });
 });
+
+describe("selectWeek", () => {
+  const week = [
+    { day: "2022-01-03", value: 0 },
+    { day: "2022-01-04", value: 1 },
+    { day: "2022-01-05", value: 0 },
+    { day: "2022-01-06", value: 2 },
+    { day: "2022-01-09", value: 0 },
+  ];
+
+  it("loads the entries of the week's counted days, in date order", async () => {
+    const slow = deferred();
+    fetchMock
+      .mockReturnValueOnce(slow.promise)
+      .mockReturnValueOnce(respondWith(200, [{ title: "B" }, { title: "C" }]));
+    const store = createDayStore<Entry>(urlFor);
+
+    const loading = store.selectWeek(week);
+    expect(store.get()).toEqual({
+      selected: "2022-01-03",
+      until: "2022-01-09",
+      status: "loading",
+      entries: [],
+    });
+    slow.resolve(await respondWith(200, [{ title: "A" }]));
+    await loading;
+
+    expect(fetchMock.mock.calls).toEqual([
+      ["/things/day/2022-01-04.json"],
+      ["/things/day/2022-01-06.json"],
+    ]);
+    expect(store.get()).toEqual({
+      selected: "2022-01-03",
+      until: "2022-01-09",
+      status: "loaded",
+      entries: [{ title: "A" }, { title: "B" }, { title: "C" }],
+    });
+  });
+
+  it("reports an error when any of its days fails", async () => {
+    fetchMock
+      .mockReturnValueOnce(respondWith(200, [{ title: "A" }]))
+      .mockReturnValueOnce(respondWith(500));
+    const store = createDayStore<Entry>(urlFor);
+
+    await store.selectWeek(week);
+
+    expect(store.get()).toEqual({
+      selected: "2022-01-03",
+      until: "2022-01-09",
+      status: "error",
+      entries: [],
+    });
+  });
+
+  it("ends on a day selected after the week it starts", async () => {
+    const slow = deferred();
+    fetchMock
+      .mockReturnValueOnce(slow.promise)
+      .mockReturnValue(respondWith(200, [{ title: "Day" }]));
+    const store = createDayStore<Entry>(urlFor);
+
+    const first = store.selectWeek(week);
+    await store.select("2022-01-03");
+    slow.resolve(await respondWith(200, [{ title: "Week" }]));
+    await first;
+
+    expect(store.get()).toEqual({
+      selected: "2022-01-03",
+      status: "loaded",
+      entries: [{ title: "Day" }],
+    });
+  });
+});

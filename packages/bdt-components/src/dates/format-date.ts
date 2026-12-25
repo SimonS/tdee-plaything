@@ -1,3 +1,5 @@
+import type { IsoDate } from "@tdee/types/src/bdt";
+
 const enGB = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
   day: "numeric",
@@ -11,4 +13,13 @@ export const formatDate = (date: Date | string | number): string => {
     // Stryker disable next-line OptionalChaining,StringLiteral: Intl always gives every part
     parts.find((p) => p.type === type)?.value ?? "";
   return `${part("weekday")} ${part("day")} ${part("month").slice(0, 3)} ${part("year")}`;
+};
+
+export const formatDateRange = (from: IsoDate, to: IsoDate): string => {
+  if (from === to) return formatDate(from);
+  const [, firstDay, firstMonth] = formatDate(from).split(" ");
+  const [, lastDay, lastMonth, year] = formatDate(to).split(" ");
+  return firstMonth === lastMonth
+    ? `${firstDay}–${lastDay} ${lastMonth} ${year}`
+    : `${firstDay} ${firstMonth} – ${lastDay} ${lastMonth} ${year}`;
 };

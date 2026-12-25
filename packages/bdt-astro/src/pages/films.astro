@@ -26,7 +26,11 @@ const data = aggregateFilms(groupFilmsByDate(allFilms));
         href="https://letterboxd.com/simonscarfe/">Letterboxd</a
       >.
     </p>
-    <FilmCalendar client:only aggregated={data} />
+    <FilmCalendar
+      client:load
+      aggregated={data}
+      currentYear={new Date().getFullYear()}
+    />
 
     <Films client:load />
     <p>

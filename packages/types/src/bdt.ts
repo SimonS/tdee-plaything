@@ -33,6 +33,8 @@ export type FilmSummary = Pick<
 
 export type IsoDate = string;
 
+export type DayCount = { day: IsoDate; value: number };
+
 export type Day<T> = { day: IsoDate; entries: T[] };
 
 export interface WPPage {

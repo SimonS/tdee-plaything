@@ -1,0 +1,173 @@
+.heatmap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.year {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.yearLabel {
+  flex: 0 0 6rem;
+  font-family: var(--face-display);
+  font-size: var(--type-headline);
+  line-height: 0.85;
+}
+
+button.yearLabel {
+  border: 0;
+  cursor: pointer;
+  min-height: 44px;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.year[data-current="true"] > button,
+.year[data-current="true"] > .weekly {
+  display: none;
+}
+
+.daily,
+.weekly {
+  --cell: 14;
+  display: grid;
+  flex: 1 1 36rem;
+  gap: 3px;
+  grid-template-columns: repeat(53, minmax(0, 14px));
+  min-width: 0;
+  position: relative;
+}
+
+.mark {
+  aspect-ratio: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+}
+
+.daily .mark {
+  grid-area: var(--weekday) / var(--week);
+}
+
+.mark::before {
+  aspect-ratio: 1;
+  background: var(--muted);
+  content: "";
+  width: calc(100% * var(--desktop) / var(--cell));
+}
+
+.mark[data-counted="true"]::before {
+  background: var(--heatmap-fill);
+  border: 1px solid var(--heatmap-outline);
+  box-sizing: border-box;
+}
+
+.mark:is(:hover, :focus)::after {
+  background: var(--ground);
+  content: attr(aria-label);
+  font-size: var(--credits-size);
+  font-weight: 700;
+  inset: 100% 0 auto;
+  justify-self: stretch;
+  line-height: 1.75rem;
+  pointer-events: none;
+  position: absolute;
+  text-align: left;
+}
+
+.mark:hover::after {
+  z-index: 1;
+}
+
+.daily [data-month],
+.monthRest {
+  color: var(--muted);
+}
+
+.daily [data-month] {
+  grid-area: 8 / var(--week) / auto / span 4;
+  padding-top: 7px;
+}
+
+@media (max-width: 599px) {
+  .year {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .year[data-current="true"] > span {
+    display: none;
+  }
+
+  .year[data-current="true"] > button {
+    display: block;
+  }
+
+  .year[data-current="true"] > .weekly {
+    display: grid;
+  }
+
+  .year[data-open="false"] > .daily {
+    display: none;
+  }
+
+  .yearLabel {
+    align-self: flex-start;
+    flex-basis: auto;
+  }
+
+  .daily,
+  .weekly {
+    flex: none;
+  }
+
+  .daily {
+    --cell: 9;
+    align-items: center;
+    gap: 1px;
+    grid-template-columns: 17px repeat(31, minmax(0, 9px));
+  }
+
+  .weekly {
+    --cell: 18;
+    gap: 6px;
+    grid-template-columns: repeat(14, minmax(0, 18px));
+  }
+
+  .mark::before {
+    width: calc(100% * var(--phone) / var(--cell));
+  }
+
+  .daily .mark[data-counted="false"]::before {
+    content: none;
+  }
+
+  .daily .mark {
+    grid-area: var(--month) / calc(var(--day) + 1);
+  }
+
+  .weekly .mark {
+    grid-area: var(--quarter) / var(--week-of-quarter);
+  }
+
+  .daily [data-month] {
+    font-size: 0.625rem;
+    grid-area: var(--month) / 1;
+    line-height: 9px;
+    padding-top: 0;
+  }
+
+  .monthRest {
+    display: none;
+  }
+}

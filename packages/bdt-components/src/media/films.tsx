@@ -6,9 +6,9 @@ import { films } from "../stores/films";
 export const Films = (): JSX.Element => (
   <DaySelection
     store={films}
-    prompt="Click a date to show films watched that day"
+    prompt="Click a day or a week to show the films watched"
     empty="No films watched"
-    failed="Couldn't load this day's films. Try again."
+    failed="Couldn't load these films. Try again."
     // Stryker disable next-line StringLiteral: React key; the list renders the same
     renderEntry={(film, i) => <FilmEntry key={`film-${i}`} film={film} />}
   />
