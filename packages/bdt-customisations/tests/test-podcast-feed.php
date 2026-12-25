@@ -75,7 +75,76 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
         $this->assertSame('', get_post_meta($id, 'feed_title', true));
         $this->assertSame('', get_post_meta($id, 'feed_image', true));
         $this->assertStringContainsString("bdt_podcast $id", $logged);
-        $this->assertStringContainsString(self::FEED_URL, $logged);
+        $this->assertStringContainsString('cURL error 28: Operation timed out', $logged);
+        $this->assertStringNotContainsString('feeds.example.com', $logged);
+    }
+
+    public function failed_responses()
+    {
+        $response = fn($code, $body, $type = 'text/html') => [
+            'headers' => ['content-type' => $type],
+            'body' => $body,
+            'response' => ['code' => $code, 'message' => ''],
+            'cookies' => [],
+            'filename' => null,
+        ];
+
+        return [
+            'an unresolved host' => [
+                new \WP_Error('http_request_failed', 'cURL error 6: Could not resolve host: Feeds.example.com'),
+                'Could not resolve host: [feed host]',
+            ],
+            'a page that is not a feed' => [$response(200, '<html><body>Sign in</body></html>'), 'A feed could not be found at'],
+            'a broken feed' => [$response(200, '<rss><channel>', 'application/rss+xml'), 'is invalid XML'],
+            'an error status' => [$response(404, 'Not found'), '404'],
+        ];
+    }
+
+    /**
+     * @dataProvider failed_responses
+     */
+    public function test_logs_a_failed_fetch_without_the_feeds_url($response, $expected)
+    {
+        $this->serve_feed($response);
+
+        [$listen, $logged] = $this->capture_error_log(fn() => $this->post_listen());
+
+        $this->assertStringContainsString("bdt_podcast {$listen->get_data()['id']}: ", $logged);
+        $this->assertStringContainsString($expected, $logged);
+        $this->assertStringNotContainsStringIgnoringCase('feeds.example.com', $logged);
+        $this->assertStringNotContainsString('podcast.rss', $logged);
+    }
+
+    public function test_logs_a_failed_fetch_without_the_end_of_a_feed_url_with_a_space()
+    {
+        add_filter('pre_http_request', fn() => [
+            'headers' => ['content-type' => 'application/rss+xml'],
+            'body' => '<rss><channel>',
+            'response' => ['code' => 200, 'message' => ''],
+            'cookies' => [],
+            'filename' => null,
+        ]);
+        $id = self::factory()->post->create([
+            'post_type' => 'bdt_podcast',
+            'meta_input' => ['feed_url' => 'https://feeds.example.com/private/made-up token'],
+        ]);
+
+        [, $logged] = $this->capture_error_log(fn() => $this->update_listen($id));
+
+        $this->assertStringContainsString('is invalid XML', $logged);
+        $this->assertStringNotContainsString('token', $logged);
+    }
+
+    public function test_restores_error_reporting_after_a_fetch()
+    {
+        $this->fail_feed_fetch();
+        $before = error_reporting();
+        error_reporting(E_ALL);
+
+        $this->capture_error_log(fn() => $this->post_listen());
+
+        $after = error_reporting($before);
+        $this->assertSame(E_ALL, $after);
     }
 
     public function test_updates_a_listen_whose_feed_cannot_be_fetched()
