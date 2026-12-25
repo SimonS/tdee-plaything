@@ -23,7 +23,6 @@ type ControlProps = {
 const Control = ({ pressed, onPress, children }: ControlProps) => (
   <button
     type="button"
-    // Stryker disable next-line StringLiteral: visual only
     className={`${credits} ${control}`}
     aria-pressed={pressed}
     onClick={onPress}

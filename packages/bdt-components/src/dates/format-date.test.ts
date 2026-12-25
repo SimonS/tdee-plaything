@@ -1,4 +1,9 @@
-import { formatDate, formatDateRange } from "./format-date";
+import {
+  dayAndMonth,
+  formatDate,
+  formatDateRange,
+  monthAndYear,
+} from "./format-date";
 
 describe("formatDate", () => {
   it.each([
@@ -34,5 +39,17 @@ describe("formatDateRange", () => {
     ["2023-01-01", "2023-01-01", "Sun 1 Jan 2023"],
   ])("formats %s to %s as %s", (from, to, expected) => {
     expect(formatDateRange(from, to)).toBe(expected);
+  });
+});
+
+describe("parts of a date", () => {
+  const date = new Date(2026, 8, 5);
+
+  it("dayAndMonth leaves out the weekday and year", () => {
+    expect(dayAndMonth(date)).toBe("5 Sep");
+  });
+
+  it("monthAndYear leaves out the weekday and day", () => {
+    expect(monthAndYear(date)).toBe("Sep 2026");
   });
 });

@@ -1,19 +1,12 @@
-import React from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
 import WeightGraph from "./weight-graph";
 import { colours } from "../tokens/tokens";
 
 vi.mock("recharts", async (importOriginal) => {
-  const OriginalModule = await importOriginal<typeof import("recharts")>();
-  return {
-    ...OriginalModule,
-    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-      <OriginalModule.ResponsiveContainer width={400} aspect={1}>
-        {children}
-      </OriginalModule.ResponsiveContainer>
-    ),
-  };
+  const { withFixedSizeChart } =
+    await import("../test-support/fixed-size-chart");
+  return withFixedSizeChart(await importOriginal<typeof import("recharts")>());
 });
 
 const daily = (count: number, from = new Date(2020, 0, 1, 8)) =>

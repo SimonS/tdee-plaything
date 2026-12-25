@@ -2,74 +2,99 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
 import WeighIns from "./weigh-ins";
+import { asDomColour } from "../test-support/as-dom-colour";
 import { renderOnPhone } from "../test-support/phone";
+import { colours } from "../tokens/tokens";
+import "../tokens/tokens.css";
 
-const graph = vi.hoisted(() => vi.fn((_props: unknown) => null));
-vi.mock("../visualisations/weight-graph", () => ({ default: graph }));
+vi.mock("recharts", async (importOriginal) => {
+  const { withFixedSizeChart } =
+    await import("../test-support/fixed-size-chart");
+  return withFixedSizeChart(await importOriginal<typeof import("recharts")>());
+});
 
-const weighins: CalculatedWeighin[] = [
-  {
-    weighinTime: "2026-12-22T08:02:00+0000",
-    weight: 80.4,
-    bodyFatPercentage: 21,
-    weightTrend: 80.1,
-  },
-];
+const weighinOn = (day: string): CalculatedWeighin => ({
+  weighinTime: `${day}T12:00:00+0000`,
+  weight: 80.4,
+  bodyFatPercentage: 21,
+  weightTrend: 80.1,
+});
+
+const weighins = [
+  "2019-11-03",
+  "2026-10-01",
+  "2026-10-02",
+  "2026-11-20",
+  "2026-12-20",
+  "2026-12-21",
+  "2026-12-22",
+].map(weighinOn);
 
 const pressed = (group: string) =>
   within(screen.getByRole("group", { name: group }))
     .getAllByRole("button", { pressed: true })
     .map((button) => button.textContent);
 
-const drawn = () => graph.mock.lastCall![0];
+const dots = () => document.querySelectorAll(".recharts-dot").length;
+
+const trendLines = () =>
+  document.querySelectorAll('.recharts-line-curve[name="Trend"]').length;
 
 describe("WeighIns", () => {
-  beforeEach(() => graph.mockClear());
-
   it("starts with six weeks of weigh-ins and their trend", () => {
     render(<WeighIns weighins={weighins} />);
 
     expect(pressed("Date range")).toEqual(["6 weeks"]);
     expect(pressed("Series")).toEqual(["Weigh-ins", "Trend"]);
-    expect(drawn()).toEqual({
-      weighins,
-      range: "6 weeks",
-      series: { weighIns: true, trend: true },
-    });
+    expect(dots()).toBe(4);
+    expect(trendLines()).toBe(1);
   });
 
-  it.each(["2 weeks", "3 months", "Since 2019"])(
-    "%s becomes the only range pressed, and the one drawn",
-    async (range) => {
+  it.each([
+    ["2 weeks", 3],
+    ["3 months", 6],
+    ["Since 2019", 7],
+  ])(
+    "%s becomes the only range pressed, and draws its %i weigh-ins",
+    async (range, count) => {
       render(<WeighIns weighins={weighins} />);
 
       await userEvent.click(screen.getByRole("button", { name: range }));
 
       expect(pressed("Date range")).toEqual([range]);
-      expect(drawn()).toMatchObject({ range });
+      expect(dots()).toBe(count);
     },
   );
 
   it.each([
-    ["Weigh-ins", "Trend", { weighIns: false, trend: true }],
-    ["Trend", "Weigh-ins", { weighIns: true, trend: false }],
-  ])(
-    "%s switches off alone, and back on",
-    async (name, otherName, withoutIt) => {
-      render(<WeighIns weighins={weighins} />);
-      const toggle = screen.getByRole("button", { name });
+    ["Weigh-ins", "Trend", { dots: 0, trendLines: 1 }],
+    ["Trend", "Weigh-ins", { dots: 4, trendLines: 0 }],
+  ])("%s switches off alone, and back on", async (name, other, left) => {
+    render(<WeighIns weighins={weighins} />);
+    const toggle = screen.getByRole("button", { name });
 
-      await userEvent.click(toggle);
-      expect(pressed("Series")).toEqual([otherName]);
-      expect(drawn()).toMatchObject({ series: withoutIt });
+    await userEvent.click(toggle);
+    expect(pressed("Series")).toEqual([other]);
+    expect({ dots: dots(), trendLines: trendLines() }).toEqual(left);
 
-      await userEvent.click(toggle);
-      expect(pressed("Series")).toEqual(["Weigh-ins", "Trend"]);
-      expect(drawn()).toMatchObject({
-        series: { weighIns: true, trend: true },
-      });
-    },
-  );
+    await userEvent.click(toggle);
+    expect(pressed("Series")).toEqual(["Weigh-ins", "Trend"]);
+    expect({ dots: dots(), trendLines: trendLines() }).toEqual({
+      dots: 4,
+      trendLines: 1,
+    });
+  });
+
+  it("underlines a pressed control in the deep shade, and no other", () => {
+    render(<WeighIns weighins={weighins} />);
+    const underline = (name: string) =>
+      getComputedStyle(screen.getByRole("button", { name })).boxShadow;
+
+    expect(underline("6 weeks")).toContain(
+      asDomColour(colours.spotWeighInsDeep),
+    );
+    expect(underline("2 weeks")).toContain("none");
+  });
 
   it("reaches and presses every control by keyboard", async () => {
     render(<WeighIns weighins={weighins} />);

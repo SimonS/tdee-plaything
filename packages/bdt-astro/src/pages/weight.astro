@@ -8,12 +8,17 @@ const { weighins } = await siteData();
 ---
 
 <BaseLayout title="Weighins">
+  <style slot="head_after" lang="scss" is:global>
+    @use "../style/content.scss";
+  </style>
   <WeighInsMasthead latest={weighins.at(-1)} />
   <div class="stack listing">
-    <p>
-      Every reading from my Withings scale since November 2019. Dots are the
-      readings; the line is the trend that smooths out the noise.
-    </p>
+    <div class="content">
+      <p>
+        Every reading from my Withings scale since November 2019. Dots are the
+        readings; the line is the trend that smooths out the noise.
+      </p>
+    </div>
 
     <WeighIns client:load weighins={weighins} />
   </div>

@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatDate } from "../dates/format-date";
+import { dayAndMonth, formatDate, monthAndYear } from "../dates/format-date";
 import { colours } from "../tokens/tokens";
 import { graph } from "./weight-graph.module.css";
 import { type WeighinRange, weighinsInRange } from "./weighin-range";
@@ -25,12 +25,6 @@ type WeightGraphProps = {
 const evenlySpread = (first: number, last: number): number[] => [
   ...new Set([0, 1, 2, 3].map((i) => first + ((last - first) * i) / 3)),
 ];
-
-const dayAndMonth = (time: number): string =>
-  formatDate(time).split(" ").slice(1, 3).join(" ");
-
-const monthAndYear = (time: number): string =>
-  formatDate(time).split(" ").slice(2).join(" ");
 
 const WeightGraph = ({
   weighins,
