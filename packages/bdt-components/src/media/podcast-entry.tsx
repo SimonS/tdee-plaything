@@ -24,7 +24,7 @@ export const PodcastEntry = ({
         podcast.feedImage
           ? podcast.feedImage
           : // Stryker disable next-line StringLiteral: placeholder image
-            `https://placekitten.com/154/154?pod=${podcast.episodeURL}`
+            `https://placekitten.com/154/154?pod=${encodeURIComponent(podcast.podcastTitle)}`
       }
       alt={podcast.feedTitle}
       // Stryker disable next-line StringLiteral: visual only
@@ -39,9 +39,13 @@ export const PodcastEntry = ({
       date={podcast.listenDate}
       underDay={underDay}
       credits={[
-        <a key="feed" href={podcast.episodeURL}>
-          {podcast.feedTitle}
-        </a>,
+        podcast.episodeURL ? (
+          <a key="feed" href={podcast.episodeURL}>
+            {podcast.feedTitle}
+          </a>
+        ) : (
+          podcast.feedTitle
+        ),
       ]}
     />
   </article>

@@ -59,6 +59,14 @@ describe("LifeLogEntry", () => {
     expect(square()).toHaveStyle({ backgroundColor: colours.spotPodcasts });
   });
 
+  it("credits a podcast without an episode URL as listened to", () => {
+    render(<LifeLogEntry entry={{ ...podcast, episodeURL: null }} />);
+
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      /^Listened · Test Podcast$/,
+    );
+  });
+
   it("credits a weigh-in as weighed, with the weigh-ins square and no date", () => {
     render(<LifeLogEntry entry={weighin} />);
 

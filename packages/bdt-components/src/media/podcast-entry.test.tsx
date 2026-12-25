@@ -45,6 +45,20 @@ describe("PodcastEntry", () => {
     );
   });
 
+  it.each([null, ""])(
+    "names the feed as plain text when the episode's URL is %j",
+    (episodeURL) => {
+      const { container } = render(
+        <PodcastEntry podcast={{ ...podcast, episodeURL }} />,
+      );
+
+      expect(container.querySelector("a")).not.toBeInTheDocument();
+      expect(screen.getByRole("paragraph")).toHaveTextContent(
+        /^Listened · Mon 15 Jan 2024 · Test Podcast$/,
+      );
+    },
+  );
+
   it("credits when it was heard, without a square", () => {
     render(<PodcastEntry podcast={podcast} />);
     const line = screen.getByRole("paragraph");
