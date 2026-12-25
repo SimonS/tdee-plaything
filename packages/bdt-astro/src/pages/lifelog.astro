@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
-import { LifeLogEntry } from "@components/media/lifelog-entry";
+import { LifelogDays } from "@components/media/lifelog-days";
 import Pagination from "@components/pagination/pagination.tsx";
+import { byDay } from "@data-wranglers/lifelog.ts";
 import siteData from "../data/siteData";
 
 const { lifelog } = await siteData();
@@ -22,7 +23,7 @@ const data = lifelog.slice(0, 10);
       </p>
     </div>
 
-    {data.map((entry) => <LifeLogEntry entry={entry} />)}
+    <LifelogDays days={byDay(data)} />
 
     <Pagination
       tag={`a`}

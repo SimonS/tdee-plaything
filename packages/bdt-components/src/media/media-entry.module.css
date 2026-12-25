@@ -17,6 +17,25 @@
   aspect-ratio: 1;
 }
 
+.picture.tile {
+  align-items: center;
+  background-color: var(--spot-weigh-ins);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tile > * {
+  background-color: transparent;
+  color: var(--spot-weigh-ins-on);
+}
+
+.tileFigure {
+  font-family: var(--face-display);
+  font-size: 3.5rem;
+  line-height: 0.95;
+}
+
 .text {
   display: flex;
   flex-direction: column;

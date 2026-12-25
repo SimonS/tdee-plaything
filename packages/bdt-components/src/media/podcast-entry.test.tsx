@@ -44,4 +44,14 @@ describe("PodcastEntry", () => {
       "https://example.com/ep1",
     );
   });
+
+  it("credits when it was heard, without a square", () => {
+    render(<PodcastEntry podcast={podcast} />);
+    const line = screen.getByRole("paragraph");
+
+    expect(line).toHaveTextContent(
+      /^Listened · Mon 15 Jan 2024 · Test Podcast$/,
+    );
+    expect(line.firstElementChild?.tagName).toBe("TIME");
+  });
 });

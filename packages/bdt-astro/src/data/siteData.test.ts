@@ -82,7 +82,11 @@ test("builds the lifelog from the weigh-ins, films and podcasts, without asking 
 
   const { lifelog } = await siteData();
 
-  expect(lifelog).toEqual([film, weighin, podcast]);
+  expect(lifelog).toEqual([
+    { day: "2022-03-09", entry: weighin },
+    { day: "2022-03-08", entry: podcast },
+    { day: "2022-03-06", entry: film },
+  ]);
   expect(queries.map(datasetOf).sort()).toEqual(
     ["exercises", "films", "pages", "podcasts", "posts", "weighins"].sort(),
   );

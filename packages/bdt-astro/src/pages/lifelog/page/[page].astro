@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
-import { LifeLogEntry } from "@components/media/lifelog-entry";
+import { LifelogDays } from "@components/media/lifelog-days";
 import Pagination from "@components/pagination/pagination.tsx";
 
+import { byDay } from "@data-wranglers/lifelog.ts";
 import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
@@ -28,7 +29,7 @@ const { page } = Astro.props;
       </p>
     </div>
 
-    {page.data.map((entry) => <LifeLogEntry entry={entry} />)}
+    <LifelogDays days={byDay(page.data)} />
 
     <Pagination
       tag={`a`}

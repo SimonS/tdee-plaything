@@ -1,0 +1,23 @@
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.day + .day {
+  margin-top: 1.75rem;
+}
+
+.dayHeading {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.5rem;
+}
+
+.dayName {
+  font-family: var(--face-display);
+  font-size: var(--type-headline);
+  font-weight: 400;
+  line-height: 0.95;
+  margin-right: 0.25rem;
+  text-transform: uppercase;
+}

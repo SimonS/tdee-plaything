@@ -6,3 +6,5 @@ export const filmTitle: string;
 export const year: string;
 export const podcastTitle: string;
 export const grid: string;
+export const tile: string;
+export const tileFigure: string;

@@ -13,36 +13,44 @@ import {
 
 interface PodcastProps {
   podcast: PodcastSummary;
+  underDay?: boolean;
 }
 
-export const PodcastEntry = ({ podcast }: PodcastProps): JSX.Element => (
-  <article className={entry}>
-    <img
-      src={
-        podcast.feedImage
-          ? podcast.feedImage
-          : // Stryker disable next-line StringLiteral: placeholder image
-            `https://placekitten.com/154/154?pod=${podcast.episodeURL}`
-      }
-      alt={podcast.feedTitle}
-      // Stryker disable next-line StringLiteral: visual only
-      className={`${picture} ${squarePicture}`}
-      style={{ filter: tint("podcasts") }}
-    />
-    <div
-      // Stryker disable next-line StringLiteral: visual only
-      className={`h-entry ${text}`}
-    >
-      <h2 className={podcastTitle}>{podcast.podcastTitle}</h2>
-      <Credits
-        items={[
-          "Listened",
-          dateCredit(podcast.listenDate),
-          <a key="feed" href={podcast.episodeURL}>
-            {podcast.feedTitle}
-          </a>,
-        ]}
+export const PodcastEntry = ({
+  podcast,
+  underDay,
+}: PodcastProps): JSX.Element => {
+  const Title = underDay ? "h3" : "h2";
+  return (
+    <article className={entry}>
+      <img
+        src={
+          podcast.feedImage
+            ? podcast.feedImage
+            : // Stryker disable next-line StringLiteral: placeholder image
+              `https://placekitten.com/154/154?pod=${podcast.episodeURL}`
+        }
+        alt={podcast.feedTitle}
+        // Stryker disable next-line StringLiteral: visual only
+        className={`${picture} ${squarePicture}`}
+        style={{ filter: tint("podcasts") }}
       />
-    </div>
-  </article>
-);
+      <div
+        // Stryker disable next-line StringLiteral: visual only
+        className={`h-entry ${text}`}
+      >
+        <Title className={podcastTitle}>{podcast.podcastTitle}</Title>
+        <Credits
+          spot={underDay && "podcasts"}
+          items={[
+            "Listened",
+            !underDay && dateCredit(podcast.listenDate),
+            <a key="feed" href={podcast.episodeURL}>
+              {podcast.feedTitle}
+            </a>,
+          ]}
+        />
+      </div>
+    </article>
+  );
+};
