@@ -16,6 +16,11 @@
     "mutate": "stryker run",
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
     "typecheck": "pnpm -r --no-bail run typecheck",
+    "verify": "pnpm run --no-bail \"/^verify:/\"",
+    "verify:test": "vitest run",
+    "verify:lint": "pnpm lint",
+    "verify:build": "pnpm deploy-all && pnpm typecheck",
+    "check-page": "node packages/bdt-astro/scripts/check-page.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
