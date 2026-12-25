@@ -43,7 +43,7 @@ const allSeries: {
   mark: string;
 }[] = [
   { key: "weighIns", label: "Weigh-ins", mark: dotKey },
-  { key: "average", label: "Rolling average", mark: lineKey },
+  { key: "rollingAverage", label: "Rolling average", mark: lineKey },
   { key: "bodyFat", label: "Body fat", mark: dottedKey },
 ];
 
@@ -57,7 +57,7 @@ const WeighIns = ({
   const [range, setRange] = useState<WeighinRange>("3 months");
   const [series, setSeries] = useState<SeriesVisibility>({
     weighIns: true,
-    average: true,
+    rollingAverage: true,
     bodyFat: false,
   });
 

@@ -9,13 +9,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { dayAndMonth, formatDate, monthAndYear } from "../dates/format-date";
+import {
+  dayAndMonth,
+  formatDate,
+  inUtc,
+  monthAndYear,
+} from "../dates/format-date";
 import { colours } from "../tokens/tokens";
 import { graph } from "./weight-graph.module.css";
 
 export type SeriesVisibility = {
   weighIns: boolean;
-  average: boolean;
+  rollingAverage: boolean;
   bodyFat: boolean;
 };
 
@@ -24,7 +29,7 @@ type WeightGraphProps = {
   series: SeriesVisibility;
 };
 
-const longestSpanLabelledByDay = 366 * 24 * 60 * 60 * 1000;
+const longestSpanLabelledByDay = 184 * 24 * 60 * 60 * 1000;
 const mostLargeDots = 150;
 
 const evenlySpread = (
@@ -46,8 +51,11 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
 
   const times = data.map(({ weighinTime }) => weighinTime);
   const [first, last] = [Math.min(...times), Math.max(...times)];
-  const dateLabel =
+  const datePart =
     last - first > longestSpanLabelledByDay ? monthAndYear : dayAndMonth;
+  const dateLabel = (time: number) => datePart(inUtc(time));
+  const weightAxis =
+    series.weighIns || series.rollingAverage || !series.bodyFat;
 
   return (
     <div className={graph}>
@@ -57,7 +65,7 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
           // Stryker disable next-line ObjectLiteral: visual only
           margin={{
             top: 8,
-            right: series.bodyFat ? 0 : 32,
+            right: series.bodyFat && weightAxis ? 0 : 32,
             bottom: 0,
             left: 0,
           }}
@@ -65,7 +73,7 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
           <CartesianGrid
             vertical={false}
             stroke={colours.wash}
-            yAxisId={series.weighIns || series.average ? "weight" : "bodyFat"}
+            yAxisId={weightAxis ? "weight" : "bodyFat"}
           />
           <XAxis
             dataKey="weighinTime"
@@ -80,21 +88,23 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
             // Stryker disable next-line BooleanLiteral: visual only
             axisLine={false}
           />
-          <YAxis
-            yAxisId="weight"
-            width={44}
-            // Stryker disable next-line StringLiteral: Recharts fits an unknown bound to the data too
-            domain={["auto", "auto"]}
-            allowDecimals={false}
-            // Stryker disable next-line BooleanLiteral: visual only
-            tickLine={false}
-            // Stryker disable next-line BooleanLiteral: visual only
-            axisLine={false}
-          />
+          {weightAxis && (
+            <YAxis
+              yAxisId="weight"
+              width={44}
+              // Stryker disable next-line StringLiteral: Recharts fits an unknown bound to the data too
+              domain={["auto", "auto"]}
+              allowDecimals={false}
+              // Stryker disable next-line BooleanLiteral: visual only
+              tickLine={false}
+              // Stryker disable next-line BooleanLiteral: visual only
+              axisLine={false}
+            />
+          )}
           {series.bodyFat && (
             <YAxis
               yAxisId="bodyFat"
-              orientation="right"
+              orientation={weightAxis ? "right" : "left"}
               width={44}
               // Stryker disable next-line StringLiteral: Recharts fits an unknown bound to the data too
               domain={["auto", "auto"]}
@@ -106,7 +116,10 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
               axisLine={false}
             />
           )}
-          <Tooltip labelFormatter={(time) => formatDate(time as number)} />
+          <Tooltip
+            labelFormatter={(time) => formatDate(inUtc(time as number))}
+            formatter={(value) => (value as number).toFixed(1)}
+          />
           {series.bodyFat && (
             <Line
               name="Body fat"
@@ -123,10 +136,10 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
               isAnimationActive={false}
             />
           )}
-          {series.average && (
+          {series.rollingAverage && (
             <Line
               name="Rolling average"
-              dataKey="averageWeight"
+              dataKey="rollingAverage"
               yAxisId="weight"
               unit=" kg"
               type="monotone"

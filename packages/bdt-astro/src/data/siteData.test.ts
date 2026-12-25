@@ -147,5 +147,5 @@ test("gives the weight chart its weigh-ins with their average", async () => {
 
   const { weighins } = await siteData();
 
-  expect(weighins).toEqual([{ ...weighin, averageWeight: 75.3 }]);
+  expect(weighins).toEqual([{ ...weighin, rollingAverage: 75.3 }]);
 });

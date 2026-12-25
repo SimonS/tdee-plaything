@@ -19,7 +19,7 @@ test("leaves out weigh-ins with no weigh-in time, and the fields that order the 
       weighinTime: "2022-01-18T07:38:00+0000",
       weight: 76.642,
       bodyFatPercentage: 18.37,
-      averageWeight: 76.6,
+      rollingAverage: 76.642,
     },
   ]);
 });
@@ -65,5 +65,6 @@ test("adds the average to each weigh-in", () => {
     },
   ]);
 
-  expect(chart.map(({ averageWeight }) => averageWeight)).toEqual([75, 75.2]);
+  expect(chart[0]!.rollingAverage).toBe(75);
+  expect(chart[1]!.rollingAverage).toBeCloseTo(75.2, 3);
 });

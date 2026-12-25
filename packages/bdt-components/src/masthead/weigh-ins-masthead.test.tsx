@@ -7,11 +7,11 @@ import "../tokens/tokens.css";
 const weighin = (
   weighinTime: string,
   weight: number,
-  averageWeight: number,
+  rollingAverage: number,
 ): CalculatedWeighin => ({
   weighinTime,
   weight,
-  averageWeight,
+  rollingAverage,
   bodyFatPercentage: 21,
 });
 
@@ -46,6 +46,7 @@ describe("WeighInsMasthead", () => {
     ["falls", 85, 80, "-5.0 kg"],
     ["rises", 80, 81.2, "+1.2 kg"],
     ["stays put", 80, 80, "0.0 kg"],
+    ["barely falls", 80, 79.96, "0.0 kg"],
   ])(
     "shows how far the rolling average moved when it %s",
     (_, start, end, expected) => {
@@ -98,6 +99,14 @@ describe("WeighInsMasthead", () => {
       backgroundColor: colours.spotWeighIns,
       color: colours.spotWeighInsOn,
     });
+  });
+
+  it("reads the whole block out when its figures change", () => {
+    render(<WeighInsMasthead range="1 month" weighins={losing} />);
+
+    const block = screen.getByText("Trend · 1 month").closest("dl");
+    expect(block).toHaveAttribute("aria-live", "polite");
+    expect(block).toHaveAttribute("aria-atomic", "true");
   });
 
   it("leaves the block out when there are no weigh-ins", () => {

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
-import { formatDate } from "../dates/format-date";
+import { formatDate, inUtc } from "../dates/format-date";
 import { credits } from "../typography/credits.module.css";
 import type { WeighinRange } from "../visualisations/weighin-range";
 import { Masthead } from "./masthead";
@@ -16,9 +16,6 @@ const signed = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 1,
   signDisplay: "exceptZero",
 });
-
-const asWritten = (weighinTime: string): string =>
-  formatDate(weighinTime.slice(0, "yyyy-mm-ddThh:mm:ss".length));
 
 const mean = (numbers: number[]): number =>
   numbers.reduce((total, number) => total + number, 0) / numbers.length;
@@ -39,9 +36,9 @@ const figures = ({ range, weighins }: WeighInsMastheadProps) => {
   const latest = weighins.at(-1);
   return (
     latest && (
-      <dl className={block}>
+      <dl className={block} aria-live="polite" aria-atomic="true">
         <Figure
-          name={`Latest · ${asWritten(latest.weighinTime)}`}
+          name={`Latest · ${formatDate(inUtc(latest.weighinTime))}`}
           kilograms={latest.weight.toFixed(1)}
         />
         <Figure
@@ -51,7 +48,7 @@ const figures = ({ range, weighins }: WeighInsMastheadProps) => {
         <Figure
           name={`Trend · ${range}`}
           kilograms={signed.format(
-            latest.averageWeight - weighins[0]!.averageWeight,
+            latest.rollingAverage - weighins[0]!.rollingAverage,
           )}
         />
       </dl>

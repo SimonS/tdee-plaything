@@ -15,6 +15,9 @@ export const formatDate = (date: Date | string | number): string => {
   return `${part("weekday")} ${part("day")} ${part("month").slice(0, 3)} ${part("year")}`;
 };
 
+export const inUtc = (time: string | number): string =>
+  new Date(time).toISOString().slice(0, "yyyy-mm-ddThh:mm:ss".length);
+
 export const dayAndMonth = (date: Date | string | number): string => {
   const [, day, month] = formatDate(date).split(" ");
   return `${day} ${month}`;

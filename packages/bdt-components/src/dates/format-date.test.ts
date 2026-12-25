@@ -2,6 +2,7 @@ import {
   dayAndMonth,
   formatDate,
   formatDateRange,
+  inUtc,
   monthAndYear,
 } from "./format-date";
 
@@ -30,6 +31,18 @@ describe("formatDate", () => {
   it("reads an ISO date string", () => {
     expect(formatDate("2024-05-05T10:00:00")).toBe("Sun 5 May 2024");
   });
+});
+
+describe("inUtc", () => {
+  it.each([
+    ["2026-07-21T23:30:00+0000", "2026-07-21T23:30:00"],
+    [Date.UTC(2026, 6, 21, 23, 30), "2026-07-21T23:30:00"],
+  ])(
+    "gives %s without a zone, so it reads the same everywhere",
+    (time, written) => {
+      expect(inUtc(time)).toBe(written);
+    },
+  );
 });
 
 describe("formatDateRange", () => {

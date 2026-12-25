@@ -17,7 +17,7 @@ const weighinOn = (day: string): CalculatedWeighin => ({
   weighinTime: `${day}T12:00:00+0000`,
   weight: 80.4,
   bodyFatPercentage: 21,
-  averageWeight: 80.1,
+  rollingAverage: 80.1,
 });
 
 const weighins = [

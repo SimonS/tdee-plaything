@@ -1,5 +1,5 @@
 import type { Weighin } from "@tdee/types/src/bdt";
-import averageWeights from "./averageWeights";
+import rollingAverages from "./rollingAverages";
 
 const weighinAt = (weighinTime: string, weight: number): Weighin => ({
   weight,
@@ -8,13 +8,15 @@ const weighinAt = (weighinTime: string, weight: number): Weighin => ({
 });
 
 const averages = (weighins: Weighin[]) =>
-  averageWeights(weighins).map(({ averageWeight }) => averageWeight);
+  rollingAverages(weighins).map(({ rollingAverage }) =>
+    Number(rollingAverage.toFixed(4)),
+  );
 
 test("starts at the first weight, and keeps the weigh-in's own fields", () => {
   const weighin = weighinAt("2021-12-22T08:02:00+0000", 80.4);
 
-  expect(averageWeights([weighin])).toEqual([
-    { ...weighin, averageWeight: 80.4 },
+  expect(rollingAverages([weighin])).toEqual([
+    { ...weighin, rollingAverage: 80.4 },
   ]);
 });
 
@@ -44,17 +46,19 @@ test("barely moves for a second weigh-in minutes after the first", () => {
       weighinAt("2021-12-21T08:00:00+0000", 80),
       weighinAt("2021-12-21T08:10:00+0000", 90),
     ]),
-  ).toEqual([80, 80]);
+  ).toEqual([80, 80.0073]);
 });
 
-test("rounds only what it shows, so small changes still add up", () => {
-  const steady = Array.from({ length: 5 }, (_, i) =>
-    weighinAt(`2021-12-2${i}T08:00:00+0000`, i === 0 ? 80 : 80.4),
-  );
-
-  expect(averages(steady)).toEqual([80, 80, 80.1, 80.1, 80.1]);
+test("keeps changes smaller than the scale can show", () => {
+  expect(
+    averages([
+      weighinAt("2021-12-21T08:00:00+0000", 80),
+      weighinAt("2021-12-22T08:00:00+0000", 80.1),
+      weighinAt("2021-12-23T08:00:00+0000", 80.1),
+    ]),
+  ).toEqual([80, 80.01, 80.019]);
 });
 
 test("gives nothing for no weigh-ins", () => {
-  expect(averageWeights([])).toEqual([]);
+  expect(rollingAverages([])).toEqual([]);
 });

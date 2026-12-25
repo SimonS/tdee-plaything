@@ -9,19 +9,19 @@ vi.mock("recharts", async (importOriginal) => {
   return withFixedSizeChart(await importOriginal<typeof import("recharts")>());
 });
 
-const daily = (count: number, from = new Date(2020, 0, 1, 8)) =>
+const daily = (count: number, from = new Date(Date.UTC(2020, 0, 1, 8))) =>
   Array.from({ length: count }, (_, i): CalculatedWeighin => {
     const day = new Date(from);
-    day.setDate(day.getDate() + i);
+    day.setUTCDate(day.getUTCDate() + i);
     return {
       weighinTime: day.toISOString(),
       weight: 80 + (i % 3),
       bodyFatPercentage: 25,
-      averageWeight: 81,
+      rollingAverage: 81,
     };
   });
 
-const both = { weighIns: true, average: true, bodyFat: false };
+const both = { weighIns: true, rollingAverage: true, bodyFat: false };
 
 const dots = (container: HTMLElement) =>
   Array.from(container.querySelectorAll(".recharts-dot"));
@@ -51,7 +51,7 @@ describe("WeightGraph", () => {
   it("draws the average alone as a line, curved without overshooting, in the deep shade", () => {
     const weighins = daily(3).map((weighin, i) => ({
       ...weighin,
-      averageWeight: [80, 82, 81][i]!,
+      rollingAverage: [80, 82, 81][i]!,
     }));
 
     const { container } = render(
@@ -80,7 +80,10 @@ describe("WeightGraph", () => {
 
   it("leaves out the average when it's off", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(3)} series={{ ...both, average: false }} />,
+      <WeightGraph
+        weighins={daily(3)}
+        series={{ ...both, rollingAverage: false }}
+      />,
     );
 
     expect(dots(container)).toHaveLength(3);
@@ -101,7 +104,7 @@ describe("WeightGraph", () => {
   it("labels a short range with four days, evenly spread from first to last", () => {
     const { container } = render(
       <WeightGraph
-        weighins={daily(13, new Date(2020, 1, 1, 8))}
+        weighins={daily(13, new Date(Date.UTC(2020, 1, 1, 8)))}
         series={both}
       />,
     );
@@ -115,17 +118,29 @@ describe("WeightGraph", () => {
   });
 
   it.each([
-    [366, ["1 Jan", "2 May", "1 Sep", "1 Jan"]],
-    [367, ["Jan 2020", "May 2020", "Sep 2020", "Jan 2021"]],
+    [184, ["1 Jan", "2 Mar", "3 May", "3 Jul"]],
+    [185, ["Jan 2020", "Mar 2020", "May 2020", "Jul 2020"]],
+    [366, ["Jan 2020", "May 2020", "Sep 2020", "Jan 2021"]],
   ])("labels a span of %i days with %j", (days, expected) => {
     const [first] = daily(1);
-    const [last] = daily(1, new Date(2020, 0, 1 + days, 8));
+    const [last] = daily(1, new Date(Date.UTC(2020, 0, 1 + days, 8)));
 
     const { container } = render(
       <WeightGraph weighins={[first!, last!]} series={both} />,
     );
 
     expect(labels(container, "xAxis")).toEqual(expected);
+  });
+
+  it("labels late weigh-ins in summer with the day they were written", () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={daily(2, new Date("2026-07-20T23:30:00Z"))}
+        series={both}
+      />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(["20 Jul", "21 Jul"]);
   });
 
   it("labels each day once when the weigh-ins cover only two", () => {
@@ -149,7 +164,7 @@ describe("WeightGraph", () => {
           ...weighin,
           bodyFatPercentage: [20.1, 20.9, 20.4][i]!,
         }))}
-        series={{ weighIns: false, average: false, bodyFat: true }}
+        series={{ weighIns: false, rollingAverage: false, bodyFat: true }}
       />,
     );
 
@@ -161,6 +176,58 @@ describe("WeightGraph", () => {
     const ticks = labels(container, "yAxis");
     expect(ticks.length).toBeGreaterThan(1);
     expect(ticks.every((tick) => /^\d+%$/.test(tick!))).toBe(true);
+  });
+
+  it.each([
+    { shown: ["weighIns"], plot: [44, 368], percentages: "nowhere" },
+    { shown: ["bodyFat"], plot: [44, 368], percentages: "left" },
+    { shown: ["weighIns", "bodyFat"], plot: [44, 356], percentages: "right" },
+    {
+      shown: ["rollingAverage", "bodyFat"],
+      plot: [44, 356],
+      percentages: "right",
+    },
+  ])(
+    "plots $shown across $plot, with percentages $percentages",
+    ({ shown, plot: [start, end], percentages }) => {
+      const { container } = render(
+        <WeightGraph
+          weighins={daily(3)}
+          series={{
+            weighIns: shown.includes("weighIns"),
+            rollingAverage: shown.includes("rollingAverage"),
+            bodyFat: shown.includes("bodyFat"),
+          }}
+        />,
+      );
+
+      const rule = container.querySelector(
+        ".recharts-cartesian-grid-horizontal line",
+      )!;
+      expect(Number(rule.getAttribute("x1"))).toBe(start);
+      expect(Number(rule.getAttribute("x2"))).toBe(end);
+      const percentage = Array.from(
+        container.querySelectorAll(".recharts-yAxis-tick-labels text"),
+      ).find((label) => label.textContent.endsWith("%"));
+      const side = !percentage
+        ? "nowhere"
+        : Number(percentage.getAttribute("x")) < start!
+          ? "left"
+          : "right";
+      expect(side).toBe(percentages);
+    },
+  );
+
+  it("keeps the dates when every series is off", () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={daily(2)}
+        series={{ weighIns: false, rollingAverage: false, bodyFat: false }}
+      />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(["1 Jan", "2 Jan"]);
+    expect(curves(container)).toHaveLength(0);
   });
 
   it("has no percentage axis without body fat", () => {
@@ -193,7 +260,7 @@ describe("WeightGraph", () => {
       const { container } = render(
         <WeightGraph
           weighins={weighins}
-          series={{ ...both, average: false }}
+          series={{ ...both, rollingAverage: false }}
         />,
       );
 
@@ -209,9 +276,9 @@ describe("WeightGraph", () => {
   );
 
   it.each([
-    { weighIns: true, average: false, bodyFat: false },
-    { weighIns: false, average: true, bodyFat: false },
-    { weighIns: false, average: false, bodyFat: true },
+    { weighIns: true, rollingAverage: false, bodyFat: false },
+    { weighIns: false, rollingAverage: true, bodyFat: false },
+    { weighIns: false, rollingAverage: false, bodyFat: true },
   ])("rules a line at every label for %j", (series) => {
     const { container } = render(
       <WeightGraph weighins={daily(3)} series={series} />,
@@ -251,16 +318,26 @@ describe("WeightGraph", () => {
 
   it("names a day's weigh-in and average when reached by keyboard", async () => {
     const { container } = render(
-      <WeightGraph weighins={daily(1)} series={{ ...both, bodyFat: true }} />,
+      <WeightGraph
+        weighins={[
+          {
+            weighinTime: "2026-07-21T23:30:00+0000",
+            weight: 80,
+            bodyFatPercentage: 25,
+            rollingAverage: 81.2345,
+          },
+        ]}
+        series={{ ...both, bodyFat: true }}
+      />,
     );
 
     fireEvent.focus(container.querySelector(".recharts-surface")!);
 
     const tooltip = container.querySelector(".recharts-tooltip-wrapper");
-    await waitFor(() => expect(tooltip).toHaveTextContent("Wed 1 Jan 2020"));
-    expect(tooltip).toHaveTextContent("Weigh-in : 80 kg");
-    expect(tooltip).toHaveTextContent("Rolling average : 81 kg");
-    expect(tooltip).toHaveTextContent("Body fat : 25%");
+    await waitFor(() => expect(tooltip).toHaveTextContent("Tue 21 Jul 2026"));
+    expect(tooltip).toHaveTextContent("Weigh-in : 80.0 kg");
+    expect(tooltip).toHaveTextContent("Rolling average : 81.2 kg");
+    expect(tooltip).toHaveTextContent("Body fat : 25.0%");
   });
 
   it("says so when there are no weigh-ins", () => {
