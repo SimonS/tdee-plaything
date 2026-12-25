@@ -11,7 +11,7 @@
 input=$(cat)
 cmd=$(echo "$input" | jq -r '.tool_input.command // empty')
 
-echo "$cmd" | grep -qE 'pnpm ([^;&|]* )?test|vitest|bin/test-docker\.sh' || exit 0
+echo "$cmd" | grep -qE 'pnpm ([^;&|]* )?(test|verify)|vitest|bin/test-docker\.sh' || exit 0
 
 changed=$(git diff --name-only --diff-filter=d HEAD -- '*.ts' '*.tsx' ':(glob)scripts/**/*.js' \
   ':(glob)packages/bdt-customisations/*.php' ':(glob)packages/bdt-customisations/lib/**/*.php' 2>/dev/null \

@@ -128,7 +128,7 @@ describe("mutation-reminder.sh", () => {
     expect(runHook("pnpm test")).toBe("");
   });
 
-  it.each(["pnpm test", "pnpm vitest run packages/wp-fetcher"])(
+  it.each(["pnpm test", "pnpm verify", "pnpm vitest run packages/wp-fetcher"])(
     "reminds after %s",
     (command) => {
       change("packages/wp-fetcher/src/getPosts.ts");

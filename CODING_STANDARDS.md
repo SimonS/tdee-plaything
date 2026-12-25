@@ -21,3 +21,5 @@ A check or guardrail is sized to the risk it covers. A guard against an agent's 
 ## Production shape in tests
 
 A test exercises what production runs. A mock, mount, environment value or override that exists only in the test is a finding, unless the test also covers the path production takes without it.
+
+Behaviour that changes at a breakpoint is tested on both sides of it: `renderOnPhone` in `bdt-components/src/test-support/phone.ts` renders at phone width, with the components' CSS.
