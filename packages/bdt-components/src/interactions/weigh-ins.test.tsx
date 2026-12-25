@@ -24,6 +24,8 @@ const weighins = [
   "2019-11-03",
   "2025-05-05",
   "2025-05-06",
+  "2025-12-25",
+  "2026-02-02",
   "2026-10-01",
   "2026-10-02",
   "2026-11-20",
@@ -49,18 +51,18 @@ describe("WeighIns", () => {
     render(<WeighIns weighins={weighins} />);
 
     expect(pressed("Date range")).toEqual(["3 months"]);
-    expect(pressed("Series")).toEqual(["Weigh-ins", "Average"]);
+    expect(pressed("Series")).toEqual(["Weigh-ins", "Rolling average"]);
     expect(dots()).toBe(6);
-    expect(lines()).toEqual(["Average"]);
+    expect(lines()).toEqual(["Rolling average"]);
   });
 
   it.each([
     ["1 week", 3],
     ["1 month", 3],
     ["6 months", 6],
-    ["This year", 6],
-    ["Last year", 2],
-    ["Max", 9],
+    ["1 year", 8],
+    ["YTD", 7],
+    ["Max", 11],
   ])(
     "%s becomes the only range pressed, and draws its %i weigh-ins",
     async (range, count) => {
@@ -70,16 +72,18 @@ describe("WeighIns", () => {
 
       expect(pressed("Date range")).toEqual([range]);
       expect(dots()).toBe(count);
+      expect(screen.getByText(`Average · ${range}`)).toBeInTheDocument();
+      expect(screen.getByText(`Trend · ${range}`)).toBeInTheDocument();
     },
   );
 
   it.each([
-    ["Weigh-ins", ["Average"], { dots: 0, lines: ["Average"] }],
-    ["Average", ["Weigh-ins"], { dots: 6, lines: [] }],
+    ["Weigh-ins", ["Rolling average"], { dots: 0, lines: ["Rolling average"] }],
+    ["Rolling average", ["Weigh-ins"], { dots: 6, lines: [] }],
     [
       "Body fat",
-      ["Weigh-ins", "Average", "Body fat"],
-      { dots: 6, lines: ["Average", "Body fat"] },
+      ["Weigh-ins", "Rolling average", "Body fat"],
+      { dots: 6, lines: ["Body fat", "Rolling average"] },
     ],
   ])("%s switches alone, and back", async (name, nowPressed, nowDrawn) => {
     render(<WeighIns weighins={weighins} />);
@@ -90,11 +94,43 @@ describe("WeighIns", () => {
     expect({ dots: dots(), lines: lines().sort() }).toEqual(nowDrawn);
 
     await userEvent.click(toggle);
-    expect(pressed("Series")).toEqual(["Weigh-ins", "Average"]);
+    expect(pressed("Series")).toEqual(["Weigh-ins", "Rolling average"]);
     expect({ dots: dots(), lines: lines() }).toEqual({
       dots: 6,
-      lines: ["Average"],
+      lines: ["Rolling average"],
     });
+  });
+
+  it("averages only the range's weigh-ins", async () => {
+    const [early, late] = [weighinOn("2026-01-05"), weighinOn("2026-12-22")];
+    render(
+      <WeighIns
+        weighins={[
+          { ...early, weight: 90 },
+          { ...late, weight: 80 },
+        ]}
+      />,
+    );
+    const average = (range: string) =>
+      screen.getByText(`Average · ${range}`).nextElementSibling;
+
+    expect(average("3 months")).toHaveTextContent("80.0 kg");
+    await userEvent.click(screen.getByRole("button", { name: "YTD" }));
+    expect(average("YTD")).toHaveTextContent("85.0 kg");
+  });
+
+  it("puts what it's given between the title and the controls", () => {
+    render(
+      <WeighIns weighins={weighins}>
+        <p>An introduction</p>
+      </WeighIns>,
+    );
+    const introduction = screen.getByText("An introduction");
+
+    expect(screen.getByRole("heading")).toAppearBefore(introduction);
+    expect(introduction).toAppearBefore(
+      screen.getByRole("group", { name: "Date range" }),
+    );
   });
 
   it("underlines a pressed control in the deep shade, and no other", () => {
@@ -119,18 +155,22 @@ describe("WeighIns", () => {
       "1 month",
       "3 months",
       "6 months",
-      "This year",
-      "Last year",
+      "1 year",
+      "YTD",
       "Max",
       "Weigh-ins",
-      "Average",
+      "Rolling average",
       "Body fat",
     ]) {
       await userEvent.tab();
       expect(screen.getByRole("button", { name })).toHaveFocus();
     }
     await userEvent.keyboard(" ");
-    expect(pressed("Series")).toEqual(["Weigh-ins", "Average", "Body fat"]);
+    expect(pressed("Series")).toEqual([
+      "Weigh-ins",
+      "Rolling average",
+      "Body fat",
+    ]);
   });
 
   it("has no other form controls, and no browser styling on its buttons", () => {

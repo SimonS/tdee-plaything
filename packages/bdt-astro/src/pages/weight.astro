@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import WeighInsMasthead from "@components/masthead/weigh-ins-masthead";
 import siteData from "../data/siteData";
 import WeighIns from "@components/interactions/weigh-ins.tsx";
 
@@ -8,15 +7,7 @@ const { weighins } = await siteData();
 ---
 
 <BaseLayout title="Weighins">
-  <style slot="head_after" lang="scss" is:global>
-    @use "../style/content.scss";
-  </style>
-  <WeighInsMasthead latest={weighins.at(-1)} />
-  <div class="stack listing">
-    <div class="content">
-      <p>Data from Withings, tracking my weight.</p>
-    </div>
-
-    <WeighIns client:load weighins={weighins} />
-  </div>
+  <WeighIns client:load weighins={weighins}>
+    <p>Data from Withings, tracking my weight.</p>
+  </WeighIns>
 </BaseLayout>

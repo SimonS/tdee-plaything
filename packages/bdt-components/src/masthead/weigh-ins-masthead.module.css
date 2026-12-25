@@ -1,7 +1,7 @@
 .block {
   display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s2);
   padding: var(--s1);
 }
 
@@ -9,12 +9,6 @@
 .block * {
   background-color: var(--spot-weigh-ins);
   color: var(--spot-weigh-ins-on);
-}
-
-.figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s2);
 }
 
 .block .label {

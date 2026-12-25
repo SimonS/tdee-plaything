@@ -12,7 +12,6 @@ import {
 import { dayAndMonth, formatDate, monthAndYear } from "../dates/format-date";
 import { colours } from "../tokens/tokens";
 import { graph } from "./weight-graph.module.css";
-import { type WeighinRange, weighinsInRange } from "./weighin-range";
 
 export type SeriesVisibility = {
   weighIns: boolean;
@@ -22,7 +21,6 @@ export type SeriesVisibility = {
 
 type WeightGraphProps = {
   weighins: CalculatedWeighin[];
-  range: WeighinRange;
   series: SeriesVisibility;
 };
 
@@ -39,12 +37,8 @@ const evenlySpread = (
   return times.filter((_, i) => labels[i] !== labels[i - 1]);
 };
 
-const WeightGraph = ({
-  weighins,
-  range,
-  series,
-}: WeightGraphProps): JSX.Element => {
-  const data = weighinsInRange(range, weighins).map((weighin) => ({
+const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
+  const data = weighins.map((weighin) => ({
     ...weighin,
     weighinTime: new Date(weighin.weighinTime).getTime(),
   }));
@@ -131,7 +125,7 @@ const WeightGraph = ({
           )}
           {series.average && (
             <Line
-              name="Average"
+              name="Rolling average"
               dataKey="averageWeight"
               yAxisId="weight"
               unit=" kg"

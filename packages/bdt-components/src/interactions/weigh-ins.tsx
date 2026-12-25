@@ -1,7 +1,12 @@
 import { type JSX, type ReactNode, useState } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
+import WeighInsMasthead from "../masthead/weigh-ins-masthead";
 import { credits } from "../typography/credits.module.css";
-import { type WeighinRange, ranges } from "../visualisations/weighin-range";
+import {
+  type WeighinRange,
+  ranges,
+  weighinsInRange,
+} from "../visualisations/weighin-range";
 import WeightGraph, {
   type SeriesVisibility,
 } from "../visualisations/weight-graph";
@@ -38,14 +43,16 @@ const allSeries: {
   mark: string;
 }[] = [
   { key: "weighIns", label: "Weigh-ins", mark: dotKey },
-  { key: "average", label: "Average", mark: lineKey },
+  { key: "average", label: "Rolling average", mark: lineKey },
   { key: "bodyFat", label: "Body fat", mark: dottedKey },
 ];
 
 const WeighIns = ({
   weighins,
+  children,
 }: {
   weighins: CalculatedWeighin[];
+  children?: ReactNode;
 }): JSX.Element => {
   const [range, setRange] = useState<WeighinRange>("3 months");
   const [series, setSeries] = useState<SeriesVisibility>({
@@ -54,35 +61,41 @@ const WeighIns = ({
     bodyFat: false,
   });
 
+  const inRange = weighinsInRange(range, weighins);
+
   return (
-    <div className={weighIns}>
-      <div className={controls}>
-        <div className={group} role="group" aria-label="Date range">
-          {ranges.map((option) => (
-            <Control
-              key={option}
-              pressed={option === range}
-              onPress={() => setRange(option)}
-            >
-              {option}
-            </Control>
-          ))}
+    <>
+      <WeighInsMasthead range={range} weighins={inRange} />
+      <div className={weighIns}>
+        {children}
+        <div className={controls}>
+          <div className={group} role="group" aria-label="Date range">
+            {ranges.map((option) => (
+              <Control
+                key={option}
+                pressed={option === range}
+                onPress={() => setRange(option)}
+              >
+                {option}
+              </Control>
+            ))}
+          </div>
+          <div className={group} role="group" aria-label="Series">
+            {allSeries.map(({ key, label, mark }) => (
+              <Control
+                key={key}
+                pressed={series[key]}
+                onPress={() => setSeries({ ...series, [key]: !series[key] })}
+              >
+                <span className={mark} aria-hidden="true" />
+                {label}
+              </Control>
+            ))}
+          </div>
         </div>
-        <div className={group} role="group" aria-label="Series">
-          {allSeries.map(({ key, label, mark }) => (
-            <Control
-              key={key}
-              pressed={series[key]}
-              onPress={() => setSeries({ ...series, [key]: !series[key] })}
-            >
-              <span className={mark} aria-hidden="true" />
-              {label}
-            </Control>
-          ))}
-        </div>
+        <WeightGraph weighins={inRange} series={series} />
       </div>
-      <WeightGraph weighins={weighins} range={range} series={series} />
-    </div>
+    </>
   );
 };
 

@@ -39,7 +39,7 @@ const labels = (container: HTMLElement, axis: "xAxis" | "yAxis") =>
 describe("WeightGraph", () => {
   it("draws a dot in ink for each weigh-in, and none for the average", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(10)} range="1 month" series={both} />,
+      <WeightGraph weighins={daily(10)} series={both} />,
     );
 
     expect(dots(container)).toHaveLength(10);
@@ -55,7 +55,7 @@ describe("WeightGraph", () => {
     }));
 
     const { container } = render(
-      <WeightGraph weighins={weighins} range="1 month" series={both} />,
+      <WeightGraph weighins={weighins} series={both} />,
     );
 
     const lines = curves(container).filter(
@@ -67,20 +67,12 @@ describe("WeightGraph", () => {
     expect(curve).toMatch(/^M[\d.,]+C[\d.,]+C[\d.,]+$/);
   });
 
-  it("draws only the weigh-ins in its range", () => {
-    const { container } = render(
-      <WeightGraph weighins={daily(100)} range="1 month" series={both} />,
-    );
-
-    expect(dots(container)).toHaveLength(32);
-  });
-
   it.each([
     [150, 3.5],
     [151, 1.5],
   ])("draws %i weigh-ins as dots of radius %d", (count, radius) => {
     const { container } = render(
-      <WeightGraph weighins={daily(count)} range="Max" series={both} />,
+      <WeightGraph weighins={daily(count)} series={both} />,
     );
 
     expect(dots(container)[0]).toHaveAttribute("r", String(radius));
@@ -88,11 +80,7 @@ describe("WeightGraph", () => {
 
   it("leaves out the average when it's off", () => {
     const { container } = render(
-      <WeightGraph
-        weighins={daily(3)}
-        range="1 month"
-        series={{ ...both, average: false }}
-      />,
+      <WeightGraph weighins={daily(3)} series={{ ...both, average: false }} />,
     );
 
     expect(dots(container)).toHaveLength(3);
@@ -103,11 +91,7 @@ describe("WeightGraph", () => {
 
   it("leaves out the weigh-ins when they're off", () => {
     const { container } = render(
-      <WeightGraph
-        weighins={daily(3)}
-        range="1 month"
-        series={{ ...both, weighIns: false }}
-      />,
+      <WeightGraph weighins={daily(3)} series={{ ...both, weighIns: false }} />,
     );
 
     expect(dots(container)).toHaveLength(0);
@@ -118,7 +102,6 @@ describe("WeightGraph", () => {
     const { container } = render(
       <WeightGraph
         weighins={daily(13, new Date(2020, 1, 1, 8))}
-        range="1 month"
         series={both}
       />,
     );
@@ -139,7 +122,7 @@ describe("WeightGraph", () => {
     const [last] = daily(1, new Date(2020, 0, 1 + days, 8));
 
     const { container } = render(
-      <WeightGraph weighins={[first!, last!]} range="Max" series={both} />,
+      <WeightGraph weighins={[first!, last!]} series={both} />,
     );
 
     expect(labels(container, "xAxis")).toEqual(expected);
@@ -147,7 +130,7 @@ describe("WeightGraph", () => {
 
   it("labels each day once when the weigh-ins cover only two", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(2)} range="1 week" series={both} />,
+      <WeightGraph weighins={daily(2)} series={both} />,
     );
 
     expect(labels(container, "xAxis")).toEqual(["1 Jan", "2 Jan"]);
@@ -166,7 +149,6 @@ describe("WeightGraph", () => {
           ...weighin,
           bodyFatPercentage: [20.1, 20.9, 20.4][i]!,
         }))}
-        range="1 month"
         series={{ weighIns: false, average: false, bodyFat: true }}
       />,
     );
@@ -183,7 +165,7 @@ describe("WeightGraph", () => {
 
   it("has no percentage axis without body fat", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(3)} range="1 month" series={both} />,
+      <WeightGraph weighins={daily(3)} series={both} />,
     );
 
     expect(labels(container, "yAxis").join()).not.toContain("%");
@@ -191,7 +173,7 @@ describe("WeightGraph", () => {
 
   it("labels a single weigh-in's day once", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(1)} range="1 month" series={both} />,
+      <WeightGraph weighins={daily(1)} series={both} />,
     );
 
     expect(labels(container, "xAxis")).toEqual(["1 Jan"]);
@@ -211,7 +193,6 @@ describe("WeightGraph", () => {
       const { container } = render(
         <WeightGraph
           weighins={weighins}
-          range="1 month"
           series={{ ...both, average: false }}
         />,
       );
@@ -233,7 +214,7 @@ describe("WeightGraph", () => {
     { weighIns: false, average: false, bodyFat: true },
   ])("rules a line at every label for %j", (series) => {
     const { container } = render(
-      <WeightGraph weighins={daily(3)} range="1 month" series={series} />,
+      <WeightGraph weighins={daily(3)} series={series} />,
     );
 
     const heights = (selector: string, attribute: string) =>
@@ -249,7 +230,7 @@ describe("WeightGraph", () => {
 
   it("rules only across, not down", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(3)} range="1 month" series={both} />,
+      <WeightGraph weighins={daily(3)} series={both} />,
     );
 
     expect(
@@ -262,7 +243,7 @@ describe("WeightGraph", () => {
 
   it("has no legend", () => {
     const { container } = render(
-      <WeightGraph weighins={daily(3)} range="1 month" series={both} />,
+      <WeightGraph weighins={daily(3)} series={both} />,
     );
 
     expect(container.querySelector(".recharts-legend-wrapper")).toBeNull();
@@ -270,11 +251,7 @@ describe("WeightGraph", () => {
 
   it("names a day's weigh-in and average when reached by keyboard", async () => {
     const { container } = render(
-      <WeightGraph
-        weighins={daily(1)}
-        range="1 month"
-        series={{ ...both, bodyFat: true }}
-      />,
+      <WeightGraph weighins={daily(1)} series={{ ...both, bodyFat: true }} />,
     );
 
     fireEvent.focus(container.querySelector(".recharts-surface")!);
@@ -282,14 +259,12 @@ describe("WeightGraph", () => {
     const tooltip = container.querySelector(".recharts-tooltip-wrapper");
     await waitFor(() => expect(tooltip).toHaveTextContent("Wed 1 Jan 2020"));
     expect(tooltip).toHaveTextContent("Weigh-in : 80 kg");
-    expect(tooltip).toHaveTextContent("Average : 81 kg");
+    expect(tooltip).toHaveTextContent("Rolling average : 81 kg");
     expect(tooltip).toHaveTextContent("Body fat : 25%");
   });
 
   it("says so when there are no weigh-ins", () => {
-    const { getByText } = render(
-      <WeightGraph weighins={[]} range="1 month" series={both} />,
-    );
+    const { getByText } = render(<WeightGraph weighins={[]} series={both} />);
 
     expect(getByText("No data to display")).toBeInTheDocument();
   });

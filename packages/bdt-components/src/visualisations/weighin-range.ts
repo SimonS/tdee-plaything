@@ -1,41 +1,32 @@
 import type { Weighin } from "@tdee/types/src/bdt";
 
-type Period = { from: Date; before?: Date };
+const daysBefore = (latest: Date, days: number): number =>
+  Date.UTC(
+    latest.getUTCFullYear(),
+    latest.getUTCMonth(),
+    latest.getUTCDate() - days,
+  );
 
-const daysBack = (latest: Date, days: number): Period => ({
-  from: new Date(
-    latest.getFullYear(),
-    latest.getMonth(),
-    latest.getDate() - days,
-  ),
-});
-
-const monthsBack = (latest: Date, months: number): Period => {
-  const year = latest.getFullYear();
-  const month = latest.getMonth() - months;
-  const lastDay = new Date(year, month + 1, 0).getDate();
-  return { from: new Date(year, month, Math.min(latest.getDate(), lastDay)) };
+const monthsBefore = (latest: Date, months: number): number => {
+  const year = latest.getUTCFullYear();
+  const month = latest.getUTCMonth() - months;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(year, month, Math.min(latest.getUTCDate(), lastDay));
 };
 
-const startOfYear = (latest: Date, yearsBack: number): Date =>
-  new Date(latest.getFullYear() - yearsBack, 0);
-
-const periods = {
-  "1 week": (latest: Date): Period => daysBack(latest, 7),
-  "1 month": (latest: Date): Period => monthsBack(latest, 1),
-  "3 months": (latest: Date): Period => monthsBack(latest, 3),
-  "6 months": (latest: Date): Period => monthsBack(latest, 6),
-  "This year": (latest: Date): Period => ({ from: startOfYear(latest, 0) }),
-  "Last year": (latest: Date): Period => ({
-    from: startOfYear(latest, 1),
-    before: startOfYear(latest, 0),
-  }),
-  Max: (): Period => ({ from: new Date(0) }),
+const starts = {
+  "1 week": (latest: Date): number => daysBefore(latest, 7),
+  "1 month": (latest: Date): number => monthsBefore(latest, 1),
+  "3 months": (latest: Date): number => monthsBefore(latest, 3),
+  "6 months": (latest: Date): number => monthsBefore(latest, 6),
+  "1 year": (latest: Date): number => monthsBefore(latest, 12),
+  YTD: (latest: Date): number => Date.UTC(latest.getUTCFullYear(), 0),
+  Max: (): number => 0,
 };
 
-export type WeighinRange = keyof typeof periods;
+export type WeighinRange = keyof typeof starts;
 
-export const ranges = Object.keys(periods) as WeighinRange[];
+export const ranges = Object.keys(starts) as WeighinRange[];
 
 export const weighinsInRange = <T extends Pick<Weighin, "weighinTime">>(
   range: WeighinRange,
@@ -44,9 +35,8 @@ export const weighinsInRange = <T extends Pick<Weighin, "weighinTime">>(
   const latest = oldestFirst.at(-1);
   if (!latest) return [];
 
-  const { from, before } = periods[range](new Date(latest.weighinTime));
-  return oldestFirst.filter(({ weighinTime }) => {
-    const time = new Date(weighinTime);
-    return time >= from && (!before || time < before);
-  });
+  const start = starts[range](new Date(latest.weighinTime));
+  return oldestFirst.filter(
+    ({ weighinTime }) => new Date(weighinTime).getTime() >= start,
+  );
 };

@@ -2,35 +2,65 @@ import type { JSX } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
 import { formatDate } from "../dates/format-date";
 import { credits } from "../typography/credits.module.css";
+import type { WeighinRange } from "../visualisations/weighin-range";
 import { Masthead } from "./masthead";
-import { block, figures, label } from "./weigh-ins-masthead.module.css";
+import { block, label } from "./weigh-ins-masthead.module.css";
 
-// Stryker disable next-line StringLiteral: visual only
-const labelStyle = `${credits} ${label}`;
+type WeighInsMastheadProps = {
+  range: WeighinRange;
+  weighins: CalculatedWeighin[];
+};
 
-const Figure = ({ name, kilograms }: { name: string; kilograms: number }) => (
+const signed = new Intl.NumberFormat("en-GB", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "exceptZero",
+});
+
+const asWritten = (weighinTime: string): string =>
+  formatDate(weighinTime.slice(0, "yyyy-mm-ddThh:mm:ss".length));
+
+const mean = (numbers: number[]): number =>
+  numbers.reduce((total, number) => total + number, 0) / numbers.length;
+
+const Figure = ({ name, kilograms }: { name: string; kilograms: string }) => (
   <div>
-    <dt className={labelStyle}>{name}</dt>
-    <dd>{kilograms.toFixed(1)} kg</dd>
+    <dt
+      // Stryker disable next-line StringLiteral: visual only
+      className={`${credits} ${label}`}
+    >
+      {name}
+    </dt>
+    <dd>{kilograms} kg</dd>
   </div>
 );
 
-const Latest = ({ weighinTime, weight, averageWeight }: CalculatedWeighin) => (
-  <div className={block}>
-    <p className={labelStyle}>{formatDate(weighinTime)}</p>
-    <dl className={figures}>
-      <Figure name="Weight" kilograms={weight} />
-      <Figure name="Average" kilograms={averageWeight} />
-    </dl>
-  </div>
-);
+const figures = ({ range, weighins }: WeighInsMastheadProps) => {
+  const latest = weighins.at(-1);
+  return (
+    latest && (
+      <dl className={block}>
+        <Figure
+          name={`Latest · ${asWritten(latest.weighinTime)}`}
+          kilograms={latest.weight.toFixed(1)}
+        />
+        <Figure
+          name={`Average · ${range}`}
+          kilograms={mean(weighins.map(({ weight }) => weight)).toFixed(1)}
+        />
+        <Figure
+          name={`Trend · ${range}`}
+          kilograms={signed.format(
+            latest.averageWeight - weighins[0]!.averageWeight,
+          )}
+        />
+      </dl>
+    )
+  );
+};
 
-export const WeighInsMasthead = ({
-  latest,
-}: {
-  latest?: CalculatedWeighin;
-}): JSX.Element => (
-  <Masthead title="Weigh ins" figure={latest && <Latest {...latest} />} />
+export const WeighInsMasthead = (props: WeighInsMastheadProps): JSX.Element => (
+  <Masthead title="Weigh ins" figure={figures(props)} />
 );
 
 export default WeighInsMasthead;
