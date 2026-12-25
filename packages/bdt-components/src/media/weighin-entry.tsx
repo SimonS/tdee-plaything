@@ -1,13 +1,12 @@
 import type { JSX } from "react";
-import { Credits } from "../credits/credits";
 import type { Weighin } from "@tdee/types/src/bdt";
 import { credits } from "../typography/credits.module.css";
+import { EntryText } from "./entry-text";
 import {
   entry,
   picture,
-  podcastTitle,
   squarePicture,
-  text,
+  textTitle,
   tile,
   tileFigure,
 } from "./media-entry.module.css";
@@ -22,15 +21,14 @@ export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => (
       <span className={tileFigure}>{weighin.weight}</span>
       <span className={credits}>KG</span>
     </div>
-    <div
-      // Stryker disable next-line StringLiteral: visual only
-      className={`h-entry ${text}`}
-    >
-      <h3 className={podcastTitle}>Weighed in at {weighin.weight} kg</h3>
-      <Credits
-        spot="weigh-ins"
-        items={["Weighed", `${weighin.bodyFatPercentage}% body fat`]}
-      />
-    </div>
+    <EntryText
+      title={`Weighed in at ${weighin.weight} kg`}
+      titleStyle={textTitle}
+      spot="weigh-ins"
+      type="Weighed"
+      date={weighin.weighinTime}
+      underDay
+      credits={[`${weighin.bodyFatPercentage}% body fat`]}
+    />
   </article>
 );

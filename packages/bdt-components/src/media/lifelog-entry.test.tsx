@@ -31,7 +31,8 @@ const weighin: Weighin = {
   bodyFatPercentage: 20,
 };
 
-const square = () => screen.getByRole("paragraph").firstElementChild;
+const square = () =>
+  screen.getByRole("paragraph").querySelector("[aria-hidden=true]");
 
 describe("LifeLogEntry", () => {
   it("credits a film as watched, with the films square and no date", () => {

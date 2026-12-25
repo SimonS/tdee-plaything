@@ -12,6 +12,7 @@
 .mainMenu a {
   align-items: center;
   display: flex;
+  gap: var(--s-3);
   min-height: 44px;
   position: relative;
   text-decoration: none;

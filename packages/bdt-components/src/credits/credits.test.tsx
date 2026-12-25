@@ -40,12 +40,11 @@ describe("Credits", () => {
     const line = screen.getByRole("paragraph");
 
     expect(line).toHaveTextContent(/^Watched · 4 stars$/);
-    expect(line.firstElementChild).toHaveStyle({
+    expect(line.querySelector("[aria-hidden=true]")).toHaveStyle({
       backgroundColor: colours.spotFilms,
       width: "10px",
       height: "10px",
     });
-    expect(line.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
 
   it("has no square without a spot", () => {

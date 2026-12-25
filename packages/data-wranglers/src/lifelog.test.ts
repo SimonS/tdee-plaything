@@ -160,6 +160,18 @@ describe("byDay", () => {
     ]);
   });
 
+  it("repeats a day that a page break splits, on both pages", () => {
+    const items = [
+      { day: "2022-03-09", entry: film },
+      { day: "2022-03-09", entry: podcast },
+    ];
+
+    expect([byDay(items.slice(0, 1)), byDay(items.slice(1))]).toEqual([
+      [{ day: "2022-03-09", entries: [film] }],
+      [{ day: "2022-03-09", entries: [podcast] }],
+    ]);
+  });
+
   it("gives no days for no entries", () => {
     expect(byDay([])).toEqual([]);
   });

@@ -1,5 +1,5 @@
 import type { CSSProperties, JSX } from "react";
-import { Square } from "../credits/square";
+import { Square } from "../square/square";
 import { spotColour, type Spot } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
 import { mainMenu } from "./nav.module.css";

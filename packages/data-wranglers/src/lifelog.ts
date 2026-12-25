@@ -21,9 +21,9 @@ const inLondon = (instant: string): string =>
 
 const endOf = (day: string): string => `${day}T24:00:00`;
 
-const at =
-  <T extends LifelogEntry>(clockTime: (entry: WithPostOrder<T>) => string) =>
-  (entry: WithPostOrder<T>) => ({ entry, clockTime: clockTime(entry) });
+const withClockTime =
+  <T extends LifelogEntry>(clockTimeOf: (entry: WithPostOrder<T>) => string) =>
+  (entry: WithPostOrder<T>) => ({ entry, clockTime: clockTimeOf(entry) });
 
 const lifelogOf = (
   weighins: WithPostOrder<Weighin>[],
@@ -31,9 +31,13 @@ const lifelogOf = (
   podcasts: WithPostOrder<Podcast>[],
 ): LifelogItem[] =>
   [
-    ...weighins.map(at<Weighin>((entry) => entry.weighinTime || entry.date)),
-    ...films.map(at<Film>((entry) => endOf(entry.watchedDate))),
-    ...podcasts.map(at<Podcast>((entry) => inLondon(entry.listenDate))),
+    ...weighins.map(
+      withClockTime<Weighin>((entry) => entry.weighinTime || entry.date),
+    ),
+    ...films.map(withClockTime<Film>((entry) => endOf(entry.watchedDate))),
+    ...podcasts.map(
+      withClockTime<Podcast>((entry) => inLondon(entry.listenDate)),
+    ),
   ]
     .sort(
       (a, b) =>

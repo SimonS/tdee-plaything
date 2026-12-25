@@ -41,5 +41,3 @@ export const LifelogDays = ({ days }: LifelogDaysProps): JSX.Element => (
     ))}
   </>
 );
-
-export default LifelogDays;

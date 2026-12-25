@@ -57,7 +57,7 @@
   font-style: italic;
 }
 
-.podcastTitle {
+.textTitle {
   margin: 0;
   font-family: var(--face-text);
   font-size: var(--type-lede);
