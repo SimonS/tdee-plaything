@@ -31,6 +31,10 @@ An example film query might look like:
 }
 ```
 
+## Private podcast feeds
+
+A listen is private when its feed is listed under Settings > Reading > Private podcast feeds, or when its feed URL or title looks like a subscriber's own (`bdt_is_private_podcast` has the rules). GraphQL's `isPrivate` and REST's `is_private` say so. Readers who can't edit a private listen get its feed's name and none of its links.
+
 ## Building
 
 To build, run `pnpm build`. And then upload to WP blog manually.

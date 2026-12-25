@@ -36,6 +36,44 @@ function bdt_register_podcast_listen()
 }
 add_action('init', 'bdt_register_podcast_listen', 0, 9);
 
+function bdt_podcasts_by_source_url($source_url, $compare, $limit)
+{
+    return (new WP_Query([
+        'post_type' => 'bdt_podcast',
+        'meta_key' => 'source_url',
+        'meta_value' => $source_url,
+        'meta_compare' => $compare,
+        'fields' => 'ids',
+        'posts_per_page' => $limit,
+    ]))->posts;
+}
+
+function bdt_without_query_string($url)
+{
+    return explode('?', $url, 2)[0];
+}
+
+function bdt_podcast_exists($source_url, $feed_url)
+{
+    if (bdt_podcasts_by_source_url($source_url, '=', 1)) {
+        return true;
+    }
+
+    $episode = bdt_without_query_string($source_url);
+    $is_private = bdt_is_private_podcast($feed_url, '');
+
+    foreach (bdt_podcasts_by_source_url($episode, 'LIKE', -1) as $post_id) {
+        if (
+            bdt_without_query_string(get_post_meta($post_id, 'source_url', true)) === $episode
+            && ($is_private || bdt_is_private_listen($post_id))
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function bdt_reject_duplicate_podcast($prepared_post, $request)
 {
     if (!empty($prepared_post->ID)) {
@@ -45,16 +83,7 @@ function bdt_reject_duplicate_podcast($prepared_post, $request)
     $meta_data = $request->get_param('meta');
     $source_url = $meta_data['source_url'] ?? '';
 
-    if (
-        $source_url !== ''
-        && (new WP_Query([
-            'post_type' => 'bdt_podcast',
-            'meta_key' => 'source_url',
-            'meta_value' => $source_url,
-            'fields' => 'ids',
-            'posts_per_page' => 1,
-        ]))->have_posts()
-    ) {
+    if ($source_url !== '' && bdt_podcast_exists($source_url, $meta_data['feed_url'] ?? '')) {
         return new WP_Error('duplicate_podcast', 'Podcast already exists', array('status' => 409));
     }
 
@@ -63,13 +92,31 @@ function bdt_reject_duplicate_podcast($prepared_post, $request)
 
 add_filter('rest_pre_insert_bdt_podcast', 'bdt_reject_duplicate_podcast', 10, 2);
 
+function bdt_fetch_feed_without_notices($feed_url)
+{
+    $level = error_reporting();
+    error_reporting($level & ~E_USER_NOTICE);
+    try {
+        return fetch_feed($feed_url);
+    } finally {
+        error_reporting($level);
+    }
+}
+
+function bdt_redact_feed_url($message, $feed_url)
+{
+    $without_urls = preg_replace('#\S+://\S+#', '[feed URL]', $message);
+
+    return str_ireplace((string) wp_parse_url($feed_url, PHP_URL_HOST), '[feed host]', $without_urls);
+}
+
 function new_podcast($post, $request, $update)
 {
     $feed_url = get_post_meta($post->ID, 'feed_url', true);
-    $feed = fetch_feed($feed_url);
+    $feed = bdt_fetch_feed_without_notices($feed_url);
 
     if (is_wp_error($feed)) {
-        error_log("bdt_podcast {$post->ID}: could not fetch feed {$feed_url}: " . $feed->get_error_message());
+        error_log("bdt_podcast {$post->ID}: could not fetch its feed: " . bdt_redact_feed_url($feed->get_error_message(), $feed_url));
         return;
     }
 
@@ -172,7 +219,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Direct link to the episode MP3'),
         'resolve' => function ($post) {
-            return get_post_meta($post->ID, 'source_url', true);
+            return bdt_podcast_link($post->ID, 'source_url');
         },
     ]);
 
@@ -180,7 +227,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Link to the overcast enclosure for an episode'),
         'resolve' => function ($post) {
-            return get_post_meta($post->ID, 'overcast_url', true);
+            return bdt_podcast_link($post->ID, 'overcast_url');
         },
     ]);
 
@@ -188,7 +235,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Link to the URL as listed for that episode'),
         'resolve' => function ($post) {
-            return get_post_meta($post->ID, 'url', true);
+            return bdt_podcast_link($post->ID, 'url');
         },
     ]);
 
@@ -204,7 +251,7 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Podcast RSS feed URL'),
         'resolve' => function ($post) {
-            return get_post_meta($post->ID, 'feed_url', true);
+            return bdt_podcast_link($post->ID, 'feed_url');
         },
     ]);
 
@@ -212,7 +259,15 @@ add_action('graphql_register_types', function () {
         'type' => 'string',
         'description' => __('Title of podcast this episode is from'),
         'resolve' => function ($post) {
-            return bdt_decode_entities(get_post_meta($post->ID, 'feed_title', true));
+            return bdt_decode_entities(bdt_podcast_feed_title($post->ID));
+        },
+    ]);
+
+    register_graphql_field($type_name, 'isPrivate', [
+        'type' => ['non_null' => 'Boolean'],
+        'description' => __('Whether the podcast comes from a private feed'),
+        'resolve' => function ($post) {
+            return bdt_is_private_listen($post->ID);
         },
     ]);
 
