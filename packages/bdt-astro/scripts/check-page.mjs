@@ -19,17 +19,40 @@ if (!path) {
   process.exit(1);
 }
 
-const checkAt = async (browser, url, width, screenshot) => {
+const watchRequests = (page) => {
+  const pending = new Set();
+  let quietSince = Date.now();
+  page.on("request", (request) => pending.add(request));
+  const finish = (request) => {
+    pending.delete(request);
+    quietSince = Date.now();
+  };
+  page.on("requestfinished", finish);
+  page.on("requestfailed", finish);
+
+  return async () => {
+    const deadline = Date.now() + 15_000;
+    quietSince = Date.now();
+    while (pending.size > 0 || Date.now() - quietSince < 500) {
+      if (Date.now() > deadline) throw new Error("still loading after 15s");
+      await page.waitForTimeout(50);
+    }
+  };
+};
+
+const checkAt = async (browser, { url, buttons, width, screenshot }) => {
   const page = await browser.newPage({ viewport: { width, height: 844 } });
   page.setDefaultTimeout(5000);
   const problems = [];
+  const settled = watchRequests(page);
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") problems.push(message.text());
   });
 
   try {
-    const response = await page.goto(url, { waitUntil: "networkidle" });
+    const response = await page.goto(url);
+    await settled();
     if (!response.ok()) problems.push(`${url} returned ${response.status()}`);
     for (const name of buttons) {
       await page
@@ -37,7 +60,7 @@ const checkAt = async (browser, url, width, screenshot) => {
         .first()
         .click()
         .catch(() => problems.push(`couldn't click a button named "${name}"`));
-      await page.waitForLoadState("networkidle");
+      await settled();
     }
   } catch (error) {
     problems.push(error.message.split("\n")[0]);
@@ -66,7 +89,12 @@ try {
 
   for (const [name, width] of Object.entries(widths)) {
     const screenshot = join(folder, `${name}.png`);
-    const problems = await checkAt(browser, url, width, screenshot);
+    const problems = await checkAt(browser, {
+      url,
+      buttons,
+      width,
+      screenshot,
+    });
     console.log(`${name} (${width}px): ${screenshot}`);
     for (const problem of problems) console.log(`  ✗ ${problem}`);
     if (problems.length > 0) process.exitCode = 1;

@@ -18,8 +18,7 @@ pnpm deploy-all           # Build Astro site
 pnpm typecheck            # tsc in every package (bdt-astro runs astro sync first)
 pnpm verify               # Tests, lint, and build then typecheck, side by side
 
-# After a build: screenshot a page at 1280px and 390px, clicking any named buttons first,
-# and fail on sideways scroll or errors
+# After a build: screenshot and check a page at desktop and phone widths, clicking any named buttons first
 pnpm check-page /films/ "Week 11: 1 film"
 
 # Run tests or the type check for a single package

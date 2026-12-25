@@ -12,20 +12,21 @@ The MUTATE and KILL MUTANTS steps of the cycle in `CLAUDE.md`. They come before 
 
 ## 1. Run the mutants
 
-**Files the `mutate` command covers** (`CLAUDE.md` has it and its path format): run it on the changed files, narrowed to `<file>:<start>-<end>` when only part of a file changed. Run it with nothing else using the working tree: it rewrites the files in place.
+**Files the `mutate` command covers** (`CLAUDE.md` has it and its path format): run it on the changed files, narrowed to `<file>:<start>-<end>` when only part of a file changed. Leave the working tree alone until it ends.
 
 **The plugin's PHP**: apply mutants by hand, one at a time. Change the code, run `packages/bdt-customisations/bin/test-docker.sh`, and restore the code before the next. Cover each changed line's:
 
 - conditions: move each boundary (`<` to `<=`), negate, and swap `&&` with `||`
 - values: arithmetic operators, booleans, strings to empty, arrays to empty
 - statements: remove a call, a block's body, or an early return
+- return values: return something else of the same type
 - null handling: drop `??` and `?->`
 
 Done when every mutant is killed, timed out, or on the list of survivors.
 
 ## 2. Clear the survivors
 
-Every file holds at 100%: `stryker.config.mjs` breaks below it, and the pre-push gate fails the push. Each `Survived` or `NoCoverage` mutant ends one of three ways:
+Each surviving mutant, Stryker's `Survived` and `NoCoverage` or one applied by hand, ends one of three ways:
 
 1. **A test**, when a realistic bug would look like the mutant. See it fail against the mutant and pass against the original.
 2. **Simpler code**, when the mutant shows that a condition, fallback or string isn't needed.
@@ -40,7 +41,7 @@ Tests that let mutants live usually use values where the mutant agrees with the 
 A survivor is accepted when no realistic bug would produce it: it's equivalent, visual only, a name, or response or log text.
 
 1. **Rewrite first**, when a rewrite that behaves the same removes the mutant: `Math.max(i - 7, 0)` for `i - 7 >= 0 ? i - 7 : 0`, `filter.from` once `filter?.from` has checked `filter`, deleting a branch no caller reaches.
-2. **Otherwise mark it** on the line above the mutant: `// Stryker disable next-line <Mutators>: <reason>`, the mutators comma-separated as the report names them, the reason saying why no bug hides there.
+2. **Otherwise mark it**. A PHP mutant goes in the PR's description with its reason. In TypeScript and JavaScript, put a directive on the line above the mutant: `// Stryker disable next-line <Mutators>: <reason>`, the mutators comma-separated as the report names them, the reason saying why no bug hides there.
 
 Where a directive takes effect:
 

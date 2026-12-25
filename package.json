@@ -17,9 +17,9 @@
     "deploy-all": "pnpm --filter @tdee/bdt-astro build",
     "typecheck": "pnpm -r --no-bail run typecheck",
     "verify": "pnpm run --no-bail \"/^verify:/\"",
-    "verify:test": "vitest run",
+    "verify:test": "pnpm test",
     "verify:lint": "pnpm lint",
-    "verify:build": "pnpm deploy-all && pnpm typecheck",
+    "verify:build-typecheck": "pnpm deploy-all; built=$?; pnpm typecheck && exit $built",
     "check-page": "node packages/bdt-astro/scripts/check-page.mjs",
     "prepare": "husky"
   },
