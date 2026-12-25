@@ -38,6 +38,11 @@
   width: 8px;
 }
 
+.dottedKey {
+  border-top: 2px dotted var(--muted);
+  width: 22px;
+}
+
 .lineKey {
   background: var(--spot-weigh-ins-deep);
   height: 4px;

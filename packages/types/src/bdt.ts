@@ -79,7 +79,7 @@ export type LifelogEntry = Weighin | Film | Podcast;
 
 export type LifelogItem = { day: IsoDate; entry: LifelogEntry };
 
-export type CalculatedWeighin = Weighin & { weightTrend: number };
+export type CalculatedWeighin = Weighin & { averageWeight: number };
 
 export type PostDate =
   `${number}-${number}-${number}T${number}:${number}:${number}`;

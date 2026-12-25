@@ -14,10 +14,7 @@ const { weighins } = await siteData();
   <WeighInsMasthead latest={weighins.at(-1)} />
   <div class="stack listing">
     <div class="content">
-      <p>
-        Every reading from my Withings scale since November 2019. Dots are the
-        readings; the line is the trend that smooths out the noise.
-      </p>
+      <p>Data from Withings, tracking my weight.</p>
     </div>
 
     <WeighIns client:load weighins={weighins} />

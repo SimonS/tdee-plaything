@@ -4,12 +4,12 @@ import type {
   WithPostOrder,
 } from "@tdee/types/src/bdt";
 import { withoutPostOrder } from "@tdee/data-wranglers/src/postOrder";
-import calculateTrends from "./calculateTrends";
+import averageWeights from "./averageWeights";
 
 const chartWeighins = (
   weighins: WithPostOrder<Weighin>[],
 ): CalculatedWeighin[] =>
-  calculateTrends(
+  averageWeights(
     weighins
       .filter(({ weighinTime }) => weighinTime)
       .map((weighin) => withoutPostOrder<Weighin>(weighin))

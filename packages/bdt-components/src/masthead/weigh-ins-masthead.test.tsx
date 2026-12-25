@@ -7,7 +7,7 @@ const latest = {
   weighinTime: "2026-12-22T08:02:00+0000",
   weight: 80.42,
   bodyFatPercentage: 21,
-  weightTrend: 81,
+  averageWeight: 81,
 };
 
 const figureFor = (term: string) =>
@@ -22,18 +22,20 @@ describe("WeighInsMasthead", () => {
     );
   });
 
-  it("shows the latest weight and trend to one decimal place, with their day", () => {
+  it("shows the latest weight and average to one decimal place, with their day", () => {
     render(<WeighInsMasthead latest={latest} />);
 
     expect(figureFor("Weight")).toHaveTextContent(/^80\.4 kg$/);
-    expect(figureFor("Trend")).toHaveTextContent(/^81\.0 kg$/);
+    expect(figureFor("Average")).toHaveTextContent(/^81\.0 kg$/);
     expect(screen.getByText("Tue 22 Dec 2026")).toBeInTheDocument();
   });
 
   it("sets the block on the weigh-ins spot, in that spot's text colour", () => {
     render(<WeighInsMasthead latest={latest} />);
 
-    expect(screen.getByText("Trend").closest("dl")!.parentElement).toHaveStyle({
+    expect(
+      screen.getByText("Average").closest("dl")!.parentElement,
+    ).toHaveStyle({
       backgroundColor: colours.spotWeighIns,
       color: colours.spotWeighInsOn,
     });
@@ -42,6 +44,6 @@ describe("WeighInsMasthead", () => {
   it("leaves the block out when there are no weigh-ins", () => {
     render(<WeighInsMasthead />);
 
-    expect(screen.queryByText("Trend")).toBeNull();
+    expect(screen.queryByText("Average")).toBeNull();
   });
 });

@@ -15,12 +15,12 @@ const Figure = ({ name, kilograms }: { name: string; kilograms: number }) => (
   </div>
 );
 
-const Latest = ({ weighinTime, weight, weightTrend }: CalculatedWeighin) => (
+const Latest = ({ weighinTime, weight, averageWeight }: CalculatedWeighin) => (
   <div className={block}>
     <p className={labelStyle}>{formatDate(weighinTime)}</p>
     <dl className={figures}>
       <Figure name="Weight" kilograms={weight} />
-      <Figure name="Trend" kilograms={weightTrend} />
+      <Figure name="Average" kilograms={averageWeight} />
     </dl>
   </div>
 );

@@ -1,28 +1,52 @@
 import type { Weighin } from "@tdee/types/src/bdt";
 
-const weeksIn = {
-  "2 weeks": 2,
-  "6 weeks": 6,
-  "3 months": 13,
-  "Since 2019": Infinity,
+type Period = { from: Date; before?: Date };
+
+const daysBack = (latest: Date, days: number): Period => ({
+  from: new Date(
+    latest.getFullYear(),
+    latest.getMonth(),
+    latest.getDate() - days,
+  ),
+});
+
+const monthsBack = (latest: Date, months: number): Period => {
+  const year = latest.getFullYear();
+  const month = latest.getMonth() - months;
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return { from: new Date(year, month, Math.min(latest.getDate(), lastDay)) };
 };
 
-export type WeighinRange = keyof typeof weeksIn;
+const startOfYear = (latest: Date, yearsBack: number): Date =>
+  new Date(latest.getFullYear() - yearsBack, 0);
 
-export const ranges = Object.keys(weeksIn) as WeighinRange[];
+const periods = {
+  "1 week": (latest: Date): Period => daysBack(latest, 7),
+  "1 month": (latest: Date): Period => monthsBack(latest, 1),
+  "3 months": (latest: Date): Period => monthsBack(latest, 3),
+  "6 months": (latest: Date): Period => monthsBack(latest, 6),
+  "This year": (latest: Date): Period => ({ from: startOfYear(latest, 0) }),
+  "Last year": (latest: Date): Period => ({
+    from: startOfYear(latest, 1),
+    before: startOfYear(latest, 0),
+  }),
+  Max: (): Period => ({ from: new Date(0) }),
+};
+
+export type WeighinRange = keyof typeof periods;
+
+export const ranges = Object.keys(periods) as WeighinRange[];
 
 export const weighinsInRange = <T extends Pick<Weighin, "weighinTime">>(
   range: WeighinRange,
   oldestFirst: T[],
 ): T[] => {
   const latest = oldestFirst.at(-1);
-  const weeks = weeksIn[range];
-  if (!latest || weeks === Infinity) return oldestFirst;
+  if (!latest) return [];
 
-  const start = new Date(latest.weighinTime);
-  start.setDate(start.getDate() - weeks * 7);
-  start.setHours(0, 0, 0, 0);
-  return oldestFirst.filter(
-    ({ weighinTime }) => new Date(weighinTime) >= start,
-  );
+  const { from, before } = periods[range](new Date(latest.weighinTime));
+  return oldestFirst.filter(({ weighinTime }) => {
+    const time = new Date(weighinTime);
+    return time >= from && (!before || time < before);
+  });
 };

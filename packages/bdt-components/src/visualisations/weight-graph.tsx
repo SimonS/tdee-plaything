@@ -14,7 +14,11 @@ import { colours } from "../tokens/tokens";
 import { graph } from "./weight-graph.module.css";
 import { type WeighinRange, weighinsInRange } from "./weighin-range";
 
-export type SeriesVisibility = { weighIns: boolean; trend: boolean };
+export type SeriesVisibility = {
+  weighIns: boolean;
+  average: boolean;
+  bodyFat: boolean;
+};
 
 type WeightGraphProps = {
   weighins: CalculatedWeighin[];
@@ -22,9 +26,18 @@ type WeightGraphProps = {
   series: SeriesVisibility;
 };
 
-const evenlySpread = (first: number, last: number): number[] => [
-  ...new Set([0, 1, 2, 3].map((i) => first + ((last - first) * i) / 3)),
-];
+const longestSpanLabelledByDay = 366 * 24 * 60 * 60 * 1000;
+const mostLargeDots = 150;
+
+const evenlySpread = (
+  first: number,
+  last: number,
+  labelOf: (time: number) => string,
+): number[] => {
+  const times = [0, 1, 2, 3].map((i) => first + ((last - first) * i) / 3);
+  const labels = times.map(labelOf);
+  return times.filter((_, i) => labels[i] !== labels[i - 1]);
+};
 
 const WeightGraph = ({
   weighins,
@@ -39,31 +52,43 @@ const WeightGraph = ({
 
   const times = data.map(({ weighinTime }) => weighinTime);
   const [first, last] = [Math.min(...times), Math.max(...times)];
-  const everything = range === "Since 2019";
+  const dateLabel =
+    last - first > longestSpanLabelledByDay ? monthAndYear : dayAndMonth;
 
   return (
     <div className={graph}>
       <ResponsiveContainer width="100%" height={400}>
         <LineChart
           data={data}
-          // Stryker disable next-line ObjectLiteral,UnaryOperator: visual only
-          margin={{ top: 8, right: 32, bottom: 0, left: -16 }}
+          // Stryker disable next-line ObjectLiteral: visual only
+          margin={{
+            top: 8,
+            right: series.bodyFat ? 0 : 32,
+            bottom: 0,
+            left: 0,
+          }}
         >
-          <CartesianGrid vertical={false} stroke={colours.wash} />
+          <CartesianGrid
+            vertical={false}
+            stroke={colours.wash}
+            yAxisId={series.weighIns || series.average ? "weight" : "bodyFat"}
+          />
           <XAxis
             dataKey="weighinTime"
             type="number"
             scale="time"
             domain={[first, last]}
-            ticks={evenlySpread(first, last)}
+            ticks={evenlySpread(first, last, dateLabel)}
             tickMargin={8}
-            tickFormatter={everything ? monthAndYear : dayAndMonth}
+            tickFormatter={dateLabel}
             // Stryker disable next-line BooleanLiteral: visual only
             tickLine={false}
             // Stryker disable next-line BooleanLiteral: visual only
             axisLine={false}
           />
           <YAxis
+            yAxisId="weight"
+            width={44}
             // Stryker disable next-line StringLiteral: Recharts fits an unknown bound to the data too
             domain={["auto", "auto"]}
             allowDecimals={false}
@@ -72,13 +97,45 @@ const WeightGraph = ({
             // Stryker disable next-line BooleanLiteral: visual only
             axisLine={false}
           />
+          {series.bodyFat && (
+            <YAxis
+              yAxisId="bodyFat"
+              orientation="right"
+              width={44}
+              // Stryker disable next-line StringLiteral: Recharts fits an unknown bound to the data too
+              domain={["auto", "auto"]}
+              allowDecimals={false}
+              unit="%"
+              // Stryker disable next-line BooleanLiteral: visual only
+              tickLine={false}
+              // Stryker disable next-line BooleanLiteral: visual only
+              axisLine={false}
+            />
+          )}
           <Tooltip labelFormatter={(time) => formatDate(time as number)} />
-          {series.trend && (
+          {series.bodyFat && (
             <Line
-              name="Trend"
-              dataKey="weightTrend"
+              name="Body fat"
+              dataKey="bodyFatPercentage"
+              yAxisId="bodyFat"
+              unit="%"
+              type="monotone"
+              stroke={colours.muted}
+              strokeWidth={2}
+              strokeDasharray="1 6"
+              strokeLinecap="round"
+              dot={false}
+              // Stryker disable next-line BooleanLiteral: visual only
+              isAnimationActive={false}
+            />
+          )}
+          {series.average && (
+            <Line
+              name="Average"
+              dataKey="averageWeight"
+              yAxisId="weight"
               unit=" kg"
-              type="linear"
+              type="monotone"
               stroke={colours.spotWeighInsDeep}
               strokeWidth={4}
               strokeLinejoin="round"
@@ -91,9 +148,13 @@ const WeightGraph = ({
             <Line
               name="Weigh-in"
               dataKey="weight"
+              yAxisId="weight"
               unit=" kg"
               stroke="none"
-              dot={{ r: everything ? 1.5 : 3.5, fill: colours.ink }}
+              dot={{
+                r: data.length > mostLargeDots ? 1.5 : 3.5,
+                fill: colours.ink,
+              }}
               // Stryker disable next-line ObjectLiteral: visual only
               activeDot={{ fill: colours.ink }}
               // Stryker disable next-line BooleanLiteral: visual only
