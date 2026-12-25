@@ -1,38 +1,20 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Masthead from "@components/masthead/masthead";
+import WeighInsMasthead from "@components/masthead/weigh-ins-masthead";
 import siteData from "../data/siteData";
-import WeightChart from "@components/visualisations/weight-graph.tsx";
+import WeighIns from "@components/interactions/weigh-ins.tsx";
 
 const { weighins } = await siteData();
-let weekAgo = new Date();
-weekAgo.setDate(new Date().getDate() - 7);
-weekAgo.setHours(0, 0, 0, 0);
 ---
 
 <BaseLayout title="Weighins">
-  <style slot="head_after" lang="scss" is:global>
-    @use "../style/content.scss";
-  </style>
-  <Masthead title="Weigh ins" />
+  <WeighInsMasthead latest={weighins.at(-1)} />
   <div class="stack listing">
-    <div class="content">
-      <p>
-        Data from Withings, tracking my weight. It only displays dates with
-        data, so you might have to play about with the date selector to find
-        anything worth while - it goes back to November 2019.
-      </p>
-    </div>
+    <p>
+      Every reading from my Withings scale since November 2019. Dots are the
+      readings; the line is the trend that smooths out the noise.
+    </p>
 
-    <div>
-      <WeightChart
-        client:only="react"
-        weighins={weighins}
-        filter={{
-          from: weekAgo.toISOString().split("T")[0],
-          to: new Date().toISOString().split("T")[0],
-        }}
-      />
-    </div>
+    <WeighIns client:load weighins={weighins} />
   </div>
 </BaseLayout>

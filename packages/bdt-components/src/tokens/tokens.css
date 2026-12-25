@@ -23,8 +23,6 @@
   --spot-spare-two-deep: #806dff;
   --spot-spare-two-on: var(--ink);
 
-  --shadow: 0px 3px 8px rgba(0, 0, 0, 0.24);
-
   --face-display: var(--font-league-gothic);
   --face-text: var(--font-archivo);
   --face-flourish: var(--font-bodoni-moda);
