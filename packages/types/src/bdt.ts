@@ -14,9 +14,9 @@ export interface Podcast {
   listenDate: string;
   podcastTitle: string;
   content: string;
-  overcastURL: string;
-  feedURL: string;
-  episodeURL: string;
+  overcastURL: string | null;
+  feedURL: string | null;
+  episodeURL: string | null;
   feedTitle: string;
   feedImage: string;
 }
