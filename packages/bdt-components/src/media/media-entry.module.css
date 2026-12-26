@@ -17,6 +17,11 @@
   aspect-ratio: 1;
 }
 
+.strokeWidths {
+  --thick: 12px;
+  --thin: 0px;
+}
+
 .picture.tile {
   align-items: center;
   background-color: var(--spot-weigh-ins);
@@ -83,6 +88,11 @@
 
   .grid .picture {
     width: 100%;
+  }
+
+  .grid .strokeWidths {
+    --thick: 7px;
+    --thin: 2.2px;
   }
 
   .grid .filmTitle {

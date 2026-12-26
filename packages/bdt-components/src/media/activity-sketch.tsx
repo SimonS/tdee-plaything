@@ -1,8 +1,7 @@
 import type { JSX } from "react";
 import type { Activity } from "@tdee/types/src/bdt";
 import { activityIcon } from "./activity-icons";
-import { InkBlock, type InkBlockSize } from "./ink-block";
-import { icon, thick, thin } from "./ink-block.module.css";
+import { InkBlock, InkIcon, type InkBlockSize } from "./ink-block";
 import { RouteSketch } from "./route-sketch";
 
 interface ActivitySketchProps {
@@ -25,13 +24,9 @@ export const ActivitySketch = ({
       />
     );
 
-  const drawing = activityIcon(activity.activityType);
   return (
     <InkBlock size={size}>
-      <g className={icon}>
-        <path className={thick} d={drawing} />
-        <path className={thin} d={drawing} />
-      </g>
+      <InkIcon drawing={activityIcon(activity.activityType)} />
     </InkBlock>
   );
 };

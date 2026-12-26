@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { PodcastSummary } from "@tdee/types/src/bdt";
 import { EntryText } from "./entry-text";
+import { MissingPicture } from "./missing-picture";
 import { tint } from "./tint-filters";
 import {
   entry,
@@ -19,18 +20,20 @@ export const PodcastEntry = ({
   underDay,
 }: PodcastProps): JSX.Element => (
   <article className={entry}>
-    <img
-      src={
-        podcast.feedImage
-          ? podcast.feedImage
-          : // Stryker disable next-line StringLiteral: placeholder image
-            `https://placekitten.com/154/154?pod=${encodeURIComponent(podcast.podcastTitle)}`
-      }
-      alt={podcast.feedTitle}
-      // Stryker disable next-line StringLiteral: visual only
-      className={`${picture} ${squarePicture}`}
-      style={{ filter: tint("podcasts") }}
-    />
+    {podcast.feedImage ? (
+      <img
+        src={podcast.feedImage}
+        alt={podcast.feedTitle}
+        // Stryker disable next-line StringLiteral: visual only
+        className={`${picture} ${squarePicture}`}
+        style={{ filter: tint("podcasts") }}
+      />
+    ) : (
+      <MissingPicture
+        spot="podcasts"
+        name={`No artwork for ${podcast.feedTitle || podcast.podcastTitle}`}
+      />
+    )}
     <EntryText
       title={podcast.podcastTitle}
       titleStyle={textTitle}

@@ -34,10 +34,4 @@ describe("Activities", () => {
 
     expect(screen.queryByRole("article")).toBeNull();
   });
-
-  it("carries the one filter its sketches share", () => {
-    const { container } = render(<Activities activities={activities} />);
-
-    expect(container.querySelectorAll("filter")).toHaveLength(1);
-  });
 });

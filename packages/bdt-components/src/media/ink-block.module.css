@@ -1,4 +1,6 @@
 .block {
+  --ink-colour: var(--spot-activities-on);
+
   flex: none;
   padding: var(--sketch-padding);
 }
@@ -38,6 +40,7 @@
 .compact {
   --sketch-padding: 14px;
   --thick: 10px;
+  --thin: 0px;
   --start: 12px;
 
   aspect-ratio: 1;
@@ -47,7 +50,7 @@
 .thick,
 .thin {
   fill: none;
-  stroke: var(--spot-activities-on);
+  stroke: var(--ink-colour);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -64,7 +67,7 @@
 }
 
 .blot {
-  fill: var(--spot-activities-on);
+  fill: var(--ink-colour);
   r: calc(var(--start) * 0.8);
 }
 
@@ -77,8 +80,7 @@
 }
 
 .thumbnail .blot:not(:first-of-type),
-.compact .blot:not(:first-of-type),
-.compact .thin {
+.compact .blot:not(:first-of-type) {
   display: none;
 }
 
@@ -110,12 +112,9 @@
   .thumbnail {
     --sketch-padding: 12px;
     --thick: 10px;
+    --thin: 0px;
     --start: 12px;
 
     width: 104px;
-  }
-
-  .thumbnail .thin {
-    display: none;
   }
 }

@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import type { Activity } from "@tdee/types/src/bdt";
 import { ActivityEntry, ActivityHero } from "./activity-entry";
 import { list } from "./activity-entry.module.css";
-import { InkFilter } from "./ink-block";
 
 interface ActivitiesProps {
   activities: Activity[];
@@ -18,7 +17,6 @@ export const Activities = ({
   const listed = hero ? earlier : activities;
   return (
     <>
-      <InkFilter />
       {hero && <ActivityHero activity={hero} />}
       <div className={list}>
         {listed.map((activity) => (

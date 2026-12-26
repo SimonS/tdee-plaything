@@ -28,6 +28,30 @@ describe("PodcastEntry", () => {
     });
   });
 
+  it("draws headphones, named for the feed, when it has no artwork", () => {
+    const { container } = render(
+      <PodcastEntry podcast={{ ...podcast, feedImage: "" }} />,
+    );
+    const fallback = screen.getByRole("img", {
+      name: "No artwork for Test Podcast",
+    });
+
+    expect(fallback.querySelector("path")!.getAttribute("d")).toMatch(
+      /^M4 15a2 2 0 0 1 2 -2h1/,
+    );
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("names missing artwork for the episode when the feed has no name", () => {
+    render(
+      <PodcastEntry podcast={{ ...podcast, feedImage: "", feedTitle: "" }} />,
+    );
+
+    expect(
+      screen.getByRole("img", { name: "No artwork for Test Episode" }),
+    ).toBeInTheDocument();
+  });
+
   it("titles the entry with the episode", () => {
     render(<PodcastEntry podcast={podcast} />);
 

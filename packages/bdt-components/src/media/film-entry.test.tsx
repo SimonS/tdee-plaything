@@ -38,13 +38,22 @@ describe("FilmEntry", () => {
     ).toHaveStyle({ filter: "url(#tint-films)" });
   });
 
-  it("shows no poster for a film without one", () => {
-    render(<FilmEntry film={{ ...film, meta: { image: null } }} />);
+  it.each([null, ""])(
+    "draws a clapperboard, named for the film, for a poster of %j",
+    (image) => {
+      const { container } = render(
+        <FilmEntry film={{ ...film, meta: { image } }} />,
+      );
+      const fallback = screen.getByRole("img", {
+        name: "No poster for 'Test Film'",
+      });
 
-    expect(
-      screen.queryByRole("img", { name: "Poster for 'Test Film'" }),
-    ).not.toBeInTheDocument();
-  });
+      expect(fallback.querySelector("path")!.getAttribute("d")).toMatch(
+        /^M4\.1 10\.2h15\.8v9\.7/,
+      );
+      expect(container.querySelector("img")).toBeNull();
+    },
+  );
 
   it("titles the entry with the film and its year, the year set apart", () => {
     render(<FilmEntry film={film} />);

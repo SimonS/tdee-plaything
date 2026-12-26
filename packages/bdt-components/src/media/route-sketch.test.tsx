@@ -108,12 +108,15 @@ describe("RouteSketch", () => {
 
   it("leaves the thin stroke out of a thumbnail only on a phone", () => {
     const thumbnail = <RouteSketch size="thumbnail" encodedPolyline={route} />;
-    const thin = (root: HTMLElement) => root.querySelectorAll("path")[1];
+    const thin = (root: HTMLElement) =>
+      root.ownerDocument.defaultView!.getComputedStyle(
+        root.querySelectorAll("path")[1]!,
+      ).strokeWidth;
 
-    expect(thin(render(thumbnail).container)).toBeVisible();
-    expect(thin(phoneFrame(thumbnail))).toHaveStyle({ display: "none" });
+    expect(thin(render(thumbnail).container)).toBe("2px");
+    expect(thin(phoneFrame(thumbnail))).toBe("0px");
     expect(
       thin(phoneFrame(<RouteSketch size="large" encodedPolyline={route} />)),
-    ).not.toHaveStyle({ display: "none" });
+    ).toBe("1.8px");
   });
 });
