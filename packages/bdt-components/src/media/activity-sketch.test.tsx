@@ -63,7 +63,10 @@ describe("ActivitySketch", () => {
     const block = container.firstElementChild!;
 
     expect(block).toHaveStyle({ width: "112px" });
-    expect(getComputedStyle(block).getPropertyValue("--thick")).toBe("10px");
-    expect(getComputedStyle(block).getPropertyValue("--thin")).toBe("0px");
+    expect(
+      [...block.querySelectorAll("path")].map(
+        (path) => getComputedStyle(path).strokeWidth,
+      ),
+    ).toEqual(["0.8px", "0px"]);
   });
 });

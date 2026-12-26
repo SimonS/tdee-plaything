@@ -5,10 +5,11 @@ import { MissingPicture } from "./missing-picture";
 import { renderOnPhone } from "../test-support/phone";
 import { onSpotColour, spotColour } from "../tokens/tokens";
 
-const strokes = (picture: HTMLElement) => {
-  const style = picture.ownerDocument.defaultView!.getComputedStyle(picture);
-  return ["--thick", "--thin"].map((name) => style.getPropertyValue(name));
-};
+const strokes = (picture: HTMLElement) =>
+  [...picture.querySelectorAll("path")].map(
+    (path) =>
+      picture.ownerDocument.defaultView!.getComputedStyle(path).strokeWidth,
+  );
 
 const inGrid = (picture: ReactElement) => <div className={grid}>{picture}</div>;
 
@@ -44,13 +45,13 @@ describe("MissingPicture", () => {
     const picture = <MissingPicture spot="films" name="No picture" />;
 
     const { unmount } = render(inGrid(picture));
-    expect(strokes(screen.getByRole("img"))).toEqual(["7px", "2.2px"]);
+    expect(strokes(screen.getByRole("img"))).toEqual(["0.56px", "0.176px"]);
     unmount();
 
     render(picture);
-    expect(strokes(screen.getByRole("img"))).toEqual(["12px", "0px"]);
+    expect(strokes(screen.getByRole("img"))).toEqual(["0.96px", "0px"]);
 
     const phone = renderOnPhone(inGrid(picture));
-    expect(strokes(phone.getByRole("img"))).toEqual(["12px", "0px"]);
+    expect(strokes(phone.getByRole("img"))).toEqual(["0.96px", "0px"]);
   });
 });

@@ -17,7 +17,7 @@
   aspect-ratio: 1;
 }
 
-.inked {
+.strokeWidths {
   --thick: 12px;
   --thin: 0px;
 }
@@ -90,7 +90,7 @@
     width: 100%;
   }
 
-  .grid .inked {
+  .grid .strokeWidths {
     --thick: 7px;
     --thin: 2.2px;
   }

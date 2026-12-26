@@ -1,6 +1,6 @@
 import type { CSSProperties, JSX } from "react";
 import { Inked, InkIcon } from "./ink-block";
-import { inked, picture, squarePicture } from "./media-entry.module.css";
+import { picture, squarePicture, strokeWidths } from "./media-entry.module.css";
 import { headphones } from "./tabler-icons";
 import { onSpotColour, spotColour } from "../tokens/tokens";
 
@@ -28,7 +28,7 @@ export const MissingPicture = ({
   } as CSSProperties;
   return (
     <svg
-      className={`${shape} ${inked}`}
+      className={`${shape} ${strokeWidths}`}
       style={colours}
       viewBox="0 -20 300 300"
       role="img"

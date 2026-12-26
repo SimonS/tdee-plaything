@@ -70,7 +70,7 @@ const checkAt = async (browser, { url, buttons, width, screenshot }) => {
   const filters = await page.evaluate(() => {
     const used = [...document.querySelectorAll("[filter], [style*=filter]")]
       .map((el) => el.getAttribute("filter") ?? el.style.filter)
-      .flatMap((filter) => filter.match(/(?<=#)[\w-]+/) ?? []);
+      .flatMap((filter) => filter.match(/(?<=url\("?#)[\w-]+/) ?? []);
     return [...new Set(used)].map((id) => ({
       id,
       count: document.querySelectorAll(`filter[id="${id}"]`).length,
