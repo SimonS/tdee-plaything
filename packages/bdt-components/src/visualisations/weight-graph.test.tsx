@@ -1,561 +1,348 @@
-import React from "react";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
+import type { CalculatedWeighin } from "@tdee/types/src/bdt";
 import WeightGraph from "./weight-graph";
 import { colours } from "../tokens/tokens";
-import type { Weighin, CalculatedWeighin } from "@tdee/types/src/bdt";
 
 vi.mock("recharts", async (importOriginal) => {
-  const OriginalModule = await importOriginal<typeof import("recharts")>();
-  return {
-    ...OriginalModule,
-    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-      <OriginalModule.ResponsiveContainer width={400} aspect={1}>
-        {children}
-      </OriginalModule.ResponsiveContainer>
-    ),
-  };
+  const { withFixedSizeChart } =
+    await import("../test-support/fixed-size-chart");
+  return withFixedSizeChart(await importOriginal<typeof import("recharts")>());
 });
 
-const getPaths = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll("path"));
+const daily = (count: number, from = new Date(Date.UTC(2020, 0, 1, 8))) =>
+  Array.from({ length: count }, (_, i): CalculatedWeighin => {
+    const day = new Date(from);
+    day.setUTCDate(day.getUTCDate() + i);
+    return {
+      weighinTime: day.toISOString(),
+      weight: 80 + (i % 3),
+      bodyFatPercentage: 25,
+      rollingAverage: 81,
+    };
+  });
 
-const getDots = (container: HTMLElement) =>
+const both = { weighIns: true, rollingAverage: true, bodyFat: false };
+
+const dots = (container: HTMLElement) =>
   Array.from(container.querySelectorAll(".recharts-dot"));
 
-const generateWeighins = (n: number) => {
-  let weighins: Weighin[] = [];
-  let date = new Date("2020-01-01");
-  for (let i = 0; i < n; i++) {
-    weighins.push({
-      weighinTime: date.toISOString(),
-      weight: i + 1,
-      bodyFatPercentage: 25,
-    });
-    date.setDate(date.getDate() + 1);
-  }
-  return weighins;
-};
+const curves = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll("path.recharts-line-curve"));
 
-const localIso = (
-  year: number,
-  month: number,
-  day: number,
-  hours = 0,
-  minutes = 0,
-  seconds = 0,
-) => new Date(year, month - 1, day, hours, minutes, seconds).toISOString();
+const labels = (container: HTMLElement, axis: "xAxis" | "yAxis") =>
+  Array.from(
+    container.querySelectorAll(
+      `.recharts-${axis}-tick-labels .recharts-cartesian-axis-tick-value`,
+    ),
+  ).map((tick) => tick.textContent);
 
-const weighinAt = (weighinTime: string, weight = 80): Weighin => ({
-  weighinTime,
-  weight,
-  bodyFatPercentage: 25,
-});
+describe("WeightGraph", () => {
+  it("draws a dot in ink for each weigh-in, and none for the average", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(10)} series={both} />,
+    );
 
-const dotPositions = (container: HTMLElement) =>
-  getDots(container).map((dot) => Number(dot.getAttribute("cx")));
+    expect(dots(container)).toHaveLength(10);
+    for (const dot of dots(container)) {
+      expect(dot).toHaveAttribute("fill", colours.ink);
+    }
+  });
 
-describe("basic weight graph rendering", () => {
-  const renderThreeDays = (maxWeight = 100) => {
-    const weighins: Weighin[] = [
-      {
-        weighinTime: "2020-01-01T00:00:00.000Z",
-        weight: maxWeight,
-        bodyFatPercentage: 25,
-      },
-      {
-        weighinTime: "2020-01-02T00:00:00.000Z",
-        weight: 90,
-        bodyFatPercentage: 25,
-      },
-      {
-        weighinTime: "2020-01-03T00:00:00.000Z",
-        weight: 90,
-        bodyFatPercentage: 24,
-      },
-    ];
-
-    return render(<WeightGraph weighins={weighins} responsive={false} />);
-  };
-
-  const renderEveryLine = (count: number) => {
-    const weighins = generateWeighins(count).map((weighin) => ({
+  it("draws the average alone as a line, curved without overshooting, in the deep shade", () => {
+    const weighins = daily(3).map((weighin, i) => ({
       ...weighin,
-      weightTrend: weighin.weight,
+      rollingAverage: [80, 82, 81][i]!,
     }));
-    const view = render(<WeightGraph weighins={weighins} responsive={false} />);
-    fireEvent.click(view.getByLabelText("Bodyfat"));
-    return view;
-  };
-
-  it("renders the graph", () => {
-    const { container } = renderThreeDays();
-
-    expect(
-      container.getElementsByClassName("recharts-surface").length,
-    ).toBeGreaterThan(0);
-  });
-
-  it("adds an appropriate threshold to the y axis", () => {
-    const { getAllByText } = renderThreeDays();
-
-    expect(getAllByText("100.1").length).toBeGreaterThan(0);
-  });
-
-  it("renders correct number of weighin dots", () => {
-    const { container } = renderThreeDays();
-
-    const dots = getDots(container);
-    expect(dots).toHaveLength(3);
-  });
-
-  it("draws a dot for each of 31 weigh-ins on every line", () => {
-    const { container } = renderEveryLine(31);
-
-    expect(getDots(container)).toHaveLength(31 * 3);
-  });
-
-  it("draws no dots on any line for 32 weigh-ins", () => {
-    const { container } = renderEveryLine(32);
-
-    expect(getDots(container)).toHaveLength(0);
-  });
-
-  it("filters using from", () => {
-    const weighins = generateWeighins(3);
 
     const { container } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-02",
-        }}
-      />,
+      <WeightGraph weighins={weighins} series={both} />,
     );
 
-    expect(getDots(container)).toHaveLength(2);
+    const lines = curves(container).filter(
+      (curve) => curve.getAttribute("stroke") !== "none",
+    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toHaveAttribute("stroke", colours.spotWeighInsDeep);
+    const curve = lines[0]!.getAttribute("d")!;
+    expect(curve).toMatch(/^M[\d.,]+C[\d.,]+C[\d.,]+$/);
   });
 
-  it("filters using to", () => {
-    const weighins = generateWeighins(5);
+  it.each([
+    [150, 3.5],
+    [151, 1.5],
+  ])("draws %i weigh-ins as dots of radius %d", (count, radius) => {
+    const { container } = render(
+      <WeightGraph weighins={daily(count)} series={both} />,
+    );
 
+    expect(dots(container)[0]).toHaveAttribute("r", String(radius));
+  });
+
+  it("leaves out the average when it's off", () => {
     const { container } = render(
       <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          to: "2020-01-02",
-        }}
+        weighins={daily(3)}
+        series={{ ...both, rollingAverage: false }}
       />,
     );
 
-    expect(getDots(container)).toHaveLength(2);
-  });
-
-  it("keeps weigh-ins from the start of the first day to the last second of the last", () => {
-    const weighins = [
-      weighinAt(localIso(2020, 1, 1, 23, 59, 59)),
-      weighinAt(localIso(2020, 1, 2)),
-      weighinAt(localIso(2020, 1, 3, 23, 59, 59)),
-      weighinAt(localIso(2020, 1, 4)),
-    ];
-
-    const { container } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{ from: "2020-01-02T00:00:00", to: "2020-01-03T00:00:00" }}
-      />,
-    );
-
-    expect(getDots(container)).toHaveLength(2);
-  });
-
-  it("draws weigh-ins given out of order in time order", () => {
-    const weighins = [
-      weighinAt(localIso(2020, 1, 3), 90),
-      weighinAt(localIso(2020, 1, 1), 80),
-      weighinAt(localIso(2020, 1, 2), 85),
-    ];
-
-    const { container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    const [first, second, third] = dotPositions(container);
-    expect(first).toBeLessThan(second!);
-    expect(second).toBeLessThan(third!);
-  });
-
-  test("handles empty datasets gracefully", () => {
-    const weighins: Weighin[] = [];
-
-    const { getByText } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    expect(getByText("No data to display")).toBeTruthy();
-  });
-
-  test("works with no date in range", () => {
-    const weighins: Weighin[] = generateWeighins(10);
-
-    const { getAllByText } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-13T00:00:00.000Z",
-        }}
-      />,
-    );
-
-    expect(getAllByText("weight").length).toBeGreaterThan(0);
-  });
-});
-
-describe("date axis", () => {
-  it("labels a day's tick with its day and month, two digits each", () => {
-    const weighins = [5, 6, 7].map((day) => weighinAt(localIso(2020, 3, day)));
-
-    const { getByText } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    expect(getByText("05/03", { selector: "tspan" })).toBeInTheDocument();
-  });
-});
-
-describe("trend lines", () => {
-  it("renders a trend line with extra dots", () => {
-    const weighins: CalculatedWeighin[] = [
-      {
-        weighinTime: "2020-01-01T00:00:00.000Z",
-        weight: 100,
-        bodyFatPercentage: 25,
-        weightTrend: 100,
-      },
-      {
-        weighinTime: "2020-01-02T00:00:00.000Z",
-        weight: 95,
-        bodyFatPercentage: 25,
-        weightTrend: 90,
-      },
-      {
-        weighinTime: "2020-01-03T00:00:00.000Z",
-        weight: 90,
-        bodyFatPercentage: 24,
-        weightTrend: 90,
-      },
-    ];
-
-    const { container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    const dots = getDots(container);
-    expect(dots).toHaveLength(6);
-  });
-
-  it("adjust thresholds for trend line", () => {
-    const weighins: CalculatedWeighin[] = [
-      {
-        weighinTime: "2020-01-01T00:00:00.000Z",
-        weight: 100,
-        bodyFatPercentage: 25,
-        weightTrend: 110,
-      },
-      {
-        weighinTime: "2020-01-02T00:00:00.000Z",
-        weight: 95,
-        bodyFatPercentage: 25,
-        weightTrend: 90,
-      },
-      {
-        weighinTime: "2020-01-03T00:00:00.000Z",
-        weight: 90,
-        bodyFatPercentage: 24,
-        weightTrend: 80,
-      },
-    ];
-
-    const { getAllByText } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    expect(getAllByText("110.1").length).toBeGreaterThan(0);
-
-    expect(getAllByText("79.9").length).toBeGreaterThan(0);
-  });
-
-  test("trend line is dashed", () => {
-    const weighins: CalculatedWeighin[] = [
-      {
-        weighinTime: "2020-01-01T00:00:00.000Z",
-        weight: 100,
-        bodyFatPercentage: 25,
-        weightTrend: 110,
-      },
-      {
-        weighinTime: "2020-01-02T00:00:00.000Z",
-        weight: 95,
-        bodyFatPercentage: 25,
-        weightTrend: 90,
-      },
-      {
-        weighinTime: "2020-01-03T00:00:00.000Z",
-        weight: 90,
-        bodyFatPercentage: 24,
-        weightTrend: 80,
-      },
-    ];
-
-    const { container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    const paths = getPaths(container);
-    expect(
-      paths.filter((path) => path.getAttribute("stroke-dasharray")),
-    ).toHaveLength(1);
-  });
-});
-
-describe("date selector", () => {
-  it("displays to and from fields", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByLabelText } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    expect(getByLabelText("From")).toBeVisible();
-    expect(getByLabelText("To")).toBeVisible();
-  });
-
-  it("to and from are populated with the filter values", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByLabelText } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-02",
-          to: "2020-01-05",
-        }}
-      />,
-    );
-
-    expect(getByLabelText("From")).toHaveValue("Thu 2 Jan 2020");
-    expect(getByLabelText("To")).toHaveValue("Sun 5 Jan 2020");
-  });
-
-  it("leaves to and from empty without a filter", () => {
-    const { getByLabelText } = render(
-      <WeightGraph weighins={generateWeighins(10)} responsive={false} />,
-    );
-
-    expect(getByLabelText("From")).toHaveValue("");
-    expect(getByLabelText("To")).toHaveValue("");
-  });
-
-  it("shows every weigh-in, with to and from empty, once the range is cleared", () => {
-    const { getByText, getByLabelText, container } = render(
-      <WeightGraph
-        weighins={generateWeighins(10)}
-        responsive={false}
-        filter={{ from: "2020-01-02T00:00:00", to: "2020-01-02T00:00:00" }}
-      />,
-    );
-    expect(getDots(container)).toHaveLength(1);
-
-    fireEvent.click(getByText("Change dates"));
-    fireEvent.click(getByText("2"));
-
-    expect(getByLabelText("From")).toHaveValue("");
-    expect(getByLabelText("To")).toHaveValue("");
-    expect(getDots(container)).toHaveLength(10);
-  });
-
-  it("date selector focused on current month", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByText } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-02",
-          to: "2020-01-05",
-        }}
-      />,
-    );
-
-    fireEvent.click(getByText("Change dates"));
-
-    expect(getByText("January 2020")).toBeVisible();
-  });
-
-  it("date selector affects the graph", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByText, getByLabelText } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-02",
-          to: "2020-01-05",
-        }}
-      />,
-    );
-
-    fireEvent.click(getByText("Change dates"));
-
-    fireEvent.click(getByText("1"));
-    fireEvent.click(getByText("16"));
-
-    expect(getByLabelText("From")).toHaveValue("Wed 1 Jan 2020");
-    expect(getByLabelText("To")).toHaveValue("Thu 16 Jan 2020");
-  });
-
-  it("hides date selector initially", () => {
-    const weighins = generateWeighins(10);
-
-    const { queryAllByText } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-02",
-          to: "2020-01-05",
-        }}
-      />,
-    );
-
-    expect(queryAllByText("January 2020")).toHaveLength(0);
-  });
-
-  it("clicking change dates opens the datepicker", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByText } = render(
-      <WeightGraph
-        weighins={weighins}
-        responsive={false}
-        filter={{
-          from: "2020-01-02",
-          to: "2020-01-05",
-        }}
-      />,
-    );
-
-    fireEvent.click(getByText("Change dates"));
-
-    expect(getByText("January 2020")).toBeVisible();
-  });
-});
-
-describe("line picker", () => {
-  it("displays checkboxes for line controls", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByLabelText } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    expect(getByLabelText("Weight")).toBeVisible();
-    expect(getByLabelText("Weight Trend")).toBeVisible();
-    expect(getByLabelText("Bodyfat")).toBeVisible();
-  });
-
-  const hasLegendText = (container: HTMLElement, text: string) =>
-    [...container.querySelectorAll(".recharts-legend-item-text")].filter(
-      (i) => i.textContent === text,
-    ).length > 0;
-
-  it("sets expected initial state", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByLabelText, container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    expect(getByLabelText("Weight")).toBeChecked();
-    expect(getByLabelText("Weight Trend")).toBeChecked();
-    expect(getByLabelText("Bodyfat")).not.toBeChecked();
-
-    expect(
-      container.querySelectorAll(".recharts-line path.recharts-line-curve"),
-    ).toHaveLength(2);
-
-    expect(hasLegendText(container, "weight")).toBeTruthy();
-    expect(hasLegendText(container, "weightTrend")).toBeTruthy();
-    expect(hasLegendText(container, "bodyFatPercentage")).toBeFalsy();
-  });
-
-  it("checking the bodyfat box shows the bfp line", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByLabelText, container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    fireEvent.click(getByLabelText("Bodyfat"));
-
-    expect(
-      container.querySelectorAll(".recharts-line path.recharts-line-curve"),
-    ).toHaveLength(3);
-
-    expect(hasLegendText(container, "bodyFatPercentage")).toBeTruthy();
-  });
-
-  it("unchecking only the trend box hides the trend and keeps the weight line", () => {
-    const { getByLabelText, container } = render(
-      <WeightGraph weighins={generateWeighins(10)} responsive={false} />,
-    );
-
-    fireEvent.click(getByLabelText("Weight Trend"));
-
-    expect(hasLegendText(container, "weight")).toBeTruthy();
-    expect(hasLegendText(container, "weightTrend")).toBeFalsy();
-  });
-
-  it("unchecking the weight and trend boxes hides the respective lines", () => {
-    const weighins = generateWeighins(10);
-
-    const { getByLabelText, container } = render(
-      <WeightGraph weighins={weighins} responsive={false} />,
-    );
-
-    fireEvent.click(getByLabelText("Weight"));
-    fireEvent.click(getByLabelText("Weight Trend"));
-
-    expect(
-      container.querySelectorAll(".recharts-line path.recharts-line-curve"),
-    ).toHaveLength(0);
-
-    expect(hasLegendText(container, "weight")).toBeFalsy();
-    expect(hasLegendText(container, "weightTrend")).toBeFalsy();
-  });
-});
-
-describe("line colours", () => {
-  it("draws weight, trend and body fat in their own colours", () => {
-    const { getByLabelText, container } = render(
-      <WeightGraph weighins={generateWeighins(10)} responsive={false} />,
-    );
-
-    fireEvent.click(getByLabelText("Bodyfat"));
-
-    const strokes = Array.from(
-      container.querySelectorAll(".recharts-line path.recharts-line-curve"),
-    ).map((line) => line.getAttribute("stroke"));
-    expect(strokes).toEqual([
-      colours.spotWeighInsDeep,
-      colours.muted,
-      colours.spotSpareOneDeep,
+    expect(dots(container)).toHaveLength(3);
+    expect(curves(container).map((c) => c.getAttribute("stroke"))).toEqual([
+      "none",
     ]);
+  });
+
+  it("leaves out the weigh-ins when they're off", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(3)} series={{ ...both, weighIns: false }} />,
+    );
+
+    expect(dots(container)).toHaveLength(0);
+    expect(curves(container)).toHaveLength(1);
+  });
+
+  it("labels a short range with four days, evenly spread from first to last", () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={daily(13, new Date(Date.UTC(2020, 1, 1, 8)))}
+        series={both}
+      />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual([
+      "1 Feb",
+      "5 Feb",
+      "9 Feb",
+      "13 Feb",
+    ]);
+  });
+
+  it.each([
+    [184, ["1 Jan", "2 Mar", "3 May", "3 Jul"]],
+    [185, ["Jan 2020", "Mar 2020", "May 2020", "Jul 2020"]],
+    [366, ["Jan 2020", "May 2020", "Sep 2020", "Jan 2021"]],
+  ])("labels a span of %i days with %j", (days, expected) => {
+    const [first] = daily(1);
+    const [last] = daily(1, new Date(Date.UTC(2020, 0, 1 + days, 8)));
+
+    const { container } = render(
+      <WeightGraph weighins={[first!, last!]} series={both} />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(expected);
+  });
+
+  it("labels late weigh-ins in summer with the day they were written", () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={daily(2, new Date("2026-07-20T23:30:00Z"))}
+        series={both}
+      />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(["20 Jul", "21 Jul"]);
+  });
+
+  it("labels each day once when the weigh-ins cover only two", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(2)} series={both} />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(["1 Jan", "2 Jan"]);
+    const firstLabel = container.querySelector(
+      ".recharts-xAxis-tick-labels text",
+    );
+    expect(firstLabel!.getAttribute("x")).toBe(
+      dots(container)[0]!.getAttribute("cx"),
+    );
+  });
+
+  it("draws body fat as a dotted line on its own percentage axis", () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={daily(3).map((weighin, i) => ({
+          ...weighin,
+          bodyFatPercentage: [20.1, 20.9, 20.4][i]!,
+        }))}
+        series={{ weighIns: false, rollingAverage: false, bodyFat: true }}
+      />,
+    );
+
+    const [line, ...others] = curves(container);
+    expect(others).toHaveLength(0);
+    expect(dots(container)).toHaveLength(0);
+    expect(line).toHaveAttribute("stroke", colours.muted);
+    expect(line).toHaveAttribute("stroke-dasharray", "1 6");
+    const ticks = labels(container, "yAxis");
+    expect(ticks.length).toBeGreaterThan(1);
+    expect(ticks.every((tick) => /^\d+%$/.test(tick!))).toBe(true);
+  });
+
+  it.each([
+    { shown: ["weighIns"], plot: [44, 368], percentages: "nowhere" },
+    { shown: ["bodyFat"], plot: [44, 368], percentages: "left" },
+    { shown: ["weighIns", "bodyFat"], plot: [44, 356], percentages: "right" },
+    {
+      shown: ["rollingAverage", "bodyFat"],
+      plot: [44, 356],
+      percentages: "right",
+    },
+  ])(
+    "plots $shown across $plot, with percentages $percentages",
+    ({ shown, plot: [start, end], percentages }) => {
+      const { container } = render(
+        <WeightGraph
+          weighins={daily(3)}
+          series={{
+            weighIns: shown.includes("weighIns"),
+            rollingAverage: shown.includes("rollingAverage"),
+            bodyFat: shown.includes("bodyFat"),
+          }}
+        />,
+      );
+
+      const rule = container.querySelector(
+        ".recharts-cartesian-grid-horizontal line",
+      )!;
+      expect(Number(rule.getAttribute("x1"))).toBe(start);
+      expect(Number(rule.getAttribute("x2"))).toBe(end);
+      const percentage = Array.from(
+        container.querySelectorAll(".recharts-yAxis-tick-labels text"),
+      ).find((label) => label.textContent.endsWith("%"));
+      const side = !percentage
+        ? "nowhere"
+        : Number(percentage.getAttribute("x")) < start!
+          ? "left"
+          : "right";
+      expect(side).toBe(percentages);
+    },
+  );
+
+  it("keeps the dates when every series is off", () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={daily(2)}
+        series={{ weighIns: false, rollingAverage: false, bodyFat: false }}
+      />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(["1 Jan", "2 Jan"]);
+    expect(curves(container)).toHaveLength(0);
+  });
+
+  it("has no percentage axis without body fat", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(3)} series={both} />,
+    );
+
+    expect(labels(container, "yAxis").join()).not.toContain("%");
+  });
+
+  it("labels a single weigh-in's day once", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(1)} series={both} />,
+    );
+
+    expect(labels(container, "xAxis")).toEqual(["1 Jan"]);
+  });
+
+  it.each([
+    { weights: [78.4, 85.7, 80.1], within: [70, 95] },
+    { weights: [80.1, 80.9, 80.4], within: [79, 85] },
+  ])(
+    "labels $weights in evenly spaced whole kilograms that fit closely round them",
+    ({ weights, within: [lowest, highest] }) => {
+      const weighins = daily(3).map((weighin, i) => ({
+        ...weighin,
+        weight: weights[i]!,
+      }));
+
+      const { container } = render(
+        <WeightGraph
+          weighins={weighins}
+          series={{ ...both, rollingAverage: false }}
+        />,
+      );
+
+      const ticks = labels(container, "yAxis").map(Number);
+      const steps = ticks.slice(1).map((tick, i) => tick - ticks[i]!);
+      expect(ticks.every(Number.isInteger)).toBe(true);
+      expect(new Set(steps).size).toBe(1);
+      expect(ticks[0]).toBeGreaterThanOrEqual(lowest!);
+      expect(ticks[0]).toBeLessThanOrEqual(Math.min(...weights));
+      expect(ticks.at(-1)).toBeGreaterThanOrEqual(Math.max(...weights));
+      expect(ticks.at(-1)).toBeLessThanOrEqual(highest!);
+    },
+  );
+
+  it.each([
+    { weighIns: true, rollingAverage: false, bodyFat: false },
+    { weighIns: false, rollingAverage: true, bodyFat: false },
+    { weighIns: false, rollingAverage: false, bodyFat: true },
+  ])("rules a line at every label for %j", (series) => {
+    const { container } = render(
+      <WeightGraph weighins={daily(3)} series={series} />,
+    );
+
+    const heights = (selector: string, attribute: string) =>
+      Array.from(container.querySelectorAll(selector)).map((element) =>
+        Number(element.getAttribute(attribute)),
+      );
+    const labelled = heights(".recharts-yAxis-tick-labels text", "y");
+    expect(labelled.length).toBeGreaterThan(2);
+    expect(heights(".recharts-cartesian-grid-horizontal line", "y1")).toEqual(
+      labelled,
+    );
+  });
+
+  it("rules only across, not down", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(3)} series={both} />,
+    );
+
+    expect(
+      container.querySelector(".recharts-cartesian-grid-horizontal"),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(".recharts-cartesian-grid-vertical"),
+    ).toBeNull();
+  });
+
+  it("has no legend", () => {
+    const { container } = render(
+      <WeightGraph weighins={daily(3)} series={both} />,
+    );
+
+    expect(container.querySelector(".recharts-legend-wrapper")).toBeNull();
+  });
+
+  it("names a day's weigh-in and average when reached by keyboard", async () => {
+    const { container } = render(
+      <WeightGraph
+        weighins={[
+          {
+            weighinTime: "2026-07-21T23:30:00+0000",
+            weight: 80,
+            bodyFatPercentage: 25,
+            rollingAverage: 81.2345,
+          },
+        ]}
+        series={{ ...both, bodyFat: true }}
+      />,
+    );
+
+    fireEvent.focus(container.querySelector(".recharts-surface")!);
+
+    const tooltip = container.querySelector(".recharts-tooltip-wrapper");
+    await waitFor(() => expect(tooltip).toHaveTextContent("Tue 21 Jul 2026"));
+    expect(tooltip).toHaveTextContent("Weigh-in : 80.0 kg");
+    expect(tooltip).toHaveTextContent("Rolling average : 81.2 kg");
+    expect(tooltip).toHaveTextContent("Body fat : 25.0%");
+  });
+
+  it("says so when there are no weigh-ins", () => {
+    const { getByText } = render(<WeightGraph weighins={[]} series={both} />);
+
+    expect(getByText("No data to display")).toBeInTheDocument();
   });
 });

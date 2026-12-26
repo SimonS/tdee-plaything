@@ -19,7 +19,7 @@ test("leaves out weigh-ins with no weigh-in time, and the fields that order the 
       weighinTime: "2022-01-18T07:38:00+0000",
       weight: 76.642,
       bodyFatPercentage: 18.37,
-      weightTrend: 76.6,
+      rollingAverage: 76.642,
     },
   ]);
 });
@@ -49,7 +49,7 @@ test("sorts weigh-ins oldest first", () => {
   expect(chart.map(({ weight }) => weight)).toEqual([76.642, 75.48, 74.892]);
 });
 
-test("adds the trend to each weigh-in", () => {
+test("adds the average to each weigh-in", () => {
   const chart = chartWeighins([
     {
       weighinTime: "2022-01-17T07:40:00+0000",
@@ -65,5 +65,6 @@ test("adds the trend to each weigh-in", () => {
     },
   ]);
 
-  expect(chart.map(({ weightTrend }) => weightTrend)).toEqual([75, 76]);
+  expect(chart[0]!.rollingAverage).toBe(75);
+  expect(chart[1]!.rollingAverage).toBeCloseTo(75.2, 3);
 });

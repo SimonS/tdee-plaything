@@ -142,72 +142,10 @@ footer {
   text-align: right;
 }
 
-footer *,
-.recharts-cartesian-axis-tick-value tspan {
-  fill: var(--ink);
+footer * {
   font-size: var(--credits-size);
   font-stretch: var(--credits-stretch);
   font-weight: 700;
   letter-spacing: var(--credits-tracking);
   text-transform: uppercase;
-}
-
-/* datepicker form */
-.dp-form input {
-  padding: var(--s-4);
-}
-
-.dp-input {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-grow: 1;
-  margin-bottom: var(--s-1);
-}
-
-.dp-input label {
-  padding: var(--s-4);
-  width: var(--s3);
-}
-
-.dp-input input {
-  flex-grow: 1;
-}
-
-.line-selector-form {
-  display: flex;
-  align-items: center;
-}
-.line-selector-cb {
-  display: flex;
-  gap: 10px;
-  flex-grow: 1;
-  margin-bottom: var(--s-1);
-}
-
-.line-selector-cb label {
-  padding: var(--s-4);
-  width: var(--s3);
-  flex: 1;
-}
-
-.rdp-root {
-  --rdp-accent-color: var(--ink);
-  --rdp-accent-background-color: var(--spot-weigh-ins);
-  --rdp-range_start-color: var(--ground);
-  --rdp-range_end-color: var(--ground);
-}
-
-.rdp {
-  position: absolute;
-  z-index: 1;
-  top: 20px;
-  right: -15px;
-  box-shadow: var(--shadow);
-}
-
-.picker {
-  display: flex;
-  flex-direction: row-reverse;
-  position: relative;
 }

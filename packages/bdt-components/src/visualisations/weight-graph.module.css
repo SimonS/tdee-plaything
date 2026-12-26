@@ -1,0 +1,5 @@
+.graph tspan {
+  fill: var(--muted);
+  font-size: var(--credits-size);
+  font-weight: 700;
+}

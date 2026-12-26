@@ -1,0 +1,56 @@
+.weighIns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s3);
+  justify-content: space-between;
+}
+
+.group {
+  column-gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.control {
+  align-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  gap: var(--s-3);
+  min-height: 44px;
+}
+
+.control[aria-pressed="true"] {
+  box-shadow: inset 0 -5px 0 var(--spot-weigh-ins-deep);
+}
+
+.dotKey {
+  background: var(--ink);
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+
+.dottedKey {
+  border-top: 2px dotted var(--muted);
+  width: 22px;
+}
+
+.lineKey {
+  background: var(--spot-weigh-ins-deep);
+  height: 4px;
+  width: 22px;
+}
+
+@media (max-width: 599px) {
+  .group {
+    column-gap: 0.75rem;
+  }
+}

@@ -1,4 +1,10 @@
-import { formatDate, formatDateRange } from "./format-date";
+import {
+  dayAndMonth,
+  formatDate,
+  formatDateRange,
+  inUtc,
+  monthAndYear,
+} from "./format-date";
 
 describe("formatDate", () => {
   it.each([
@@ -27,6 +33,18 @@ describe("formatDate", () => {
   });
 });
 
+describe("inUtc", () => {
+  it.each([
+    ["2026-07-21T23:30:00+0000", "2026-07-21T23:30:00"],
+    [Date.UTC(2026, 6, 21, 23, 30), "2026-07-21T23:30:00"],
+  ])(
+    "gives %s without a zone, so it reads the same everywhere",
+    (time, written) => {
+      expect(inUtc(time)).toBe(written);
+    },
+  );
+});
+
 describe("formatDateRange", () => {
   it.each([
     ["2025-03-10", "2025-03-16", "10–16 Mar 2025"],
@@ -34,5 +52,17 @@ describe("formatDateRange", () => {
     ["2023-01-01", "2023-01-01", "Sun 1 Jan 2023"],
   ])("formats %s to %s as %s", (from, to, expected) => {
     expect(formatDateRange(from, to)).toBe(expected);
+  });
+});
+
+describe("parts of a date", () => {
+  const date = new Date(2026, 8, 5);
+
+  it("dayAndMonth leaves out the weekday and year", () => {
+    expect(dayAndMonth(date)).toBe("5 Sep");
+  });
+
+  it("monthAndYear leaves out the weekday and day", () => {
+    expect(monthAndYear(date)).toBe("Sep 2026");
   });
 });

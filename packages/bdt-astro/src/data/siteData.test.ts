@@ -141,11 +141,11 @@ test("fails when any dataset fails to fetch", async () => {
   await expect(siteData()).rejects.toThrow("Internal Server Error");
 });
 
-test("gives the weight chart its weigh-ins with their trend", async () => {
+test("gives the weight chart its weigh-ins with their average", async () => {
   serveSite();
   const siteData = await loadSiteData();
 
   const { weighins } = await siteData();
 
-  expect(weighins).toEqual([{ ...weighin, weightTrend: 75.3 }]);
+  expect(weighins).toEqual([{ ...weighin, rollingAverage: 75.3 }]);
 });

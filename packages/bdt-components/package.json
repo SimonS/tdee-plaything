@@ -33,7 +33,6 @@
     "@tdee/types": "workspace:*",
     "d3-interpolate": "^3.0.2",
     "nanostores": "^1.5.5",
-    "react-day-picker": "^10.0.3",
     "recharts": "^3.11.3"
   }
 }
