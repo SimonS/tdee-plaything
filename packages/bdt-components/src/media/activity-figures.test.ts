@@ -6,39 +6,51 @@ const activity = {
   startDateLocalIso: "2024-05-05T10:00:00",
 };
 
-const figure = (name: "distance" | "time" | "pace", given: object) =>
-  activityFigures({ ...activity, ...given })[name];
+const figure = (name: "distance" | "time" | "pace", given: object) => {
+  const found = activityFigures({ ...activity, ...given })[name];
+  return [found?.name, ...(found?.amounts ?? []).map((a) => a.number + a.unit)];
+};
 
 describe("activityFigures", () => {
   it.each([
-    [804.672, "0.50"],
-    [1609.344, "1.00"],
-    [12345, "7.67"],
-  ])("gives %d metres in miles", (distanceMeters, value) => {
-    expect(figure("distance", { distanceMeters })).toEqual({
-      name: "Distance",
-      value,
-      unit: "mi",
-    });
+    [804.672, "0.50 mi"],
+    [1609.344, "1.00 mi"],
+    [12345, "7.67 mi"],
+  ])("gives %d metres in miles", (distanceMeters, expected) => {
+    expect(figure("distance", { distanceMeters })).toEqual([
+      "Distance",
+      expected,
+    ]);
   });
 
   it.each([
-    [59, "0:59"],
-    [65, "1:05"],
-    [3600, "1:00:00"],
-    [3661, "1:01:01"],
-  ])("gives %i seconds as a clock time", (movingTimeSeconds, value) => {
-    expect(figure("time", { movingTimeSeconds })).toEqual({
-      name: "Time",
-      value,
-    });
-  });
+    [59, ["0m", "59s"]],
+    [873, ["14m", "33s"]],
+    [3599, ["59m", "59s"]],
+    [3600, ["1h", "0m"]],
+    [3911, ["1h", "5m"]],
+    [7180, ["2h", "0m"]],
+  ])(
+    "writes %i seconds so it can't be read as a time of day",
+    (movingTimeSeconds, expected) => {
+      expect(figure("time", { movingTimeSeconds })).toEqual([
+        "Time",
+        ...expected,
+      ]);
+    },
+  );
 
-  it("gives the pace to the nearest second per mile", () => {
-    expect(
-      figure("pace", { distanceMeters: 3218.688, movingTimeSeconds: 661 }),
-    ).toEqual({ name: "Pace", value: "5:31", unit: "/mi" });
-  });
+  it.each([
+    [661, "5:31 /mi"],
+    [1329, "11:05 /mi"],
+  ])(
+    "gives the pace of two miles in %i seconds, to the nearest second",
+    (movingTimeSeconds, expected) => {
+      expect(
+        figure("pace", { distanceMeters: 3218.688, movingTimeSeconds }),
+      ).toEqual(["Pace", expected]);
+    },
+  );
 
   it.each([
     [{ distanceMeters: 0, movingTimeSeconds: 1500 }, ["time"]],
@@ -48,9 +60,9 @@ describe("activityFigures", () => {
   ])("leaves out what %j can't give", (given, expected) => {
     const figures = Object.entries(activityFigures({ ...activity, ...given }));
 
-    expect(
-      figures.filter(([, figure]) => figure).map(([name]) => name),
-    ).toEqual(expected);
+    expect(figures.filter(([, found]) => found).map(([name]) => name)).toEqual(
+      expected,
+    );
   });
 });
 
@@ -63,17 +75,6 @@ describe("activitySummary", () => {
         movingTimeSeconds: 1500,
       }),
     ).toBe("3.11 mi · 25m 0s");
-  });
-
-  it.each([
-    [59, "0m 59s"],
-    [873, "14m 33s"],
-    [3599, "59m 59s"],
-    [3600, "1h 0m"],
-    [3911, "1h 5m"],
-    [7180, "2h 0m"],
-  ])("writes %i seconds so it can't be read as a time of day", (s, length) => {
-    expect(activitySummary({ ...activity, movingTimeSeconds: s })).toBe(length);
   });
 
   it("is empty when there's nothing to sum up", () => {

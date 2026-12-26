@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import type { Activity } from "@tdee/types/src/bdt";
@@ -51,12 +51,17 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
         </div>
         {figures.length > 0 && (
           <dl className={styles.figures}>
-            {figures.map(({ name, value, unit }) => (
+            {figures.map(({ name, amounts }) => (
               <div key={name}>
                 <dt className={credits}>{name}</dt>
                 <dd>
-                  {value}
-                  {unit && <span className={styles.unit}> {unit}</span>}
+                  {amounts.map(({ number, unit }, i) => (
+                    <Fragment key={unit}>
+                      {i > 0 && " "}
+                      {number}
+                      <span className={styles.unit}>{unit}</span>
+                    </Fragment>
+                  ))}
                 </dd>
               </div>
             ))}

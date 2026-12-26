@@ -64,7 +64,7 @@ describe("ActivityHero", () => {
     const values = ["Distance", "Time", "Pace"].map(
       (name) => screen.getByText(name).nextElementSibling!.textContent,
     );
-    expect(values).toEqual(["3.11 mi", "25:00", "8:03 /mi"]);
+    expect(values).toEqual(["3.11 mi", "25m 0s", "8:03 /mi"]);
   });
 
   it("sits beside its route, or under it on a phone", () => {

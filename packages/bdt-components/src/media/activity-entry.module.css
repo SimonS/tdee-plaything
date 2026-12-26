@@ -63,6 +63,7 @@
 .figures .unit {
   font-family: inherit;
   font-size: 0.42em;
+  white-space: pre;
 }
 
 .list {
