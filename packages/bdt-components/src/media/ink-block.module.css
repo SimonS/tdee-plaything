@@ -47,7 +47,7 @@
 .thick,
 .thin {
   fill: none;
-  stroke: var(--spot-activities-on);
+  stroke: var(--ink);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -64,7 +64,7 @@
 }
 
 .blot {
-  fill: var(--spot-activities-on);
+  fill: var(--ink);
   r: calc(var(--start) * 0.8);
 }
 

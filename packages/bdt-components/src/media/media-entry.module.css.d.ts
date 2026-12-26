@@ -1,6 +1,7 @@
 export const entry: string;
 export const picture: string;
 export const squarePicture: string;
+export const inked: string;
 export const text: string;
 export const filmTitle: string;
 export const year: string;
