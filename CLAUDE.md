@@ -85,7 +85,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 **Hooks** — `.claude/settings.json` configures automatic hooks:
 - After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: `oxlint --fix` and `prettier --write` run on the changed file.
 - After editing the plugin's PHP: PHP_CodeSniffer's findings on the file come back to Claude.
-- After a successful test run, the plugin's included: a reminder fires to apply the `mutation-testing` skill to any changed source files, with one `mutate` command for those in `packages/` and `scripts/`.
+- After a test run, the plugin's included: a reminder fires to apply the `mutation-testing` skill to any changed source files, with one `mutate` command for those in `packages/` and `scripts/`.
 
 ## CI/CD
 
