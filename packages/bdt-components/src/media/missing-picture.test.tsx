@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { grid } from "./media-entry.module.css";
 import { MissingPicture } from "./missing-picture";
 import { renderOnPhone } from "../test-support/phone";
-import { spotColour } from "../tokens/tokens";
+import { onSpotColour, spotColour } from "../tokens/tokens";
 
 const strokes = (picture: HTMLElement) => {
   const style = picture.ownerDocument.defaultView!.getComputedStyle(picture);
@@ -14,17 +14,20 @@ const inGrid = (picture: ReactElement) => <div className={grid}>{picture}</div>;
 
 describe("MissingPicture", () => {
   it.each([
-    ["films", "0 -95 300 450", "2 / 3"],
-    ["podcasts", "0 -20 300 300", "1"],
+    ["films", "2 / 3"],
+    ["podcasts", "1"],
   ] as const)(
-    "centres its icon on the %s spot, in the shape of the picture it stands in for",
-    (spot, viewBox, aspectRatio) => {
+    "draws its icon in ink on the %s spot, in the shape of the picture it stands in for",
+    (spot, aspectRatio) => {
       render(<MissingPicture spot={spot} name="No picture" />);
       const picture = screen.getByRole("img", { name: "No picture" });
 
-      expect(picture).toHaveAttribute("viewBox", viewBox);
+      expect(picture).toHaveAttribute("viewBox", "0 -20 300 300");
       expect(picture).toHaveStyle({ width: "112px", aspectRatio });
       expect(picture.style.backgroundColor).toBe(spotColour(spot));
+      expect(picture.style.getPropertyValue("--ink-colour")).toBe(
+        onSpotColour(spot),
+      );
     },
   );
 

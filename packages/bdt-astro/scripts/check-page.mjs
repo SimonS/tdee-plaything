@@ -2,8 +2,9 @@
 // Usage, after `pnpm deploy-all`: pnpm check-page <path> [button name...]
 //   pnpm check-page /films/ "Week 11: 1 film"
 // Clicks each named button in turn, saves a full-page screenshot per width and prints its path.
-// Exits 1 on sideways scroll, an uncaught error, a console error, a missing page or a missing
-// button. Playwright's own `screenshot` command does no clicks or checks. Needs Google Chrome.
+// Exits 1 on sideways scroll, an uncaught error, a console error, a missing page, a missing button,
+// or a picture whose SVG filter is missing or on the page twice. Playwright's own `screenshot`
+// command does no clicks or checks. Needs Google Chrome.
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -65,6 +66,18 @@ const checkAt = async (browser, { url, buttons, width, screenshot }) => {
   } catch (error) {
     problems.push(error.message.split("\n")[0]);
   }
+
+  const filters = await page.evaluate(() => {
+    const used = [...document.querySelectorAll("[filter], [style*=filter]")]
+      .map((el) => el.getAttribute("filter") ?? el.style.filter)
+      .flatMap((filter) => filter.match(/(?<=#)[\w-]+/) ?? []);
+    return [...new Set(used)].map((id) => ({
+      id,
+      count: document.querySelectorAll(`filter[id="${id}"]`).length,
+    }));
+  });
+  for (const { id, count } of filters)
+    if (count !== 1) problems.push(`has ${count} filters named "${id}"`);
 
   const overflow = await page.evaluate(
     () =>

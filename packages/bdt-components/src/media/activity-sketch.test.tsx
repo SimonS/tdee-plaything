@@ -60,10 +60,10 @@ describe("ActivitySketch", () => {
     const { container } = render(
       <ActivitySketch size="compact" activity={activity} />,
     );
-    const [thick, thin] = container.querySelectorAll("path");
+    const block = container.firstElementChild!;
 
-    expect(container.firstElementChild).toHaveStyle({ width: "112px" });
-    expect(thick).toBeVisible();
-    expect(thin).toHaveStyle({ display: "none" });
+    expect(block).toHaveStyle({ width: "112px" });
+    expect(getComputedStyle(block).getPropertyValue("--thick")).toBe("10px");
+    expect(getComputedStyle(block).getPropertyValue("--thin")).toBe("0px");
   });
 });

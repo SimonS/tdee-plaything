@@ -11,7 +11,6 @@ interface InkBlockProps {
 }
 
 const INK_FILTER_ID = "ink";
-export const inkFilter = `url(#${INK_FILTER_ID})`;
 const WOBBLE = 9;
 const SEED = 11;
 const SPILL = 20;
@@ -52,6 +51,10 @@ export const InkFilter = (): JSX.Element => (
   </svg>
 );
 
+export const Inked = ({ children }: { children: ReactNode }): JSX.Element => (
+  <g filter={`url(#${INK_FILTER_ID})`}>{children}</g>
+);
+
 export const InkIcon = ({ drawing }: { drawing: string }): JSX.Element => (
   <g className={styles.icon}>
     <path className={styles.thick} d={drawing} />
@@ -74,7 +77,7 @@ export const InkBlock = ({
         ? { role: "img", "aria-label": name }
         : { "aria-hidden": true })}
     >
-      <g filter={inkFilter}>{children}</g>
+      <Inked>{children}</Inked>
     </svg>
   </div>
 );
