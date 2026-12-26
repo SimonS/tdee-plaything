@@ -1,4 +1,4 @@
-import type { Point } from "./normalisePolyline";
+import type { Point } from "./point";
 import { turningPoints } from "./turningPoints";
 
 describe("turningPoints", () => {

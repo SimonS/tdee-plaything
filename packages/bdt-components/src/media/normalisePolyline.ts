@@ -1,6 +1,5 @@
 import type { LatLng } from "./decodePolyline";
-
-export type Point = [x: number, y: number];
+import type { Point } from "./point";
 
 interface Size {
   width: number;

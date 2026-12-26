@@ -1,10 +1,11 @@
 import type { JSX } from "react";
-import type { Point } from "./normalisePolyline";
+import type { Point } from "./point";
 import * as styles from "./route-sketch.module.css";
 import { SKETCH_HEIGHT, SKETCH_WIDTH, sketchRoute } from "./sketch-route";
 
 interface RouteSketchProps {
   encodedPolyline: string;
+  size: "large" | "thumbnail";
   name?: string;
 }
 
@@ -54,6 +55,7 @@ export const InkFilter = (): JSX.Element => (
 
 export const RouteSketch = ({
   encodedPolyline,
+  size,
   name,
 }: RouteSketchProps): JSX.Element => {
   const { line, blots } = sketchRoute(encodedPolyline);
@@ -62,7 +64,7 @@ export const RouteSketch = ({
   return (
     <div
       // Stryker disable next-line StringLiteral: visual only
-      className={`${styles.block} ${name ? styles.large : styles.thumbnail}`}
+      className={`${styles.block} ${styles[size]}`}
     >
       <svg
         viewBox={`0 0 ${SKETCH_WIDTH} ${SKETCH_HEIGHT}`}

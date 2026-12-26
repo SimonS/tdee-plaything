@@ -1,4 +1,4 @@
-import type { Point } from "./normalisePolyline";
+import { distance, type Point } from "./point";
 
 interface TurningPointsOptions {
   count: number;
@@ -12,9 +12,6 @@ const turn = (before: Point, at: Point, after: Point): number => {
   const change = Math.abs(heading(at, after) - heading(before, at));
   return Math.min(change, 2 * Math.PI - change);
 };
-
-const distance = ([x0, y0]: Point, [x1, y1]: Point): number =>
-  Math.hypot(x1 - x0, y1 - y0);
 
 export const turningPoints = (
   line: Point[],

@@ -1,6 +1,6 @@
 import type { Activity } from "@tdee/types/src/bdt";
 
-interface Figure {
+export interface Figure {
   name: string;
   value: string;
   unit?: string;
@@ -15,25 +15,31 @@ const formatDuration = (seconds: number): string => {
   return h > 0 ? `${h}:${twoDigits(m)}:${s}` : `${m}:${s}`;
 };
 
+interface ActivityFigures {
+  distance?: Figure;
+  time?: Figure;
+  pace?: Figure;
+}
+
 export const activityFigures = ({
   distanceMeters,
   movingTimeSeconds,
-}: Activity): Figure[] => {
+}: Activity): ActivityFigures => {
   const kilometres = distanceMeters && distanceMeters / 1000;
-  const figures: Figure[] = [];
-  if (kilometres)
-    figures.push({
-      name: "Distance",
-      value: kilometres.toFixed(2),
-      unit: "km",
-    });
-  if (movingTimeSeconds)
-    figures.push({ name: "Time", value: formatDuration(movingTimeSeconds) });
-  if (kilometres && movingTimeSeconds)
-    figures.push({
-      name: "Pace",
-      value: formatDuration(Math.round(movingTimeSeconds / kilometres)),
-      unit: "/km",
-    });
-  return figures;
+  return {
+    distance: kilometres
+      ? { name: "Distance", value: kilometres.toFixed(2), unit: "km" }
+      : undefined,
+    time: movingTimeSeconds
+      ? { name: "Time", value: formatDuration(movingTimeSeconds) }
+      : undefined,
+    pace:
+      kilometres && movingTimeSeconds
+        ? {
+            name: "Pace",
+            value: formatDuration(Math.round(movingTimeSeconds / kilometres)),
+            unit: "/km",
+          }
+        : undefined,
+  };
 };

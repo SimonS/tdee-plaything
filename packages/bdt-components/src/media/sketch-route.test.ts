@@ -41,9 +41,26 @@ describe("sketchRoute", () => {
   it("rounds the corners off", () => {
     const { line } = sketchRoute(corner);
 
-    expect(line).toHaveLength(24);
     const nearest = Math.min(...line.map(([x, y]) => Math.hypot(x, y)));
-    expect(nearest).toBeGreaterThan(20);
+    expect(line.length).toBeGreaterThan(20);
+    expect(nearest).toBeGreaterThan(5);
+  });
+
+  it.each([
+    ["at its start", 0],
+    ["just short of its start", 100],
+  ])("draws an out-and-back that ends %s at its full length", (_, end) => {
+    const { line } = sketchRoute(
+      encode([
+        [0, 0],
+        [0, 3000],
+        [0, end],
+      ]),
+    );
+    const xs = line.map(([x]) => x);
+
+    expect(Math.min(...xs)).toBeCloseTo(0);
+    expect(Math.max(...xs)).toBeGreaterThan(SKETCH_WIDTH * 0.95);
   });
 
   it("leaves out wobbles too small to see at the sketch's size", () => {

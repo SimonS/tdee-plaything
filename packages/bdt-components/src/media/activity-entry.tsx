@@ -3,13 +3,16 @@ import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import type { Activity } from "@tdee/types/src/bdt";
 import { credits } from "../typography/credits.module.css";
-import { activityFigures } from "./activity-figures";
+import { activityFigures, type Figure } from "./activity-figures";
 import * as styles from "./activity-entry.module.css";
 import { RouteSketch } from "./route-sketch";
 
 interface ActivityProps {
   activity: Activity;
 }
+
+const present = (figures: (Figure | undefined)[]): Figure[] =>
+  figures.filter((figure) => figure !== undefined);
 
 const ActivityCredits = ({ activity }: ActivityProps): JSX.Element => (
   <Credits
@@ -26,12 +29,14 @@ const StravaLink = ({ activity }: ActivityProps): JSX.Element | null =>
   ) : null;
 
 export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
-  const figures = activityFigures(activity);
+  const { distance, time, pace } = activityFigures(activity);
+  const figures = present([distance, time, pace]);
   return (
     <article className={styles.hero}>
       {activity.mapSummaryPolyline && (
         <div className={styles.heroRoute}>
           <RouteSketch
+            size="large"
             encodedPolyline={activity.mapSummaryPolyline}
             name={`Route of ${activity.title}`}
           />
@@ -65,13 +70,15 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
 };
 
 export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
-  const figures = activityFigures(activity).filter(
-    ({ name }) => name !== "Pace",
-  );
+  const { distance, time } = activityFigures(activity);
+  const figures = present([distance, time]);
   return (
     <article className={styles.entry}>
       {activity.mapSummaryPolyline && (
-        <RouteSketch encodedPolyline={activity.mapSummaryPolyline} />
+        <RouteSketch
+          size="thumbnail"
+          encodedPolyline={activity.mapSummaryPolyline}
+        />
       )}
       <div
         // Stryker disable next-line StringLiteral: visual only

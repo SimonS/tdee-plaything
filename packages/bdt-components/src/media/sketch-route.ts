@@ -1,6 +1,8 @@
 import { chaikinSmooth } from "./chaikin";
 import { decodePolyline } from "./decodePolyline";
-import { normalisePolyline, type Point } from "./normalisePolyline";
+import { limitCorners } from "./limitCorners";
+import { normalisePolyline } from "./normalisePolyline";
+import { distance, type Point } from "./point";
 import { ramerDouglasPeucker } from "./ramerDouglasPeucker";
 import { turningPoints } from "./turningPoints";
 
@@ -8,6 +10,7 @@ export const SKETCH_WIDTH = 300;
 export const SKETCH_HEIGHT = 260;
 
 const SMALLEST_DETAIL = 3;
+const CORNER_REACH = 50;
 const CHAIKIN_ITERATIONS = 3;
 const TURNS = { count: 3, apart: 60 };
 
@@ -16,8 +19,8 @@ interface RouteSketch {
   blots: Point[];
 }
 
-const nearestTo = ([x, y]: Point, line: Point[]): Point => {
-  const distances = line.map(([px, py]) => Math.hypot(px - x, py - y));
+const nearestTo = (target: Point, line: Point[]): Point => {
+  const distances = line.map((point) => distance(point, target));
   return line[distances.indexOf(Math.min(...distances))]!;
 };
 
@@ -27,7 +30,10 @@ export const sketchRoute = (encodedPolyline: string): RouteSketch => {
     height: SKETCH_HEIGHT,
   });
   const corners = ramerDouglasPeucker(route, SMALLEST_DETAIL);
-  const line = chaikinSmooth(corners, CHAIKIN_ITERATIONS);
+  const line = chaikinSmooth(
+    limitCorners(corners, CORNER_REACH),
+    CHAIKIN_ITERATIONS,
+  );
   const turns = turningPoints(corners, TURNS);
 
   return {

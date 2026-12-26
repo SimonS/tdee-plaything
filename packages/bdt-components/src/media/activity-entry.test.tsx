@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { renderOnPhone } from "../test-support/phone";
 import { ActivityEntry, ActivityHero } from "./activity-entry";
 
 const activity = {
@@ -64,6 +65,30 @@ describe("ActivityHero", () => {
       (name) => screen.getByText(name).nextElementSibling!.textContent,
     );
     expect(values).toEqual(["5.00 km", "25:00", "5:00 /km"]);
+  });
+
+  it("sits beside its route, or under it on a phone", () => {
+    const { container } = render(<ActivityHero activity={measured} />);
+    expect(container.querySelector("article")).not.toHaveStyle({
+      flexDirection: "column",
+    });
+
+    const phone = renderOnPhone(<ActivityHero activity={measured} />);
+    expect(phone.getByRole("article")).toHaveStyle({
+      flexDirection: "column",
+    });
+  });
+
+  it("sets its figures two to a row, or all in one row on a phone", () => {
+    const columns = (term: HTMLElement) =>
+      term.ownerDocument.defaultView!.getComputedStyle(term.closest("dl")!)
+        .gridTemplateColumns;
+
+    render(<ActivityHero activity={measured} />);
+    expect(columns(screen.getByText("Pace"))).toMatch(/^repeat\(2,/);
+
+    const phone = renderOnPhone(<ActivityHero activity={measured} />);
+    expect(columns(phone.getByText("Pace"))).toMatch(/^repeat\(3,/);
   });
 
   it("has no list of figures when there are none", () => {

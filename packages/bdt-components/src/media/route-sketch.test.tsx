@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { InkFilter, RouteSketch } from "./route-sketch";
 import { SKETCH_HEIGHT, SKETCH_WIDTH, sketchRoute } from "./sketch-route";
 import { renderOnPhone } from "../test-support/phone";
@@ -7,9 +8,16 @@ import "../tokens/tokens.css";
 
 const route = "_p~iF~ps|U_ulLnnqC_mqNvxq`@";
 
+const phoneFrame = (ui: ReactElement): HTMLElement => {
+  renderOnPhone(ui);
+  return [...document.querySelectorAll("iframe")].at(-1)!.contentDocument!.body;
+};
+
 describe("RouteSketch", () => {
   it("draws two ink strokes along the route", () => {
-    const { container } = render(<RouteSketch encodedPolyline={route} />);
+    const { container } = render(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
     const [thick, thin] = container.querySelectorAll("path");
     const { line } = sketchRoute(route);
     const drawn = thick!
@@ -26,7 +34,9 @@ describe("RouteSketch", () => {
   });
 
   it("blots the start and the turns", () => {
-    const { container } = render(<RouteSketch encodedPolyline={route} />);
+    const { container } = render(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
     const { blots } = sketchRoute(route);
 
     expect(
@@ -38,7 +48,9 @@ describe("RouteSketch", () => {
   });
 
   it("shows the whole of the space the route is fitted to", () => {
-    const { container } = render(<RouteSketch encodedPolyline={route} />);
+    const { container } = render(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
 
     expect(container.querySelector("svg")).toHaveAttribute(
       "viewBox",
@@ -47,7 +59,9 @@ describe("RouteSketch", () => {
   });
 
   it("sits on the activities spot", () => {
-    const { container } = render(<RouteSketch encodedPolyline={route} />);
+    const { container } = render(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
 
     expect(container.firstElementChild).toHaveStyle({
       backgroundColor: colours.spotActivities,
@@ -55,7 +69,13 @@ describe("RouteSketch", () => {
   });
 
   it("is an image with the name it's given", () => {
-    render(<RouteSketch encodedPolyline={route} name="Route of Lunch Run" />);
+    render(
+      <RouteSketch
+        size="thumbnail"
+        encodedPolyline={route}
+        name="Route of Lunch Run"
+      />,
+    );
 
     expect(
       screen.getByRole("img", { name: "Route of Lunch Run" }),
@@ -63,7 +83,9 @@ describe("RouteSketch", () => {
   });
 
   it("is hidden from assistive technology without a name", () => {
-    const { container } = render(<RouteSketch encodedPolyline={route} />);
+    const { container } = render(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
 
     expect(screen.queryByRole("img")).toBeNull();
     expect(container.querySelector("svg")).toHaveAttribute(
@@ -73,12 +95,26 @@ describe("RouteSketch", () => {
   });
 
   it("draws a thumbnail at 168px, or 104px on a phone", () => {
-    const { container } = render(<RouteSketch encodedPolyline={route} />);
+    const { container } = render(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
     expect(container.firstElementChild).toHaveStyle({ width: "168px" });
 
-    renderOnPhone(<RouteSketch encodedPolyline={route} />);
-    const phone = document.querySelector("iframe")!.contentDocument!;
-    expect(phone.body.firstElementChild).toHaveStyle({ width: "104px" });
+    const phone = phoneFrame(
+      <RouteSketch size="thumbnail" encodedPolyline={route} />,
+    );
+    expect(phone.firstElementChild).toHaveStyle({ width: "104px" });
+  });
+
+  it("leaves the thin stroke out of a thumbnail only on a phone", () => {
+    const thumbnail = <RouteSketch size="thumbnail" encodedPolyline={route} />;
+    const thin = (root: HTMLElement) => root.querySelectorAll("path")[1];
+
+    expect(thin(render(thumbnail).container)).toBeVisible();
+    expect(thin(phoneFrame(thumbnail))).toHaveStyle({ display: "none" });
+    expect(
+      thin(phoneFrame(<RouteSketch size="large" encodedPolyline={route} />)),
+    ).not.toHaveStyle({ display: "none" });
   });
 });
 
@@ -87,7 +123,7 @@ describe("InkFilter", () => {
     const { container } = render(
       <>
         <InkFilter />
-        <RouteSketch encodedPolyline={route} />
+        <RouteSketch size="thumbnail" encodedPolyline={route} />
       </>,
     );
 
