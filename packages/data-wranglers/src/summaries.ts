@@ -11,12 +11,14 @@ export const summarisePodcast = ({
   episodeURL,
   feedTitle,
   feedImage,
+  feedImageSrcSet,
 }: Podcast): PodcastSummary => ({
   listenDate,
   podcastTitle,
   episodeURL,
   feedTitle,
   feedImage,
+  feedImageSrcSet,
 });
 
 export const summariseFilm = ({

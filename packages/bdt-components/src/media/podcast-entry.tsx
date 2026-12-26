@@ -10,6 +10,9 @@ import {
   textTitle,
 } from "./media-entry.module.css";
 
+const thumbnail = "112px";
+const listedArtwork = `(min-width: 1280px) 320px, (min-width: 600px) 572px, ${thumbnail}`;
+
 interface PodcastProps {
   podcast: PodcastSummary;
   underDay?: boolean;
@@ -23,6 +26,8 @@ export const PodcastEntry = ({
     {podcast.feedImage ? (
       <img
         src={podcast.feedImage}
+        srcSet={podcast.feedImageSrcSet}
+        sizes={underDay ? thumbnail : listedArtwork}
         alt={podcast.feedTitle}
         // Stryker disable next-line StringLiteral: visual only
         className={`${picture} ${squarePicture}`}

@@ -125,6 +125,7 @@ test("podcastDays gives each day's listens in order, with only the fields an ent
     episodeURL: "https://example.com/episode",
     feedTitle: "Feed",
     feedImage: "https://example.com/art.jpg",
+    feedImageSrcSet: "/art-224.avif 224w",
   });
 
   const days = podcastDays([
@@ -139,6 +140,7 @@ test("podcastDays gives each day's listens in order, with only the fields an ent
     episodeURL: "https://example.com/episode",
     feedTitle: "Feed",
     feedImage: "https://example.com/art.jpg",
+    feedImageSrcSet: "/art-224.avif 224w",
   });
   expect(days).toEqual([
     { day: "2020-01-01", entries: [shown("2020-01-01", "Only on the first")] },
