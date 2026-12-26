@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { renderOnPhone } from "../test-support/phone";
+import { activityIcon } from "./activity-icons";
 import { ActivityEntry, ActivityHero } from "./activity-entry";
 
 const activity = {
@@ -39,13 +40,24 @@ describe.each([
     expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it.each([undefined, ""])("has no route block for a route of %j", (route) => {
-    const { container } = render(
-      <Component activity={{ ...activity, mapSummaryPolyline: route }} />,
+  it("draws an icon beside an activity without a route, as decoration", () => {
+    const { container } = render(<Component activity={activity} />);
+
+    expect(container.querySelector("path")).toHaveAttribute(
+      "d",
+      activityIcon("Run"),
+    );
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("writes the type as separate words", () => {
+    render(
+      <Component activity={{ ...activity, activityType: "WeightTraining" }} />,
     );
 
-    expect(container.querySelector("svg")).toBeNull();
-    expect(container.querySelector("article")!.children).toHaveLength(1);
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      /^Weight Training · /,
+    );
   });
 });
 

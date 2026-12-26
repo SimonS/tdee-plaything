@@ -38,11 +38,17 @@ const podcast = {
   feedImage: "feed.jpg",
 };
 
+const activity = {
+  title: "Lunch Walk",
+  activityType: "Walk",
+  startDateLocalIso: "2022-03-09T12:10:00Z",
+};
+
 const nodesByDataset: Record<string, object[]> = {
   weighins: [{ ...weighin, date: "2022-03-09T08:05:00", databaseId: 3 }],
   films: [{ ...film, date: "2022-03-10T09:00:00", databaseId: 1 }],
   podcasts: [{ ...podcast, date: "2022-03-08T21:00:00", databaseId: 2 }],
-  exercises: [],
+  exercises: [{ ...activity, date: "2022-03-09T13:00:00", databaseId: 4 }],
   posts: [],
   pages: [],
 };
@@ -76,13 +82,14 @@ const serveSite = () => {
   return queries;
 };
 
-test("builds the lifelog from the weigh-ins, films and podcasts, without asking for content nodes", async () => {
+test("builds the lifelog from the weigh-ins, films, podcasts and activities, without asking for content nodes", async () => {
   const queries = serveSite();
   const siteData = await loadSiteData();
 
   const { lifelog } = await siteData();
 
   expect(lifelog).toEqual([
+    { day: "2022-03-09", entry: activity },
     { day: "2022-03-09", entry: weighin },
     { day: "2022-03-08", entry: podcast },
     { day: "2022-03-06", entry: film },

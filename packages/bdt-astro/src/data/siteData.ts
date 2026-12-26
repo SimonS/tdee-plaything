@@ -25,7 +25,7 @@ const fetchSiteData = async () => {
     activities,
     posts,
     wordPressPages,
-    lifelog: lifelogOf(weighins, films, podcasts),
+    lifelog: lifelogOf(weighins, films, podcasts, activities),
   };
 };
 

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { LifeLogEntry } from "./lifelog-entry";
-import type { Film, Podcast, Weighin } from "@tdee/types/src/bdt";
+import type { Activity, Film, Podcast, Weighin } from "@tdee/types/src/bdt";
 import { colours } from "../tokens/tokens";
 import "../tokens/tokens.css";
 
@@ -29,6 +29,15 @@ const weighin: Weighin = {
   weighinTime: "2024-01-15T07:00:00",
   weight: 80,
   bodyFatPercentage: 20,
+};
+
+const activity: Activity = {
+  sourceId: "123",
+  title: "Lunch Walk",
+  activityType: "Walk",
+  startDateLocalIso: "2024-01-15T12:10:00Z",
+  distanceMeters: 5000,
+  movingTimeSeconds: 3911,
 };
 
 const square = () =>
@@ -80,6 +89,7 @@ describe("LifeLogEntry", () => {
     ["Test Film 2024", film],
     ["Test Episode", podcast],
     ["Weighed in at 80 kg", weighin],
+    ["Lunch Walk, 3.11 mi", activity],
   ])("titles %s one level below its day's heading", (title, entry) => {
     render(<LifeLogEntry entry={entry} />);
 
@@ -100,6 +110,59 @@ describe("LifeLogEntry", () => {
       backgroundColor: colours.spotWeighIns,
     });
   });
+
+  it("credits an activity with its type and time, with the activities square and no date", () => {
+    render(<LifeLogEntry entry={activity} />);
+
+    expect(screen.getByRole("paragraph")).toHaveTextContent(/^Walk · 1h 5m$/);
+    expect(square()).toHaveStyle({ backgroundColor: colours.spotActivities });
+  });
+
+  it("leaves out a distance and time an activity doesn't have", () => {
+    render(
+      <LifeLogEntry
+        entry={{
+          ...activity,
+          activityType: "WeightTraining",
+          distanceMeters: 0,
+          movingTimeSeconds: undefined,
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading")).toHaveTextContent(/^Lunch Walk$/);
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      /^Weight Training$/,
+    );
+  });
+
+  it("links an activity to Strava", () => {
+    render(<LifeLogEntry entry={activity} />);
+
+    expect(
+      screen.getByRole("link", { name: "View on Strava" }),
+    ).toHaveAttribute("href", "https://www.strava.com/activities/123");
+  });
+
+  it.each([
+    ["route", "_p~iF~ps|U_ulLnnqC_mqNvxq`@"],
+    ["icon", undefined],
+  ])(
+    "shows an activity's %s on a decorative 112px square",
+    (_, mapSummaryPolyline) => {
+      const { container } = render(
+        <LifeLogEntry entry={{ ...activity, mapSummaryPolyline }} />,
+      );
+      const sketch = container.querySelector("svg")!;
+
+      expect(sketch).toHaveAttribute("aria-hidden", "true");
+      expect(sketch.parentElement).toHaveStyle({
+        width: "112px",
+        aspectRatio: "1",
+        backgroundColor: colours.spotActivities,
+      });
+    },
+  );
 
   it("throws error for unrecognised entry type", () => {
     const invalidEntry = { unknown: "field" } as any;

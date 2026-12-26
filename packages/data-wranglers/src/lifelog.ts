@@ -1,4 +1,5 @@
 import type {
+  Activity,
   Day,
   Film,
   LifelogEntry,
@@ -19,6 +20,9 @@ const londonClock = new Intl.DateTimeFormat("sv-SE", {
 const inLondon = (instant: string): string =>
   londonClock.format(new Date(instant)).replace(" ", "T");
 
+const withoutZone = (time: string): string =>
+  time.slice(0, "yyyy-mm-ddThh:mm:ss".length);
+
 const endOf = (day: string): string => `${day}T24:00:00`;
 
 const withClockTime =
@@ -29,6 +33,7 @@ const lifelogOf = (
   weighins: WithPostOrder<Weighin>[],
   films: WithPostOrder<Film>[],
   podcasts: WithPostOrder<Podcast>[],
+  activities: WithPostOrder<Activity>[],
 ): LifelogItem[] =>
   [
     ...weighins.map(
@@ -37,6 +42,9 @@ const lifelogOf = (
     ...films.map(withClockTime<Film>((entry) => endOf(entry.watchedDate))),
     ...podcasts.map(
       withClockTime<Podcast>((entry) => inLondon(entry.listenDate)),
+    ),
+    ...activities.map(
+      withClockTime<Activity>((entry) => withoutZone(entry.startDateLocalIso)),
     ),
   ]
     .sort(

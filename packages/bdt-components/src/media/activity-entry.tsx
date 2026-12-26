@@ -3,9 +3,13 @@ import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import type { Activity } from "@tdee/types/src/bdt";
 import { credits } from "../typography/credits.module.css";
-import { activityFigures, activitySummary } from "./activity-figures";
+import {
+  activityFigures,
+  activitySummary,
+  activityTypeName,
+} from "./activity-figures";
 import * as styles from "./activity-entry.module.css";
-import { RouteSketch } from "./route-sketch";
+import { ActivitySketch } from "./activity-sketch";
 
 interface ActivityProps {
   activity: Activity;
@@ -14,11 +18,11 @@ interface ActivityProps {
 const ActivityCredits = ({ activity }: ActivityProps): JSX.Element => (
   <Credits
     spot="activities"
-    items={[activity.activityType, dateCredit(activity.startDateLocalIso)]}
+    items={[activityTypeName(activity), dateCredit(activity.startDateLocalIso)]}
   />
 );
 
-const StravaLink = ({ activity }: ActivityProps): JSX.Element | null =>
+export const StravaLink = ({ activity }: ActivityProps): JSX.Element | null =>
   activity.sourceId ? (
     <a href={`https://www.strava.com/activities/${activity.sourceId}`}>
       View on Strava
@@ -32,15 +36,13 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
   );
   return (
     <article className={styles.hero}>
-      {activity.mapSummaryPolyline && (
-        <div className={styles.heroRoute}>
-          <RouteSketch
-            size="large"
-            encodedPolyline={activity.mapSummaryPolyline}
-            name={`Route of ${activity.title}`}
-          />
-        </div>
-      )}
+      <div className={styles.heroSketch}>
+        <ActivitySketch
+          size="large"
+          activity={activity}
+          routeName={`Route of ${activity.title}`}
+        />
+      </div>
       <div
         // Stryker disable next-line StringLiteral: visual only
         className={`h-entry ${styles.heroText}`}
@@ -77,12 +79,7 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
   const summary = activitySummary(activity);
   return (
     <article className={styles.entry}>
-      {activity.mapSummaryPolyline && (
-        <RouteSketch
-          size="thumbnail"
-          encodedPolyline={activity.mapSummaryPolyline}
-        />
-      )}
+      <ActivitySketch size="thumbnail" activity={activity} />
       <div
         // Stryker disable next-line StringLiteral: visual only
         className={`h-entry ${styles.text}`}

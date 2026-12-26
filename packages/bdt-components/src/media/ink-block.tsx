@@ -1,0 +1,72 @@
+import type { JSX, ReactNode } from "react";
+import * as styles from "./ink-block.module.css";
+import { SKETCH_HEIGHT, SKETCH_WIDTH } from "./sketch-route";
+
+export type InkBlockSize = "large" | "thumbnail" | "compact";
+
+interface InkBlockProps {
+  size: InkBlockSize;
+  name?: string;
+  children: ReactNode;
+}
+
+const INK_FILTER_ID = "ink";
+const WOBBLE = 9;
+const SEED = 11;
+const SPILL = 20;
+
+export const InkFilter = (): JSX.Element => (
+  <svg
+    width="0"
+    height="0"
+    aria-hidden="true"
+    // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+    style={{ position: "absolute" }}
+  >
+    <defs>
+      <filter
+        id={INK_FILTER_ID}
+        filterUnits="userSpaceOnUse"
+        x={-SPILL}
+        y={-SPILL}
+        width={SKETCH_WIDTH + 2 * SPILL}
+        height={SKETCH_HEIGHT + 2 * SPILL}
+      >
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.035"
+          numOctaves="3"
+          seed={SEED}
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale={WOBBLE}
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
+);
+
+export const InkBlock = ({
+  size,
+  name,
+  children,
+}: InkBlockProps): JSX.Element => (
+  <div
+    // Stryker disable next-line StringLiteral: visual only
+    className={`${styles.block} ${styles[size]}`}
+  >
+    <svg
+      viewBox={`0 0 ${SKETCH_WIDTH} ${SKETCH_HEIGHT}`}
+      {...(name
+        ? { role: "img", "aria-label": name }
+        : { "aria-hidden": true })}
+    >
+      <g filter={`url(#${INK_FILTER_ID})`}>{children}</g>
+    </svg>
+  </div>
+);

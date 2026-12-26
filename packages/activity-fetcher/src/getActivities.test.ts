@@ -79,6 +79,8 @@ test("asks for ten exercises, latest started first, with what an entry shows", a
         "movingTimeSeconds",
         "startDateLocalIso",
         "mapSummaryPolyline",
+        "date",
+        "databaseId",
       ],
     },
   ]);

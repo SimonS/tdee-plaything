@@ -60,13 +60,16 @@ export const activityFigures = ({
   };
 };
 
-const written = ({ amounts }: Figure): string =>
+export const writtenFigure = ({ amounts }: Figure): string =>
   amounts.map(({ number, unit }) => number + unit).join(" ");
 
 export const activitySummary = (activity: Activity): string => {
   const { distance, time } = activityFigures(activity);
   return [distance, time]
     .filter((figure) => figure !== undefined)
-    .map(written)
+    .map(writtenFigure)
     .join(" · ");
 };
+
+export const activityTypeName = ({ activityType }: Activity): string =>
+  activityType.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, " ");

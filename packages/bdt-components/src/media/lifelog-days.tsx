@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import type { Day, LifelogEntry } from "@tdee/types/src/bdt";
 import { formatDate } from "../dates/format-date";
 import { credits } from "../typography/credits.module.css";
+import { InkFilter } from "./ink-block";
 import { LifeLogEntry } from "./lifelog-entry";
 import {
   day as daySection,
@@ -29,6 +30,7 @@ const DayDate = ({ day }: { day: string }): JSX.Element => {
 
 export const LifelogDays = ({ days }: LifelogDaysProps): JSX.Element => (
   <>
+    <InkFilter />
     {days.map(({ day, entries }) => (
       <section key={day} className={daySection} aria-labelledby={`day-${day}`}>
         <h2 id={`day-${day}`} className={dayHeading}>
