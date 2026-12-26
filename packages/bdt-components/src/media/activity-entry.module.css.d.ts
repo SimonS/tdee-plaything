@@ -1,5 +1,5 @@
 export const hero: string;
-export const heroRoute: string;
+export const heroSketch: string;
 export const heroText: string;
 export const text: string;
 export const heroTitle: string;

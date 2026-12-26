@@ -90,6 +90,8 @@ describe("activityTypeName", () => {
   it.each([
     ["Run", "Run"],
     ["WeightTraining", "Weight Training"],
+    ["EBikeRide", "E Bike Ride"],
+    ["HIIT", "HIIT"],
     ["HighIntensityIntervalTraining", "High Intensity Interval Training"],
   ])("writes %s as %s", (activityType, name) => {
     expect(activityTypeName({ ...activity, activityType })).toBe(name);

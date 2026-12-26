@@ -36,7 +36,7 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
   );
   return (
     <article className={styles.hero}>
-      <div className={styles.heroRoute}>
+      <div className={styles.heroSketch}>
         <ActivitySketch
           size="large"
           activity={activity}
