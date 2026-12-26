@@ -35,6 +35,15 @@
   width: 168px;
 }
 
+.compact {
+  --sketch-padding: 14px;
+  --thick: 10px;
+  --start: 12px;
+
+  aspect-ratio: 1;
+  width: 112px;
+}
+
 .thick,
 .thin {
   fill: none;
@@ -67,8 +76,25 @@
   r: calc(var(--start) * 0.65);
 }
 
-.thumbnail .blot:not(:first-of-type) {
+.thumbnail .blot:not(:first-of-type),
+.compact .blot:not(:first-of-type),
+.compact .thin {
   display: none;
+}
+
+.icon {
+  transform: translate(0, -20px) scale(12.5);
+}
+
+.icon .thick {
+  stroke-dasharray: 7 0.5 3.4 0.3 12 0.6 1.8 0.4 9 0.3;
+  stroke-width: calc(var(--thick) / 12.5);
+}
+
+.icon .thin {
+  stroke-dasharray: 2 0.9 6 1.4 3 0.7 11 1.2;
+  stroke-width: calc(var(--thin) / 12.5);
+  transform: translate(0.4px, 0.3px);
 }
 
 @media (max-width: 599px) {

@@ -28,6 +28,12 @@ const podcast = {
   feedImage: "feed.jpg",
 };
 
+const activity = {
+  title: "Evening Run",
+  activityType: "Run",
+  startDateLocalIso: "2022-03-09T18:10:00Z",
+};
+
 const posted = (date: PostDate, databaseId = 1) => ({ date, databaseId });
 const anyPost = posted("2022-03-20T09:00:00");
 
@@ -38,6 +44,7 @@ describe("lifelogOf", () => {
     const lifelog = lifelogOf(
       [{ ...weighin, ...posted("2022-03-09T08:05:00") }],
       [{ ...earlier, ...posted("2022-03-12T09:00:00") }],
+      [],
       [],
     );
 
@@ -57,11 +64,13 @@ describe("lifelogOf", () => {
         { ...early, ...anyPost },
         { ...podcast, ...anyPost },
       ],
+      [{ ...activity, ...anyPost }],
     );
 
     expect(lifelog.map(({ entry }) => entry)).toEqual([
       film,
       podcast,
+      activity,
       weighin,
       early,
     ]);
@@ -80,6 +89,7 @@ describe("lifelogOf", () => {
         { ...third, ...posted("2022-03-10T09:00:00", 8) },
       ],
       [],
+      [],
     );
 
     expect(lifelog.map(({ entry }) => entry)).toEqual([third, second, first]);
@@ -97,6 +107,7 @@ describe("lifelogOf", () => {
         [],
         [],
         [{ ...podcast, listenDate, ...anyPost }],
+        [],
       );
 
       expect(item?.day).toBe(day);
@@ -115,6 +126,7 @@ describe("lifelogOf", () => {
         { ...before, ...anyPost },
         { ...after, ...anyPost },
       ],
+      [],
     );
 
     expect(lifelog).toEqual([
@@ -122,6 +134,44 @@ describe("lifelogOf", () => {
       { day: "2022-07-10", entry: summerNight },
       { day: "2022-07-10", entry: before },
     ]);
+  });
+
+  it("reads an activity's start as the clock time it's written in, whatever its offset says", () => {
+    const summerNight = {
+      ...activity,
+      startDateLocalIso: "2022-07-10T23:30:00Z",
+    };
+    const before = { ...podcast, listenDate: "2022-07-10T22:15:00.000Z" };
+    const after = { ...podcast, listenDate: "2022-07-10T22:45:00.000Z" };
+
+    const lifelog = lifelogOf(
+      [],
+      [],
+      [
+        { ...before, ...anyPost },
+        { ...after, ...anyPost },
+      ],
+      [{ ...summerNight, ...anyPost }],
+    );
+
+    expect(lifelog).toEqual([
+      { day: "2022-07-10", entry: after },
+      { day: "2022-07-10", entry: summerNight },
+      { day: "2022-07-10", entry: before },
+    ]);
+  });
+
+  it("lists an activity and a podcast at the same moment by when they were posted", () => {
+    const same = { ...podcast, listenDate: "2022-03-09T18:10:00.000Z" };
+
+    const lifelog = lifelogOf(
+      [],
+      [],
+      [{ ...same, ...posted("2022-03-09T21:00:00") }],
+      [{ ...activity, ...posted("2022-03-09T19:00:00") }],
+    );
+
+    expect(lifelog.map(({ entry }) => entry)).toEqual([same, activity]);
   });
 
   it("puts a weigh-in without a time at the time it was posted", () => {
@@ -132,6 +182,7 @@ describe("lifelogOf", () => {
         { ...timeless, ...posted("2022-03-09T08:10:34") },
         { ...weighin, ...posted("2022-03-09T08:05:00") },
       ],
+      [],
       [],
       [],
     );
@@ -153,10 +204,11 @@ describe("byDay", () => {
         { day: "2022-03-09", entry: film },
         { day: "2022-03-09", entry: podcast },
         { day: "2022-03-09", entry: weighin },
+        { day: "2022-03-09", entry: activity },
       ]),
     ).toEqual([
       { day: "2022-03-10", entries: [nextDay] },
-      { day: "2022-03-09", entries: [film, podcast, weighin] },
+      { day: "2022-03-09", entries: [film, podcast, weighin, activity] },
     ]);
   });
 

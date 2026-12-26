@@ -60,7 +60,7 @@ export const activityFigures = ({
   };
 };
 
-const written = ({ amounts }: Figure): string =>
+export const written = ({ amounts }: Figure): string =>
   amounts.map(({ number, unit }) => number + unit).join(" ");
 
 export const activitySummary = (activity: Activity): string => {
@@ -70,3 +70,6 @@ export const activitySummary = (activity: Activity): string => {
     .map(written)
     .join(" · ");
 };
+
+export const activityTypeName = ({ activityType }: Activity): string =>
+  activityType.replace(/([a-z])([A-Z])/g, "$1 $2");

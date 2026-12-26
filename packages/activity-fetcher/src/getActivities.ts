@@ -1,4 +1,4 @@
-import type { PageInfo, Activity } from "@tdee/types/src/bdt";
+import type { PageInfo, Activity, WithPostOrder } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
 
 export const whereClause =
@@ -7,7 +7,7 @@ export const whereClause =
 const getActivities = async (
   after?: string,
   first?: string,
-): Promise<{ activities: Activity[]; meta: PageInfo }> => {
+): Promise<{ activities: WithPostOrder<Activity>[]; meta: PageInfo }> => {
   const nodeName = "exercises";
   const fields = [
     "sourceId",
@@ -17,13 +17,15 @@ const getActivities = async (
     "movingTimeSeconds",
     "startDateLocalIso",
     "mapSummaryPolyline",
+    "date",
+    "databaseId",
   ];
 
-  const { data: activities, meta } = await getData<Activity>(nodeName, fields, {
-    after,
-    where: whereClause,
-    first: first ?? "10",
-  });
+  const { data: activities, meta } = await getData<WithPostOrder<Activity>>(
+    nodeName,
+    fields,
+    { after, where: whereClause, first: first ?? "10" },
+  );
 
   return { activities, meta };
 };

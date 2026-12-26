@@ -54,4 +54,10 @@ describe("LifelogDays", () => {
       screen.getByRole("region", { name: "Wed 2 Dec 2026" }),
     ).toHaveTextContent("Weighed in at 83 kg");
   });
+
+  it("carries the one filter its sketches share", () => {
+    const { container } = render(<LifelogDays days={days} />);
+
+    expect(container.querySelectorAll("filter")).toHaveLength(1);
+  });
 });

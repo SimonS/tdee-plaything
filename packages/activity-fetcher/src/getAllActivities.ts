@@ -1,9 +1,9 @@
-import type { Activity } from "@tdee/types/src/bdt";
+import type { Activity, WithPostOrder } from "@tdee/types/src/bdt";
 import getActivities from "./getActivities";
 
-const getAllActivities = async (): Promise<Activity[]> => {
+const getAllActivities = async (): Promise<WithPostOrder<Activity>[]> => {
   let morePages = true;
-  let allActivities: Activity[] = [];
+  let allActivities: WithPostOrder<Activity>[] = [];
   let next: string | undefined;
 
   while (morePages) {

@@ -1,4 +1,8 @@
-import { activityFigures, activitySummary } from "./activity-figures";
+import {
+  activityFigures,
+  activitySummary,
+  activityTypeName,
+} from "./activity-figures";
 
 const activity = {
   title: "Test Activity",
@@ -79,5 +83,15 @@ describe("activitySummary", () => {
 
   it("is empty when there's nothing to sum up", () => {
     expect(activitySummary({ ...activity, distanceMeters: 0 })).toBe("");
+  });
+});
+
+describe("activityTypeName", () => {
+  it.each([
+    ["Run", "Run"],
+    ["WeightTraining", "Weight Training"],
+    ["HighIntensityIntervalTraining", "High Intensity Interval Training"],
+  ])("writes %s as %s", (activityType, name) => {
+    expect(activityTypeName({ ...activity, activityType })).toBe(name);
   });
 });

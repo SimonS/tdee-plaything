@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { InkFilter, RouteSketch } from "./route-sketch";
+import { RouteSketch } from "./route-sketch";
 import { SKETCH_HEIGHT, SKETCH_WIDTH, sketchRoute } from "./sketch-route";
 import { renderOnPhone } from "../test-support/phone";
 import { colours } from "../tokens/tokens";
@@ -115,42 +115,5 @@ describe("RouteSketch", () => {
     expect(
       thin(phoneFrame(<RouteSketch size="large" encodedPolyline={route} />)),
     ).not.toHaveStyle({ display: "none" });
-  });
-});
-
-describe("InkFilter", () => {
-  it("is the filter the sketch goes through", () => {
-    const { container } = render(
-      <>
-        <InkFilter />
-        <RouteSketch size="thumbnail" encodedPolyline={route} />
-      </>,
-    );
-
-    expect(container.querySelector("g")).toHaveAttribute(
-      "filter",
-      `url(#${container.querySelector("filter")!.id})`,
-    );
-    expect(container.querySelector("filter")!.id).not.toBe("");
-  });
-
-  it("wobbles the ink with the same noise on every load", () => {
-    const { container } = render(<InkFilter />);
-    const noise = container.querySelector("feTurbulence")!;
-    const wobble = container.querySelector("feDisplacementMap")!;
-
-    expect(noise).toHaveAttribute("seed", "11");
-    expect(wobble).toHaveAttribute("scale", "9");
-    expect(wobble).toHaveAttribute("in2", noise.getAttribute("result"));
-  });
-
-  it("leaves room around the sketch for the wobble, whatever the route's shape", () => {
-    const { container } = render(<InkFilter />);
-    const filter = container.querySelector("filter")!;
-    const region = ["filterUnits", "x", "y", "width", "height"].map((name) =>
-      filter.getAttribute(name),
-    );
-
-    expect(region).toEqual(["userSpaceOnUse", "-20", "-20", "340", "300"]);
   });
 });

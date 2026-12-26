@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import type { Activity } from "@tdee/types/src/bdt";
 import { ActivityEntry, ActivityHero } from "./activity-entry";
 import { list } from "./activity-entry.module.css";
-import { InkFilter } from "./route-sketch";
+import { InkFilter } from "./ink-block";
 
 interface ActivitiesProps {
   activities: Activity[];
