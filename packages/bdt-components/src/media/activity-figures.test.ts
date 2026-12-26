@@ -1,4 +1,4 @@
-import { activityFigures } from "./activity-figures";
+import { activityFigures, activitySummary } from "./activity-figures";
 
 const activity = {
   title: "Test Activity",
@@ -11,14 +11,14 @@ const figure = (name: "distance" | "time" | "pace", given: object) =>
 
 describe("activityFigures", () => {
   it.each([
-    [500, "0.50"],
-    [1000, "1.00"],
-    [12345, "12.35"],
-  ])("gives %i metres in kilometres", (distanceMeters, value) => {
+    [804.672, "0.50"],
+    [1609.344, "1.00"],
+    [12345, "7.67"],
+  ])("gives %d metres in miles", (distanceMeters, value) => {
     expect(figure("distance", { distanceMeters })).toEqual({
       name: "Distance",
       value,
-      unit: "km",
+      unit: "mi",
     });
   });
 
@@ -34,10 +34,10 @@ describe("activityFigures", () => {
     });
   });
 
-  it("gives the pace to the nearest second per kilometre", () => {
+  it("gives the pace to the nearest second per mile", () => {
     expect(
-      figure("pace", { distanceMeters: 2000, movingTimeSeconds: 661 }),
-    ).toEqual({ name: "Pace", value: "5:31", unit: "/km" });
+      figure("pace", { distanceMeters: 3218.688, movingTimeSeconds: 661 }),
+    ).toEqual({ name: "Pace", value: "5:31", unit: "/mi" });
   });
 
   it.each([
@@ -51,5 +51,32 @@ describe("activityFigures", () => {
     expect(
       figures.filter(([, figure]) => figure).map(([name]) => name),
     ).toEqual(expected);
+  });
+});
+
+describe("activitySummary", () => {
+  it("gives the distance and time in one line", () => {
+    expect(
+      activitySummary({
+        ...activity,
+        distanceMeters: 5000,
+        movingTimeSeconds: 1500,
+      }),
+    ).toBe("3.11 mi · 25m 0s");
+  });
+
+  it.each([
+    [59, "0m 59s"],
+    [873, "14m 33s"],
+    [3599, "59m 59s"],
+    [3600, "1h 0m"],
+    [3911, "1h 5m"],
+    [7180, "2h 0m"],
+  ])("writes %i seconds so it can't be read as a time of day", (s, length) => {
+    expect(activitySummary({ ...activity, movingTimeSeconds: s })).toBe(length);
+  });
+
+  it("is empty when there's nothing to sum up", () => {
+    expect(activitySummary({ ...activity, distanceMeters: 0 })).toBe("");
   });
 });

@@ -64,7 +64,7 @@ describe("ActivityHero", () => {
     const values = ["Distance", "Time", "Pace"].map(
       (name) => screen.getByText(name).nextElementSibling!.textContent,
     );
-    expect(values).toEqual(["5.00 km", "25:00", "5:00 /km"]);
+    expect(values).toEqual(["3.11 mi", "25:00", "8:03 /mi"]);
   });
 
   it("sits beside its route, or under it on a phone", () => {
@@ -111,6 +111,6 @@ describe("ActivityEntry", () => {
   it("sums the distance and time up in one line", () => {
     render(<ActivityEntry activity={measured} />);
 
-    expect(screen.getByText("5.00 km · 25:00")).toBeInTheDocument();
+    expect(screen.getByText("3.11 mi · 25m 0s")).toBeInTheDocument();
   });
 });

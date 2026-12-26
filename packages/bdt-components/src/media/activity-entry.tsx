@@ -3,16 +3,13 @@ import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import type { Activity } from "@tdee/types/src/bdt";
 import { credits } from "../typography/credits.module.css";
-import { activityFigures, type Figure } from "./activity-figures";
+import { activityFigures, activitySummary } from "./activity-figures";
 import * as styles from "./activity-entry.module.css";
 import { RouteSketch } from "./route-sketch";
 
 interface ActivityProps {
   activity: Activity;
 }
-
-const present = (figures: (Figure | undefined)[]): Figure[] =>
-  figures.filter((figure) => figure !== undefined);
 
 const ActivityCredits = ({ activity }: ActivityProps): JSX.Element => (
   <Credits
@@ -30,7 +27,9 @@ const StravaLink = ({ activity }: ActivityProps): JSX.Element | null =>
 
 export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
   const { distance, time, pace } = activityFigures(activity);
-  const figures = present([distance, time, pace]);
+  const figures = [distance, time, pace].filter(
+    (figure) => figure !== undefined,
+  );
   return (
     <article className={styles.hero}>
       {activity.mapSummaryPolyline && (
@@ -70,8 +69,7 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
 };
 
 export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
-  const { distance, time } = activityFigures(activity);
-  const figures = present([distance, time]);
+  const summary = activitySummary(activity);
   return (
     <article className={styles.entry}>
       {activity.mapSummaryPolyline && (
@@ -86,13 +84,7 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
       >
         <ActivityCredits activity={activity} />
         <h2 className={styles.title}>{activity.title}</h2>
-        {figures.length > 0 && (
-          <p className={styles.summary}>
-            {figures
-              .map(({ value, unit }) => (unit ? `${value} ${unit}` : value))
-              .join(" · ")}
-          </p>
-        )}
+        {summary && <p className={styles.summary}>{summary}</p>}
         <StravaLink activity={activity} />
       </div>
     </article>
