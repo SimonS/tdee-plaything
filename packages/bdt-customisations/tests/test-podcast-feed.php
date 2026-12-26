@@ -184,7 +184,7 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
         $this->assertSame('https://images.example.com/cover.jpg', get_post_meta($id, 'feed_image', true));
     }
 
-    private function earlier_listen($meta = [], $posted = '2020-02-01 00:00:00')
+    private function named_listen($meta = [], $posted = '2020-02-01 00:00:00')
     {
         return self::factory()->post->create([
             'post_type' => 'bdt_podcast',
@@ -200,10 +200,10 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     private function unnamed_listen($meta = [], $posted = '2020-02-01 00:00:00')
     {
-        return $this->earlier_listen(array_merge(['feed_title' => '', 'feed_image' => ''], $meta), $posted);
+        return $this->named_listen(array_merge(['feed_title' => '', 'feed_image' => ''], $meta), $posted);
     }
 
-    private function post_listen_id()
+    private function id_of_posted_listen()
     {
         [$response] = $this->capture_error_log(fn() => $this->post_listen());
 
@@ -218,15 +218,15 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_a_fetched_name_and_image_are_used_over_an_earlier_listens()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $this->serve_feed_xml(file_get_contents(__DIR__ . '/fixtures/podcast-feed.rss'));
 
-        $this->assert_feed_details('Not The Top 20', 'https://images.example.com/cover.jpg', $this->post_listen_id());
+        $this->assert_feed_details('Not The Top 20', 'https://images.example.com/cover.jpg', $this->id_of_posted_listen());
     }
 
-    public function test_a_failed_fetch_takes_the_name_and_image_from_an_earlier_listen()
+    public function test_a_failed_fetch_takes_the_name_and_image_from_an_named_listen()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $this->fail_feed_fetch();
 
         [$response, $logged] = $this->capture_error_log(fn() => $this->post_listen());
@@ -238,38 +238,55 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_a_failed_fetch_uses_the_most_recent_named_listen()
     {
-        $this->earlier_listen(['listen_date' => '2020-01-03T00:00:00.000Z', 'feed_title' => 'Newest Name', 'feed_image' => 'https://images.example.com/newest.jpg']);
-        $this->earlier_listen(['listen_date' => '2020-01-04T00:00:00.000Z', 'feed_title' => '', 'feed_image' => '']);
-        $this->earlier_listen(['listen_date' => '2020-01-02T00:00:00.000Z', 'feed_title' => 'Older Name'], '2020-02-02 00:00:00');
+        $this->named_listen(['listen_date' => '2020-01-03T00:00:00.000Z', 'feed_title' => 'Newest Name', 'feed_image' => 'https://images.example.com/newest.jpg']);
+        $this->named_listen(['listen_date' => '2020-01-04T00:00:00.000Z', 'feed_title' => '', 'feed_image' => '']);
+        $this->named_listen(['listen_date' => '2020-01-02T00:00:00.000Z', 'feed_title' => 'Older Name'], '2020-02-02 00:00:00');
         $this->fail_feed_fetch();
 
-        $this->assert_feed_details('Newest Name', 'https://images.example.com/newest.jpg', $this->post_listen_id());
+        $this->assert_feed_details('Newest Name', 'https://images.example.com/newest.jpg', $this->id_of_posted_listen());
+    }
+
+    public function test_a_failed_fetch_takes_the_image_from_the_most_recent_listen_with_one()
+    {
+        $this->named_listen(['listen_date' => '2020-01-03T00:00:00.000Z', 'feed_title' => 'Newest Name', 'feed_image' => '']);
+        $this->named_listen(['listen_date' => '2020-01-02T00:00:00.000Z', 'feed_title' => 'Older Name']);
+        $this->fail_feed_fetch();
+
+        $this->assert_feed_details('Newest Name', 'https://images.example.com/made-up.jpg', $this->id_of_posted_listen());
+    }
+
+    public function test_a_failed_fetch_takes_no_image_when_no_listen_is_named()
+    {
+        $this->unnamed_listen(['feed_image' => 'https://images.example.com/made-up.jpg']);
+        $this->fail_feed_fetch();
+
+        $this->assertSame([], get_post_meta($this->id_of_posted_listen(), 'feed_image'));
     }
 
     public function test_a_failed_fetch_ignores_named_listens_from_other_feeds()
     {
-        $this->earlier_listen(['feed_url' => self::FEED_URL . '2']);
+        $this->named_listen(['feed_url' => self::FEED_URL . '2']);
         $this->fail_feed_fetch();
 
-        $id = $this->post_listen_id();
+        $id = $this->id_of_posted_listen();
 
         $this->assertSame([], get_post_meta($id, 'feed_title'));
         $this->assertSame([], get_post_meta($id, 'feed_image'));
     }
 
-    public function test_a_feed_without_a_title_takes_the_name_and_image_from_an_earlier_listen()
+    public function test_a_feed_without_a_title_takes_the_name_and_image_from_an_named_listen()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $this->serve_feed_xml(self::FEED_WITHOUT_A_TITLE);
 
-        $this->assert_feed_details('The Made-Up Show', 'https://images.example.com/made-up.jpg', $this->post_listen_id());
+        $this->assert_feed_details('The Made-Up Show', 'https://images.example.com/made-up.jpg', $this->id_of_posted_listen());
     }
 
     public function test_a_feed_without_a_title_keeps_its_own_image_when_no_listen_is_named()
     {
         $this->serve_feed_xml(self::FEED_WITHOUT_A_TITLE);
 
-        $id = $this->post_listen_id();
+        $id = $this->id_of_posted_listen();
 
         $this->assertSame([], get_post_meta($id, 'feed_title'));
         $this->assertSame(['https://images.example.com/untitled.jpg'], get_post_meta($id, 'feed_image'));
@@ -277,8 +294,8 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_updating_a_named_listen_leaves_its_details_alone()
     {
-        $id = $this->earlier_listen();
-        $this->earlier_listen(['listen_date' => '2020-01-02T00:00:00.000Z', 'feed_title' => 'Another Name']);
+        $id = $this->named_listen();
+        $this->named_listen(['listen_date' => '2020-01-02T00:00:00.000Z', 'feed_title' => 'Another Name']);
         $this->fail_feed_fetch();
 
         $this->capture_error_log(fn() => $this->update_listen($id));
@@ -288,7 +305,7 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_filling_in_takes_details_from_a_named_listen_without_fetching()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $unnamed = $this->unnamed_listen();
         $this->serve_feed_xml(file_get_contents(__DIR__ . '/fixtures/podcast-feed.rss'));
 
@@ -311,7 +328,7 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_filling_in_covers_listens_with_no_details_stored()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $unnamed = self::factory()->post->create([
             'post_type' => 'bdt_podcast',
             'meta_input' => ['feed_url' => self::FEED_URL, 'listen_date' => '2020-01-02T00:00:00.000Z'],
@@ -337,7 +354,7 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
     public function test_filling_in_covers_more_listens_than_fit_on_a_page()
     {
         update_option('posts_per_page', 1);
-        $this->earlier_listen();
+        $this->named_listen();
         $newer = $this->unnamed_listen(['listen_date' => '2020-01-03T00:00:00.000Z']);
         $older = $this->unnamed_listen(['listen_date' => '2020-01-02T00:00:00.000Z']);
 
@@ -346,7 +363,7 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_filling_in_can_be_limited_to_the_most_recent_listens()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $newer = $this->unnamed_listen(['listen_date' => '2020-01-03T00:00:00.000Z']);
         $older = $this->unnamed_listen(['listen_date' => '2020-01-02T00:00:00.000Z'], '2020-02-02 00:00:00');
 
@@ -356,10 +373,10 @@ class Test_Podcast_Feed extends \WP_UnitTestCase
 
     public function test_filling_in_twice_changes_nothing_the_second_time()
     {
-        $this->earlier_listen();
+        $this->named_listen();
         $unnamed = $this->unnamed_listen();
         bdt_fill_in_feed_details();
-        $this->earlier_listen(['listen_date' => '2020-01-05T00:00:00.000Z', 'feed_title' => 'Another Name']);
+        $this->named_listen(['listen_date' => '2020-01-05T00:00:00.000Z', 'feed_title' => 'Another Name']);
 
         $this->assertSame(['filled' => [], 'unfilled' => []], bdt_fill_in_feed_details());
         $this->assert_feed_details('The Made-Up Show', 'https://images.example.com/made-up.jpg', $unnamed);

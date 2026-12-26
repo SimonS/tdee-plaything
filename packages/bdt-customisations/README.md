@@ -33,12 +33,12 @@ An example film query might look like:
 
 ## Podcast feed names and artwork
 
-A listen's feed name and artwork come from its feed when the listen arrives. If the feed can't be fetched or has no title, they come from the most recent listen to the same feed that has a name.
+A listen's feed name and artwork come from its feed when the listen arrives. If the feed can't be fetched or has no title, each comes from the most recent listen to the same feed that has one.
 
-To fill in the listens still without a name, run this with WP-CLI. It returns the IDs it filled in and the IDs it couldn't. A number in the brackets limits it to that many, most recent first:
+To fill in the listens still without a name, run this with WP-CLI. It returns the IDs it filled in and the IDs it couldn't. `bdt_fill_in_feed_details(1)` stops after the most recent one.
 
 ```
-wp eval 'echo wp_json_encode(bdt_fill_in_feed_details(1)), PHP_EOL;'
+wp eval 'echo wp_json_encode(bdt_fill_in_feed_details()), PHP_EOL;'
 ```
 
 ## Private podcast feeds

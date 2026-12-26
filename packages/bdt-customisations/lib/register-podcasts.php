@@ -125,27 +125,39 @@ function bdt_feed_details_from_feed($post_id, $feed_url)
     );
 }
 
-function bdt_feed_details_from_latest_listen($feed_url)
+function bdt_listens_latest_first($meta_query = [])
 {
-    $named = (new WP_Query([
+    return (new WP_Query([
         'post_type' => 'bdt_podcast',
         'fields' => 'ids',
-        'posts_per_page' => 1,
+        'posts_per_page' => -1,
         'meta_key' => 'listen_date',
         'orderby' => 'meta_value',
-        'meta_query' => [
-            ['key' => 'feed_url', 'value' => $feed_url],
-            ['key' => 'feed_title', 'value' => '', 'compare' => '!='],
-        ],
+        'meta_query' => $meta_query,
     ]))->posts;
+}
 
-    if (!$named) {
+function bdt_latest_feed_detail($feed_url, $meta_key)
+{
+    $listens = bdt_listens_latest_first([
+        ['key' => 'feed_url', 'value' => $feed_url],
+        ['key' => $meta_key, 'value' => '', 'compare' => '!='],
+    ]);
+
+    return $listens ? get_post_meta($listens[0], $meta_key, true) : '';
+}
+
+function bdt_feed_details_from_listens($feed_url)
+{
+    $feed_title = bdt_latest_feed_detail($feed_url, 'feed_title');
+
+    if (!$feed_title) {
         return array();
     }
 
     return array(
-        'feed_title' => get_post_meta($named[0], 'feed_title', true),
-        'feed_image' => get_post_meta($named[0], 'feed_image', true),
+        'feed_title' => $feed_title,
+        'feed_image' => bdt_latest_feed_detail($feed_url, 'feed_image'),
     );
 }
 
@@ -164,7 +176,7 @@ function new_podcast($post, $request, $update)
     $details = bdt_feed_details_from_feed($post->ID, $feed_url);
 
     if (empty($details['feed_title'])) {
-        $details = bdt_feed_details_from_latest_listen($feed_url) ?: $details;
+        $details = bdt_feed_details_from_listens($feed_url) ?: $details;
     }
 
     bdt_save_missing_feed_details($post->ID, $details);
@@ -174,20 +186,12 @@ add_action('rest_after_insert_bdt_podcast', 'new_podcast', 10, 3);
 
 function bdt_fill_in_feed_details($limit = null)
 {
-    $listens = (new WP_Query([
-        'post_type' => 'bdt_podcast',
-        'fields' => 'ids',
-        'posts_per_page' => -1,
-        'meta_key' => 'listen_date',
-        'orderby' => 'meta_value',
-    ]))->posts;
-
     $is_unnamed = fn($post_id) => !get_post_meta($post_id, 'feed_title', true);
     $result = array('filled' => array(), 'unfilled' => array());
 
-    foreach (array_slice(array_filter($listens, $is_unnamed), 0, $limit) as $post_id) {
+    foreach (array_slice(array_filter(bdt_listens_latest_first(), $is_unnamed), 0, $limit) as $post_id) {
         $feed_url = get_post_meta($post_id, 'feed_url', true);
-        $details = bdt_feed_details_from_latest_listen($feed_url) ?: bdt_feed_details_from_feed($post_id, $feed_url);
+        $details = bdt_feed_details_from_listens($feed_url) ?: bdt_feed_details_from_feed($post_id, $feed_url);
 
         bdt_save_missing_feed_details($post_id, $details);
         $result[$is_unnamed($post_id) ? 'unfilled' : 'filled'][] = $post_id;
