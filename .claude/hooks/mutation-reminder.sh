@@ -1,5 +1,5 @@
 #!/bin/bash
-# After a successful test run, remind Claude to apply the mutation-testing skill
+# After a test run, remind Claude to apply the mutation-testing skill
 # to any changed source files — ensuring tests would catch real bugs, not just execute code.
 # The mutate command takes every changed .ts or .tsx file in packages/ and .js file in
 # scripts/, outside tests, test folders and type declarations. Stryker can't mutate the
@@ -25,7 +25,7 @@ diff_id=$(echo "$changed" | xargs git diff HEAD -- | git hash-object --stdin)
 [ "$diff_id" = "$(cat "$last_reminded" 2>/dev/null)" ] && exit 0
 echo "$diff_id" > "$last_reminded"
 
-reminder="Tests passed. Apply the mutation-testing skill to verify test quality for these changed source files:
+reminder="Once the tests pass, apply the mutation-testing skill to verify test quality for these changed source files:
 $changed"
 
 if echo "$changed" | grep -q '\.php$'; then
