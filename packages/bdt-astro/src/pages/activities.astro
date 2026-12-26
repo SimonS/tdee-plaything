@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import siteData from "../data/siteData";
-import { ActivityEntry } from "@components/media/activity-entry";
+import Activities from "@components/media/activities";
 
 const { activities } = await siteData();
 const recent = [...activities].reverse().slice(0, 10);
@@ -16,7 +16,7 @@ const recent = [...activities].reverse().slice(0, 10);
         href="https://www.strava.com/athletes/2764169">Strava</a
       >.
     </p>
-    {recent.map((activity) => <ActivityEntry activity={activity} />)}
+    <Activities activities={recent} withHero />
     <p>
       See my <a href="/activities/page/1">full activities stream</a> for the complete list.
     </p>

@@ -1,27 +1,22 @@
 // Algorithm: https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm
-import type { LatLng } from "./decodePolyline";
+import { distance, type Point } from "./point";
 
-const perpendicularDistance = (
-  point: LatLng,
-  start: LatLng,
-  end: LatLng,
+const distanceFromSegment = (
+  [x, y]: Point,
+  start: Point,
+  end: Point,
 ): number => {
-  const [lat, lng] = point;
-  const [lat1, lng1] = start;
-  const [lat2, lng2] = end;
-  const dx = lat2 - lat1;
-  const dy = lng2 - lng1;
-  if (dx === 0 && dy === 0) {
-    return Math.sqrt((lat - lat1) ** 2 + (lng - lng1) ** 2);
-  }
-  const t = ((lat - lat1) * dx + (lng - lng1) * dy) / (dx * dx + dy * dy);
-  return Math.sqrt((lat - (lat1 + t * dx)) ** 2 + (lng - (lng1 + t * dy)) ** 2);
+  const [x0, y0] = start;
+  const [dx, dy] = [end[0] - x0, end[1] - y0];
+  const along = ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy) || 0;
+  const t = Math.max(0, Math.min(1, along));
+  return distance([x, y], [x0 + t * dx, y0 + t * dy]);
 };
 
 export const ramerDouglasPeucker = (
-  points: LatLng[],
+  points: Point[],
   epsilon: number,
-): LatLng[] => {
+): Point[] => {
   // Stryker disable next-line EqualityOperator: two points come back as an equal copy
   if (points.length <= 2) return points;
   const start = points[0]!;
@@ -30,7 +25,7 @@ export const ramerDouglasPeucker = (
   let maxIndex = 0;
   // Stryker disable next-line EqualityOperator: the end point's distance from its own segment is rounding error
   for (let i = 1; i < points.length - 1; i++) {
-    const dist = perpendicularDistance(points[i]!, start, end);
+    const dist = distanceFromSegment(points[i]!, start, end);
     if (dist > maxDist) {
       maxDist = dist;
       maxIndex = i;

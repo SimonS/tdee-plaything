@@ -1,0 +1,93 @@
+.block {
+  flex: none;
+  padding: var(--sketch-padding);
+}
+
+.block,
+.block * {
+  background-color: var(--spot-activities);
+}
+
+.block svg {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.large {
+  --sketch-padding: 40px;
+  --thick: 4.5px;
+  --thin: 1.4px;
+  --start: 6.5px;
+
+  aspect-ratio: 6 / 5;
+  width: 100%;
+}
+
+.thumbnail {
+  --sketch-padding: 18px;
+  --thick: 7px;
+  --thin: 2px;
+  --start: 8px;
+
+  aspect-ratio: 1;
+  width: 168px;
+}
+
+.thick,
+.thin {
+  fill: none;
+  stroke: var(--spot-activities-on);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thick {
+  stroke-dasharray: 70 5 34 3 120 6 18 4 90 3;
+  stroke-width: var(--thick);
+}
+
+.thin {
+  stroke-dasharray: 20 9 60 14 30 7 110 12;
+  stroke-width: var(--thin);
+  transform: translate(3.8px, 2.8px);
+}
+
+.blot {
+  fill: var(--spot-activities-on);
+  r: calc(var(--start) * 0.8);
+}
+
+.blot:first-of-type {
+  r: var(--start);
+}
+
+.blot:last-of-type:not(:first-of-type) {
+  r: calc(var(--start) * 0.65);
+}
+
+.thumbnail .blot:not(:first-of-type) {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .large {
+    --sketch-padding: 24px;
+    --thick: 5.5px;
+    --thin: 1.8px;
+    --start: 7.5px;
+  }
+
+  .thumbnail {
+    --sketch-padding: 12px;
+    --thick: 10px;
+    --start: 12px;
+
+    width: 104px;
+  }
+
+  .thumbnail .thin {
+    display: none;
+  }
+}
