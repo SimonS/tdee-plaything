@@ -1,156 +1,91 @@
 import { render, screen } from "@testing-library/react";
-import { ActivityEntry } from "./activity-entry";
+import { ActivityEntry, ActivityHero } from "./activity-entry";
 
-const baseActivity = {
-  title: "Test Activity",
+const activity = {
+  title: "Lunch Run",
   activityType: "Run",
   startDateLocalIso: "2024-05-05T10:00:00",
 };
+const measured = { ...activity, distanceMeters: 5000, movingTimeSeconds: 1500 };
+const mapSummaryPolyline = "_p~iF~ps|U_ulLnnqC_mqNvxq`@";
 
-describe("ActivityEntry distance display", () => {
-  it("formats 1000 metres as 1.00 km", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, distanceMeters: 1000 }} />,
+describe.each([
+  ["ActivityHero", ActivityHero],
+  ["ActivityEntry", ActivityEntry],
+])("%s", (_, Component) => {
+  it("shows the title, and the type and date as credits", () => {
+    render(<Component activity={activity} />);
+
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "Lunch Run",
     );
-    expect(container).toHaveTextContent("1.00 km");
-  });
-
-  it("formats 500 metres as 0.50 km", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, distanceMeters: 500 }} />,
-    );
-    expect(container).toHaveTextContent("0.50 km");
-  });
-
-  it("formats 12345 metres as 12.35 km", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, distanceMeters: 12345 }} />,
-    );
-    expect(container).toHaveTextContent("12.35 km");
-  });
-
-  it("leaves the distance out of the credits when distanceMeters is not provided", () => {
-    render(<ActivityEntry activity={baseActivity} />);
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Run · Sun 5 May 2024$/,
     );
   });
+
+  it("links to the activity on Strava", () => {
+    render(<Component activity={{ ...activity, sourceId: "123" }} />);
+
+    expect(
+      screen.getByRole("link", { name: "View on Strava" }),
+    ).toHaveAttribute("href", "https://www.strava.com/activities/123");
+  });
+
+  it("has no link without a Strava ID", () => {
+    render(<Component activity={activity} />);
+
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it.each([undefined, ""])("has no route block for a route of %j", (route) => {
+    const { container } = render(
+      <Component activity={{ ...activity, mapSummaryPolyline: route }} />,
+    );
+
+    expect(container.querySelector("svg")).toBeNull();
+    expect(container.querySelector("article")!.children).toHaveLength(1);
+  });
 });
 
-describe("ActivityEntry time display", () => {
-  it("formats 65 seconds as 1:05", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, movingTimeSeconds: 65 }} />,
-    );
-    expect(container).toHaveTextContent("1:05");
+describe("ActivityHero", () => {
+  it("names the route after the activity", () => {
+    render(<ActivityHero activity={{ ...activity, mapSummaryPolyline }} />);
+
+    expect(
+      screen.getByRole("img", { name: "Route of Lunch Run" }),
+    ).toBeInTheDocument();
   });
 
-  it("formats 59 seconds as 0:59 with zero-padded seconds", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, movingTimeSeconds: 59 }} />,
+  it("shows the distance, time and pace under their names", () => {
+    render(<ActivityHero activity={measured} />);
+
+    const values = ["Distance", "Time", "Pace"].map(
+      (name) => screen.getByText(name).nextElementSibling!.textContent,
     );
-    expect(container).toHaveTextContent("0:59");
+    expect(values).toEqual(["5.00 km", "25:00", "5:00 /km"]);
   });
 
-  it("formats 3661 seconds as 1:01:01 with hours", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, movingTimeSeconds: 3661 }} />,
-    );
-    expect(container).toHaveTextContent("1:01:01");
-  });
+  it("has no list of figures when there are none", () => {
+    const { container } = render(<ActivityHero activity={activity} />);
 
-  it("formats 3600 seconds as 1:00:00 exactly one hour", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, movingTimeSeconds: 3600 }} />,
-    );
-    expect(container).toHaveTextContent("1:00:00");
-  });
-
-  it("puts the type, date, distance and time in one credits line", () => {
-    const { container } = render(
-      <ActivityEntry
-        activity={{
-          ...baseActivity,
-          distanceMeters: 5000,
-          movingTimeSeconds: 1500,
-        }}
-      />,
-    );
-    expect(screen.getByRole("paragraph")).toHaveTextContent(
-      /^Run · Sun 5 May 2024 · 5.00 km · 25:00$/,
-    );
     expect(container.querySelector("dl")).toBeNull();
   });
 });
 
-describe("ActivityEntry Strava link", () => {
-  it("renders a link to the Strava activity page when sourceId is provided", () => {
+describe("ActivityEntry", () => {
+  it("draws the route as decoration", () => {
     const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, sourceId: "18456924412" }} />,
+      <ActivityEntry activity={{ ...activity, mapSummaryPolyline }} />,
     );
-    const link = container.querySelector(
-      'a[href="https://www.strava.com/activities/18456924412"]',
-    );
-    expect(link).not.toBeNull();
+
+    expect(container.querySelector("svg path")).not.toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
-  it("link text reads 'View on Strava'", () => {
-    const { getByRole } = render(
-      <ActivityEntry activity={{ ...baseActivity, sourceId: "18456924412" }} />,
-    );
-    const link = getByRole("link", { name: "View on Strava" });
-    expect(link).toBeTruthy();
-  });
+  it("sums the distance and time up in one line", () => {
+    render(<ActivityEntry activity={measured} />);
 
-  it("does not render a Strava link when sourceId is absent", () => {
-    const { container } = render(<ActivityEntry activity={baseActivity} />);
-    const link = container.querySelector(
-      'a[href^="https://www.strava.com/activities/"]',
-    );
-    expect(link).toBeNull();
-  });
-});
-
-describe("ActivityEntry route preview", () => {
-  it("renders an SVG when mapSummaryPolyline is provided", () => {
-    const { container } = render(
-      <ActivityEntry
-        activity={{
-          ...baseActivity,
-          mapSummaryPolyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@",
-        }}
-      />,
-    );
-    expect(container.querySelector("svg")).not.toBeNull();
-  });
-
-  it("passes the encoded polyline to the SVG route preview", () => {
-    const { container } = render(
-      <ActivityEntry
-        activity={{
-          ...baseActivity,
-          mapSummaryPolyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@",
-        }}
-      />,
-    );
-    const polylineEl = container.querySelector("svg polyline");
-    expect(polylineEl).not.toBeNull();
-    // The points attribute must contain multiple coordinate pairs derived from
-    // the decoded polyline — an empty or wrong string would produce "" or a
-    // single degenerate point instead of space-separated pairs.
-    const points = polylineEl?.getAttribute("points") ?? "";
-    expect(points.split(" ").length).toBeGreaterThan(1);
-  });
-
-  it("renders no SVG when mapSummaryPolyline is absent", () => {
-    const { container } = render(<ActivityEntry activity={baseActivity} />);
-    expect(container.querySelector("svg")).toBeNull();
-  });
-
-  it("renders no SVG when mapSummaryPolyline is an empty string", () => {
-    const { container } = render(
-      <ActivityEntry activity={{ ...baseActivity, mapSummaryPolyline: "" }} />,
-    );
-    expect(container.querySelector("svg")).toBeNull();
+    expect(screen.getByText("5.00 km · 25:00")).toBeInTheDocument();
   });
 });

@@ -2,62 +2,91 @@ import type { JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import type { Activity } from "@tdee/types/src/bdt";
-import { RoutePreview } from "./RoutePreview";
+import { credits } from "../typography/credits.module.css";
+import { activityFigures } from "./activity-figures";
+import * as styles from "./activity-entry.module.css";
+import { RouteSketch } from "./route-sketch";
 
 interface ActivityProps {
   activity: Activity;
 }
 
-const formatDistance = (metres: number): string =>
-  `${(metres / 1000).toFixed(2)} km`;
+const ActivityCredits = ({ activity }: ActivityProps): JSX.Element => (
+  <Credits
+    spot="activities"
+    items={[activity.activityType, dateCredit(activity.startDateLocalIso)]}
+  />
+);
 
-const formatDuration = (seconds: number): string => {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  return h > 0
-    ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
-    : `${m}:${String(s).padStart(2, "0")}`;
+const StravaLink = ({ activity }: ActivityProps): JSX.Element | null =>
+  activity.sourceId ? (
+    <a href={`https://www.strava.com/activities/${activity.sourceId}`}>
+      View on Strava
+    </a>
+  ) : null;
+
+export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
+  const figures = activityFigures(activity);
+  return (
+    <article className={styles.hero}>
+      {activity.mapSummaryPolyline && (
+        <div className={styles.heroRoute}>
+          <RouteSketch
+            encodedPolyline={activity.mapSummaryPolyline}
+            name={`Route of ${activity.title}`}
+          />
+        </div>
+      )}
+      <div
+        // Stryker disable next-line StringLiteral: visual only
+        className={`h-entry ${styles.heroText}`}
+      >
+        <div className={styles.text}>
+          <ActivityCredits activity={activity} />
+          <h2 className={styles.heroTitle}>{activity.title}</h2>
+        </div>
+        {figures.length > 0 && (
+          <dl className={styles.figures}>
+            {figures.map(({ name, value, unit }) => (
+              <div key={name}>
+                <dt className={credits}>{name}</dt>
+                <dd>
+                  {value}
+                  {unit && <span className={styles.unit}> {unit}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <StravaLink activity={activity} />
+      </div>
+    </article>
+  );
 };
 
 export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
+  const figures = activityFigures(activity).filter(
+    ({ name }) => name !== "Pace",
+  );
   return (
-    <article className="sidebar right">
-      <div>
-        <div>
-          <div className="h-entry stack compressed">
-            <header>
-              <h2>{activity.title}</h2>
-            </header>
-            <Credits
-              items={[
-                activity.activityType,
-                dateCredit(activity.startDateLocalIso),
-                activity.distanceMeters
-                  ? formatDistance(activity.distanceMeters)
-                  : undefined,
-                activity.movingTimeSeconds
-                  ? formatDuration(activity.movingTimeSeconds)
-                  : undefined,
-              ]}
-            />
-            {activity.sourceId && (
-              <a
-                href={`https://www.strava.com/activities/${activity.sourceId}`}
-              >
-                View on Strava
-              </a>
-            )}
-          </div>
-        </div>
-        <div
-          // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
-          style={{ maxWidth: "154px" }}
-        >
-          {activity.mapSummaryPolyline ? (
-            <RoutePreview encodedPolyline={activity.mapSummaryPolyline} />
-          ) : null}
-        </div>
+    <article className={styles.entry}>
+      {activity.mapSummaryPolyline && (
+        <RouteSketch encodedPolyline={activity.mapSummaryPolyline} />
+      )}
+      <div
+        // Stryker disable next-line StringLiteral: visual only
+        className={`h-entry ${styles.text}`}
+      >
+        <ActivityCredits activity={activity} />
+        <h2 className={styles.title}>{activity.title}</h2>
+        {figures.length > 0 && (
+          <p className={styles.summary}>
+            {figures
+              .map(({ value, unit }) => (unit ? `${value} ${unit}` : value))
+              .join(" · ")}
+          </p>
+        )}
+        <StravaLink activity={activity} />
       </div>
     </article>
   );
