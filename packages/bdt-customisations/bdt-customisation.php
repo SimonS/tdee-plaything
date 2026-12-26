@@ -13,6 +13,7 @@
 require_once dirname(__FILE__) . '/lib/register-films.php';
 require_once dirname(__FILE__) . '/lib/register-exercises.php';
 require_once dirname(__FILE__) . '/lib/register-weighins.php';
+require_once dirname(__FILE__) . '/lib/held-weighins.php';
 require_once dirname(__FILE__) . '/lib/private-podcasts.php';
 require_once dirname(__FILE__) . '/lib/register-podcasts.php';
 

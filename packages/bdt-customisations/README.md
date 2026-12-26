@@ -35,6 +35,10 @@ An example film query might look like:
 
 A listen is private when its feed is listed under Settings > Reading > Private podcast feeds, or when its feed URL or title looks like a subscriber's own (`bdt_is_private_podcast` has the rules). GraphQL's `isPrivate` and REST's `is_private` say so. GraphQL gives everyone a private listen's feed name and none of its links. So does REST, except to users who can edit the listen, who get what's stored.
 
+## Held weigh-ins
+
+A weigh-in created over REST is held as a draft when its weight or body fat is far from the median of the most recent published weigh-ins, and the site's admin gets an email with a link to publish or delete it. The limits are the constants in `lib/held-weighins.php`. Until there are enough published weigh-ins to compare with, none is held.
+
 ## Building
 
 To build, run `pnpm build`. And then upload to WP blog manually.
