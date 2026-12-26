@@ -31,6 +31,16 @@ An example film query might look like:
 }
 ```
 
+## Podcast feed names and artwork
+
+A listen's feed name and artwork come from its feed when the listen arrives. If the feed can't be fetched or has no title, each comes from the most recent listen to the same feed that has one.
+
+To fill in the listens still without a name, run this with WP-CLI. It returns the IDs it filled in and the IDs it couldn't. `bdt_fill_in_feed_details(1)` stops after the most recent one.
+
+```
+wp eval 'echo wp_json_encode(bdt_fill_in_feed_details()), PHP_EOL;'
+```
+
 ## Private podcast feeds
 
 A listen is private when its feed is listed under Settings > Reading > Private podcast feeds, or when its feed URL or title looks like a subscriber's own (`bdt_is_private_podcast` has the rules). GraphQL's `isPrivate` and REST's `is_private` say so. GraphQL gives everyone a private listen's feed name and none of its links. So does REST, except to users who can edit the listen, who get what's stored.

@@ -110,21 +110,95 @@ function bdt_redact_feed_url($message, $feed_url)
     return str_ireplace((string) wp_parse_url($feed_url, PHP_URL_HOST), '[feed host]', $without_urls);
 }
 
-function new_podcast($post, $request, $update)
+function bdt_feed_details_from_feed($post_id, $feed_url)
 {
-    $feed_url = get_post_meta($post->ID, 'feed_url', true);
     $feed = bdt_fetch_feed_without_notices($feed_url);
 
     if (is_wp_error($feed)) {
-        error_log("bdt_podcast {$post->ID}: could not fetch its feed: " . bdt_redact_feed_url($feed->get_error_message(), $feed_url));
-        return;
+        error_log("bdt_podcast {$post_id}: could not fetch its feed: " . bdt_redact_feed_url($feed->get_error_message(), $feed_url));
+        return array();
     }
 
-    add_post_meta($post->ID, "feed_title", $feed->get_title());
-    add_post_meta($post->ID, "feed_image", preg_replace("/^http:/i", "https:", $feed->get_image_url()));
+    return array(
+        'feed_title' => $feed->get_title(),
+        'feed_image' => preg_replace("/^http:/i", "https:", $feed->get_image_url()),
+    );
+}
+
+function bdt_listens_latest_first($meta_query = [])
+{
+    return (new WP_Query([
+        'post_type' => 'bdt_podcast',
+        'fields' => 'ids',
+        'posts_per_page' => -1,
+        'meta_key' => 'listen_date',
+        'orderby' => 'meta_value',
+        'meta_query' => $meta_query,
+    ]))->posts;
+}
+
+function bdt_latest_feed_detail($feed_url, $meta_key)
+{
+    $listens = bdt_listens_latest_first([
+        ['key' => 'feed_url', 'value' => $feed_url],
+        ['key' => $meta_key, 'value' => '', 'compare' => '!='],
+    ]);
+
+    return $listens ? get_post_meta($listens[0], $meta_key, true) : '';
+}
+
+function bdt_feed_details_from_listens($feed_url)
+{
+    $feed_title = bdt_latest_feed_detail($feed_url, 'feed_title');
+
+    if (!$feed_title) {
+        return array();
+    }
+
+    return array(
+        'feed_title' => $feed_title,
+        'feed_image' => bdt_latest_feed_detail($feed_url, 'feed_image'),
+    );
+}
+
+function bdt_save_missing_feed_details($post_id, $details)
+{
+    foreach (array_filter($details) as $meta_key => $value) {
+        if (!get_post_meta($post_id, $meta_key, true)) {
+            update_post_meta($post_id, $meta_key, $value);
+        }
+    }
+}
+
+function new_podcast($post, $request, $update)
+{
+    $feed_url = get_post_meta($post->ID, 'feed_url', true);
+    $details = bdt_feed_details_from_feed($post->ID, $feed_url);
+
+    if (empty($details['feed_title'])) {
+        $details = bdt_feed_details_from_listens($feed_url) ?: $details;
+    }
+
+    bdt_save_missing_feed_details($post->ID, $details);
 }
 
 add_action('rest_after_insert_bdt_podcast', 'new_podcast', 10, 3);
+
+function bdt_fill_in_feed_details($limit = null)
+{
+    $is_unnamed = fn($post_id) => !get_post_meta($post_id, 'feed_title', true);
+    $result = array('filled' => array(), 'unfilled' => array());
+
+    foreach (array_slice(array_filter(bdt_listens_latest_first(), $is_unnamed), 0, $limit) as $post_id) {
+        $feed_url = get_post_meta($post_id, 'feed_url', true);
+        $details = bdt_feed_details_from_listens($feed_url) ?: bdt_feed_details_from_feed($post_id, $feed_url);
+
+        bdt_save_missing_feed_details($post_id, $details);
+        $result[$is_unnamed($post_id) ? 'unfilled' : 'filled'][] = $post_id;
+    }
+
+    return $result;
+}
 
 add_filter('manage_bdt_podcast_posts_columns', 'bdt_podcast_filter_posts_columns');
 
