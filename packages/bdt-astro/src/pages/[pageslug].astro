@@ -16,7 +16,7 @@ const {title, content} = await getPage(id);
 
 ---
 
-<BaseLayout>
+<BaseLayout title={title}>
     <style slot="head_after" lang="scss" is:global>
         @use '../style/content.scss';
     </style>

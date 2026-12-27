@@ -1,8 +1,6 @@
 ---
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Masthead from "@components/masthead/masthead";
+import ListLayout from "../../../layouts/ListLayout.astro";
 import { FilmEntry } from "@components/media/film-entry";
-import Pagination from "@components/pagination/pagination.tsx";
 import siteData from "../../../data/siteData";
 import { summariseFilm } from "@data-wranglers/summaries";
 import { grid } from "@components/media/media-entry.module.css";
@@ -16,21 +14,8 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<BaseLayout>
-  <Masthead title={`Films: Page ${page.currentPage}`} />
-  <div class="stack listing">
-    <div class={grid}>
-      {page.data.map((film) => <FilmEntry film={summariseFilm(film)} />)}
-    </div>
-
-    <Pagination
-      tag={`a`}
-      pageNumber={parseInt(page.currentPage, 10)}
-      urlRoot={`/films/page`}
-      pageInfo={{
-        hasNextPage: page.url.next ? true : false,
-        hasPreviousPage: page.url.prev ? true : false,
-      }}
-    />
+<ListLayout name="Films" urlRoot="/films/page" page={page}>
+  <div class={grid}>
+    {page.data.map((film) => <FilmEntry film={summariseFilm(film)} />)}
   </div>
-</BaseLayout>
+</ListLayout>

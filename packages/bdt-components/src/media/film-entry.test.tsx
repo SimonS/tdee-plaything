@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { FilmEntry } from "./film-entry";
 import type { FilmSummary } from "@tdee/types/src/bdt";
+import { colours } from "../tokens/tokens";
+import "../tokens/tokens.css";
 
 const film: FilmSummary = {
   watchedDate: "2024-01-15",
@@ -63,15 +65,14 @@ describe("FilmEntry", () => {
     expect(within(heading).getByText("2024")).not.toBe(heading);
   });
 
-  it("credits when it was watched, without the rating", () => {
+  it("credits when it was watched, with the films square", () => {
     render(<FilmEntry film={film} />);
+    const line = screen.getByRole("paragraph");
 
-    expect(screen.getByRole("paragraph")).toHaveTextContent(
-      /^Watched · Mon 15 Jan 2024$/,
-    );
-    expect(screen.getByRole("paragraph").firstElementChild?.tagName).toBe(
-      "TIME",
-    );
+    expect(line).toHaveTextContent(/^Watched · Mon 15 Jan 2024$/);
+    expect(line.querySelector("[aria-hidden=true]")).toHaveStyle({
+      backgroundColor: colours.spotFilms,
+    });
   });
 
   it("shows the rating as squares", () => {

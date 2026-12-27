@@ -1,4 +1,5 @@
 ---
+import LifelogIntro from "../components/LifelogIntro.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { LifelogDays } from "@components/media/lifelog-days";
@@ -13,15 +14,7 @@ const data = lifelog.slice(0, 10);
 <BaseLayout title="LifeLog">
   <Masthead title="LifeLog!" />
   <div class="stack listing">
-    <div class="content">
-      <p>
-        This is an aggregation of everything I log on this site. Like my own
-        personal <a href="https://en.wikipedia.org/wiki/FriendFeed"
-          >FriendFeed</a
-        >. It's ugly as sin, but a mid-step to something that's hopefully a bit
-        more interesting, as well as a scaffold to build upon.
-      </p>
-    </div>
+    <LifelogIntro />
 
     <LifelogDays days={byDay(data)} />
 

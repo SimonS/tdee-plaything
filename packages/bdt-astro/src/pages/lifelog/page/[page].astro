@@ -1,8 +1,7 @@
 ---
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Masthead from "@components/masthead/masthead";
+import LifelogIntro from "../../../components/LifelogIntro.astro";
+import ListLayout from "../../../layouts/ListLayout.astro";
 import { LifelogDays } from "@components/media/lifelog-days";
-import Pagination from "@components/pagination/pagination.tsx";
 
 import { byDay } from "@data-wranglers/lifelog.ts";
 import siteData from "../../../data/siteData";
@@ -16,29 +15,8 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<BaseLayout title="LifeLog">
-  <Masthead title={`LifeLog: Page ${page.currentPage}`} />
-  <div class="stack listing">
-    <div class="content">
-      <p>
-        This is an aggregation of everything I log on this site. Like my own
-        personal <a href="https://en.wikipedia.org/wiki/FriendFeed"
-          >FriendFeed</a
-        >. It's ugly as sin, but a mid-step to something that's hopefully a bit
-        more interesting, as well as a scaffold to build upon.
-      </p>
-    </div>
+<ListLayout name="LifeLog" urlRoot="/lifelog/page" page={page}>
+  <LifelogIntro />
 
-    <LifelogDays days={byDay(page.data)} />
-
-    <Pagination
-      tag={`a`}
-      pageNumber={parseInt(page.currentPage, 10)}
-      urlRoot={`/lifelog/page`}
-      pageInfo={{
-        hasNextPage: page.url.next ? true : false,
-        hasPreviousPage: page.url.prev ? true : false,
-      }}
-    />
-  </div>
-</BaseLayout>
+  <LifelogDays days={byDay(page.data)} />
+</ListLayout>

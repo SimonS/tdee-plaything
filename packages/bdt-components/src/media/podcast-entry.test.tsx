@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { PodcastEntry } from "./podcast-entry";
 import type { PodcastSummary } from "@tdee/types/src/bdt";
+import { colours } from "../tokens/tokens";
+import "../tokens/tokens.css";
 
 const podcast: PodcastSummary = {
   listenDate: "2024-01-15T00:00:00",
@@ -107,13 +109,15 @@ describe("PodcastEntry", () => {
     },
   );
 
-  it("credits when it was heard, without a square", () => {
+  it("credits when it was heard, with the podcasts square", () => {
     render(<PodcastEntry podcast={podcast} />);
     const line = screen.getByRole("paragraph");
 
     expect(line).toHaveTextContent(
       /^Listened · Mon 15 Jan 2024 · Test Podcast$/,
     );
-    expect(line.firstElementChild?.tagName).toBe("TIME");
+    expect(line.querySelector("[aria-hidden=true]")).toHaveStyle({
+      backgroundColor: colours.spotPodcasts,
+    });
   });
 });

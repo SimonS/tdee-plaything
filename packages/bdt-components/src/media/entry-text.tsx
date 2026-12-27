@@ -33,7 +33,7 @@ export const EntryText = ({
     >
       <Title className={titleStyle}>{title}</Title>
       <Credits
-        spot={underDay ? spot : undefined}
+        spot={spot}
         items={[type, !underDay && dateCredit(date), ...credits]}
       />
       {children}
