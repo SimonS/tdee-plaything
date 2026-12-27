@@ -3,6 +3,7 @@ import { formatDateRange } from "../dates/format-date";
 import type { ReadableAtom } from "nanostores";
 import { useStore } from "@nanostores/react";
 import type { DayEntries } from "../stores/day-entries";
+import { heading } from "./day-selection.module.css";
 import { grid } from "./media-entry.module.css";
 
 interface DaySelectionProps<T> {
@@ -46,8 +47,10 @@ export function DaySelection<T>(props: DaySelectionProps<T>): JSX.Element {
   if (!selected) return <p>{props.prompt}</p>;
 
   return (
-    <div ref={view} className="stack selected-media">
-      <h2>{formatDateRange(selected, until ?? selected)}</h2>
+    <div ref={view} className="stack">
+      <h2 className={heading}>
+        {formatDateRange(selected, until ?? selected)}
+      </h2>
       <EntriesForDay {...props} />
     </div>
   );

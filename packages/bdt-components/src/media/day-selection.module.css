@@ -1,0 +1,4 @@
+.heading {
+  border-bottom: 2px var(--ink) solid;
+  padding-bottom: var(--s0);
+}
