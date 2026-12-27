@@ -120,4 +120,13 @@ describe("PodcastEntry", () => {
       backgroundColor: colours.spotPodcasts,
     });
   });
+
+  it("gives missing artwork the shape of the artwork", () => {
+    render(<PodcastEntry podcast={{ ...podcast, feedImage: "" }} />);
+
+    expect(screen.getByRole("img")).toHaveStyle({
+      width: "112px",
+      aspectRatio: "1",
+    });
+  });
 });
