@@ -36,8 +36,10 @@ export const Pagination = ({
           </PageLink>
         </div>
       )}
-      {/* Stryker disable next-line StringLiteral: visual only */}
-      <p className={`${credits} ${styles.position}`}>
+      <p
+        // Stryker disable next-line StringLiteral: visual only
+        className={`${credits} ${styles.position}`}
+      >
         {page} of {lastPage}
       </p>
       {page < lastPage && (

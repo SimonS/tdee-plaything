@@ -194,3 +194,11 @@ it("moves week by week in a folded year", async () => {
   await user.keyboard("{ArrowUp}");
   expect(week("Week 2: 0 listens")).toHaveFocus();
 });
+
+it("gives a past year a target a thumb can hit", () => {
+  renderHeatmap();
+
+  expect(screen.getByRole("button", { name: /^2025/ })).toHaveStyle({
+    minHeight: "44px",
+  });
+});
