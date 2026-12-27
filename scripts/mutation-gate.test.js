@@ -2,14 +2,14 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { gitRepo } from "./test-support/git-repo.js";
 
 const gate = join(import.meta.dirname, "mutation-gate.sh");
 const noCommit = "0".repeat(40);
@@ -17,18 +17,8 @@ const noCommit = "0".repeat(40);
 let root;
 let repo;
 let mutated;
-
-const git = (...args) =>
-  execFileSync(
-    "git",
-    ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args],
-    { cwd: repo, encoding: "utf8" },
-  ).trim();
-
-const write = (path, content = "changed\n") => {
-  mkdirSync(join(repo, dirname(path)), { recursive: true });
-  writeFileSync(join(repo, path), content);
-};
+let git;
+let write;
 
 const commit = (...paths) => {
   paths.forEach((path) => write(path));
@@ -74,7 +64,7 @@ beforeEach(() => {
     "master",
     join(root, "origin.git"),
   ]);
-  mkdirSync(repo);
+  ({ git, write } = gitRepo(repo));
   git("init", "-q", "-b", "master");
   git("remote", "add", "origin", join(root, "origin.git"));
   [
@@ -100,6 +90,8 @@ describe("mutation-gate.sh", () => {
       "packages/bdt-components/src/masthead/masthead.tsx",
       "packages/bdt-components/src/masthead/masthead.test.tsx",
       "packages/bdt-components/src/masthead/masthead.stories.tsx",
+      "packages/wp-fetcher/src/getPosts.spec.ts",
+      "packages/wp-fetcher/src/getPosts.integration.ts",
       "packages/bdt-components/src/test-support/vitest-setup.ts",
       "packages/bdt-components/src/media/films.module.css.d.ts",
       "packages/bdt-cdk/bin/app.ts",
@@ -114,10 +106,32 @@ describe("mutation-gate.sh", () => {
     );
   });
 
-  it("lets a push through without mutating when only script tests and shell scripts changed", () => {
-    commit("scripts/netlify-ignore.test.js", "scripts/mutation-gate.sh");
+  it("names a file with brackets by a pattern Stryker matches", () => {
+    commit("packages/bdt-astro/src/pages/films/day/[day].json.ts");
+
+    push();
+
+    expect(mutatedFiles()).toBe(
+      "packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    );
+  });
+
+  it.each([
+    [["scripts/netlify-ignore.test.js", "scripts/mutation-gate.sh"]],
+    [["packages/bdt-components/src/masthead/masthead.test.tsx"]],
+    [["packages/types/src/bdt.ts"]],
+  ])("lets a push that changes only %j through without mutating", (paths) => {
+    commit(...paths);
 
     expect(push().status).toBe(0);
+    expect(mutatedFiles()).toBeUndefined();
+  });
+
+  it("fails the push when git can't list the changed files", () => {
+    commit("packages/wp-fetcher/src/getPosts.ts");
+    git("config", "diff.orderFile", "missing-order-file");
+
+    expect(push().status).not.toBe(0);
     expect(mutatedFiles()).toBeUndefined();
   });
 
@@ -128,13 +142,6 @@ describe("mutation-gate.sh", () => {
     push();
 
     expect(mutatedFiles()).toBe("packages/wp-fetcher/src/getPosts.ts");
-  });
-
-  it("lets the push through without mutating when no source file changed", () => {
-    commit("packages/bdt-components/src/masthead/masthead.test.tsx");
-
-    expect(push().status).toBe(0);
-    expect(mutatedFiles()).toBeUndefined();
   });
 
   it("fails the push when the mutation run fails", () => {
@@ -155,6 +162,14 @@ describe("mutation-gate.sh", () => {
     expect(mutatedFiles()).toBeUndefined();
   });
 
+  it("lets through a commit that isn't the checked-out one when it changes no source file", () => {
+    commit("README.md");
+    const pushed = git("rev-parse", "HEAD");
+    git("switch", "-q", "master");
+
+    expect(push({ sha: pushed }).status).toBe(0);
+  });
+
   it("refuses when a file to mutate has uncommitted changes, without mutating", () => {
     commit("packages/wp-fetcher/src/getPosts.ts");
     write("packages/wp-fetcher/src/getPosts.ts", "uncommitted\n");
@@ -164,6 +179,22 @@ describe("mutation-gate.sh", () => {
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("uncommitted");
     expect(mutatedFiles()).toBeUndefined();
+  });
+
+  it("mutates once for two branches at the same commit", () => {
+    commit(
+      "packages/wp-fetcher/src/getPosts.ts",
+      "packages/bdt-cdk/lib/stack.ts",
+    );
+    const sha = git("rev-parse", "HEAD");
+
+    push({
+      remoteRef: `refs/heads/feature ${noCommit}\nrefs/heads/copy ${sha} refs/heads/copy`,
+    });
+
+    expect(mutatedFiles()).toBe(
+      "packages/bdt-cdk/lib/stack.ts,packages/wp-fetcher/src/getPosts.ts",
+    );
   });
 
   it("mutates a push that names HEAD as its local ref", () => {
@@ -199,13 +230,6 @@ describe("mutation-gate.sh", () => {
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("git fetch origin");
-    expect(mutatedFiles()).toBeUndefined();
-  });
-
-  it("lets a push through without mutating when only shared types changed", () => {
-    commit("packages/types/src/bdt.ts");
-
-    expect(push().status).toBe(0);
     expect(mutatedFiles()).toBeUndefined();
   });
 

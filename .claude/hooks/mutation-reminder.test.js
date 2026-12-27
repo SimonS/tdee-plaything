@@ -1,23 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { gitRepo } from "../../scripts/test-support/git-repo.js";
 
 const hook = join(import.meta.dirname, "mutation-reminder.sh");
 
 let repo;
-
-const git = (...args) =>
-  execFileSync(
-    "git",
-    ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args],
-    { cwd: repo },
-  );
-
-const write = (path, content) => {
-  mkdirSync(join(repo, dirname(path)), { recursive: true });
-  writeFileSync(join(repo, path), content);
-};
+let git;
+let write;
 
 const seededFiles = [
   "packages/bdt-cdk/lambda/limits.ts",
@@ -28,6 +19,9 @@ const seededFiles = [
   "packages/bdt-components/src/dates/published-date.tsx",
   "packages/bdt-components/src/test-support/vitest-setup.ts",
   "packages/bdt-components/src/media/films.module.css.d.ts",
+  "packages/bdt-components/src/media/films.stories.tsx",
+  "packages/types/src/bdt.ts",
+  "packages/bdt-cdk/bin/app.ts",
   "packages/bdt-astro/src/pages/films/day/[day].json.ts",
   "scripts/netlify-ignore.js",
   "scripts/netlify-ignore.test.js",
@@ -65,6 +59,7 @@ const mutateCommandFrom = (output) =>
 
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), "mutation-reminder-"));
+  ({ git, write } = gitRepo(repo));
   git("init", "-q");
   seededFiles.forEach((path) => write(path, "original\n"));
   git("add", ".");
@@ -122,12 +117,6 @@ describe("mutation-reminder.sh", () => {
     );
   });
 
-  it("stays silent when only script tests and shell scripts changed", () => {
-    change("scripts/netlify-ignore.test.js", "scripts/mutation-gate.sh");
-
-    expect(runHook("pnpm test")).toBe("");
-  });
-
   it.each(["pnpm test", "pnpm verify", "pnpm vitest run packages/wp-fetcher"])(
     "reminds after %s",
     (command) => {
@@ -181,32 +170,35 @@ describe("mutation-reminder.sh", () => {
     expect(reminderFrom(runHook("pnpm test"))).not.toContain("by hand");
   });
 
-  it("stays silent when only plugin tests changed", () => {
-    change("packages/bdt-customisations/tests/test-films.php");
+  it("names a file with brackets by a pattern Stryker matches", () => {
+    change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
 
-    expect(runHook("bin/test-docker.sh")).toBe("");
+    expect(mutateCommandFrom(runHook("pnpm test"))).toBe(
+      "pnpm mutate --mutate packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    );
   });
 
-  it("leaves out the mutate command when only test support and type declarations changed", () => {
-    change(
-      "packages/bdt-cdk/test/vitest-setup.ts",
-      "packages/bdt-components/src/test-support/vitest-setup.ts",
-      "packages/bdt-components/src/media/films.module.css.d.ts",
-    );
+  it.each([
+    "scripts/netlify-ignore.test.js",
+    "scripts/mutation-gate.sh",
+    "packages/bdt-cdk/test/stack.test.ts",
+    "packages/bdt-cdk/test/vitest-setup.ts",
+    "packages/bdt-components/src/test-support/vitest-setup.ts",
+    "packages/bdt-components/src/media/films.module.css.d.ts",
+    "packages/bdt-components/src/media/films.stories.tsx",
+    "packages/types/src/bdt.ts",
+    "packages/bdt-cdk/bin/app.ts",
+    "packages/bdt-customisations/tests/test-films.php",
+  ])("stays silent when only %s changed", (path) => {
+    change(path);
 
-    expect(reminderFrom(runHook("pnpm test"))).not.toContain("mutate");
+    expect(runHook("pnpm test")).toBe("");
   });
 
   it("stays silent after a command that isn't a test run", () => {
     change("packages/bdt-cdk/lambda/limits.ts");
 
     expect(runHook("pnpm typecheck")).toBe("");
-  });
-
-  it("stays silent when only test files changed", () => {
-    change("packages/bdt-cdk/test/stack.test.ts");
-
-    expect(runHook("pnpm test")).toBe("");
   });
 
   it("leaves deleted source files out of the mutate command", () => {
@@ -232,6 +224,85 @@ describe("mutation-reminder.sh", () => {
     runHook("pnpm test");
 
     expect(runHook("pnpm test")).toBe("");
+  });
+
+  it.each([
+    "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js,packages/wp-fetcher/src/getPosts.ts > mutate.log",
+    'pnpm test; pnpm mutate --mutate "scripts/netlify-ignore.js,packages/wp-fetcher/src/getPosts.ts"',
+    "pnpm test\npnpm mutate --mutate scripts/netlify-ignore.js; pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+  ])("stays silent when %j mutated every changed source file", (command) => {
+    change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
+
+    expect(runHook(command)).toBe("");
+  });
+
+  it("stays silent on later test runs of source files a command mutated", () => {
+    change("scripts/netlify-ignore.js");
+    runHook("pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js");
+
+    expect(runHook("pnpm test")).toBe("");
+  });
+
+  it("names only the changed source files the command didn't mutate", () => {
+    change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
+
+    const output = runHook(
+      "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js",
+    );
+
+    expect(reminderFrom(output)).not.toContain("netlify-ignore.js");
+    expect(mutateCommandFrom(output)).toBe(
+      "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+    );
+  });
+
+  it.each([
+    "pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js:1-9",
+    "cat scripts/netlify-ignore.js; pnpm test; pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+  ])("reminds when %j didn't mutate the whole changed file", (command) => {
+    change("scripts/netlify-ignore.js");
+
+    expect(mutateCommandFrom(runHook(command))).toBe(
+      "pnpm mutate --mutate scripts/netlify-ignore.js",
+    );
+  });
+
+  it("stays silent when the command gave a file with brackets by its pattern", () => {
+    change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
+
+    expect(
+      runHook(
+        "pnpm test; pnpm mutate --mutate 'packages/bdt-astro/src/pages/films/day/?day?.json.ts'",
+      ),
+    ).toBe("");
+  });
+
+  it("reminds when the command gave a file with brackets by its name, which Stryker can't match", () => {
+    change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
+
+    expect(
+      mutateCommandFrom(
+        runHook(
+          "pnpm test; pnpm mutate --mutate 'packages/bdt-astro/src/pages/films/day/[day].json.ts'",
+        ),
+      ),
+    ).toBe(
+      "pnpm mutate --mutate packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    );
+  });
+
+  it("asks only for hand-made mutants of plugin source when the command mutated the rest", () => {
+    change(
+      "packages/bdt-customisations/lib/register-films.php",
+      "scripts/netlify-ignore.js",
+    );
+
+    const reminder = reminderFrom(
+      runHook("pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js"),
+    );
+
+    expect(reminder).toContain("by hand");
+    expect(reminder).not.toContain("netlify-ignore.js");
   });
 
   it("reminds again once a source file it named changes again", () => {
