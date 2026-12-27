@@ -18,6 +18,10 @@ A job with a standard tool (a package manager, an update bot, a platform feature
 
 A check or guardrail is sized to the risk it covers. A guard against an agent's own mistakes matches the forms the agent actually uses, and leftover edge cases are listed as known limits rather than handled.
 
+## Behaviour in tests
+
+A test checks what the code does for whoever uses it: a person on the page, or the code that calls it. It passes after any rewrite that keeps that behaviour, and fails when the behaviour breaks. A test that can't do both is a finding.
+
 ## Production shape in tests
 
 A test exercises what production runs. A mock, mount, environment value or override that exists only in the test is a finding, unless the test also covers the path production takes without it.
