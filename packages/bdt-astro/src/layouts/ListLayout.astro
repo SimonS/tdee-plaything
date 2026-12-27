@@ -20,12 +20,9 @@ const title = `${name}: Page ${page.currentPage}`;
     <slot />
 
     <Pagination
-      pageNumber={page.currentPage}
       urlRoot={urlRoot}
-      pageInfo={{
-        hasNextPage: Boolean(page.url.next),
-        hasPreviousPage: Boolean(page.url.prev),
-      }}
+      page={page.currentPage}
+      lastPage={page.lastPage}
     />
   </div>
 </BaseLayout>

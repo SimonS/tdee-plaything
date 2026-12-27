@@ -1,30 +1,54 @@
-import type { JSX } from "react";
-import * as paginationStyles from "./pagination.module.css";
+import type { JSX, ReactNode } from "react";
+import { touchTarget } from "../interactions/touch-target.module.css";
+import { credits } from "../typography/credits.module.css";
+import * as styles from "./pagination.module.css";
+
+interface PageLinkProps {
+  href: string;
+  children: ReactNode;
+}
+
+const PageLink = ({ href, children }: PageLinkProps): JSX.Element => (
+  <a className={`${credits} ${touchTarget} ${styles.link}`} href={href}>
+    {children}
+  </a>
+);
 
 interface PaginationProps {
-  pageInfo: { hasNextPage?: boolean; hasPreviousPage?: boolean };
-  pageNumber?: number;
   urlRoot: string;
+  page: number;
+  lastPage: number;
 }
 
 export const Pagination = ({
-  pageInfo,
-  pageNumber = 1,
   urlRoot,
-}: PaginationProps): JSX.Element => (
-  <nav className={paginationStyles.pagination}>
-    {pageInfo.hasPreviousPage && (
-      <a href={`${urlRoot}/${pageNumber - 1}`}>&lt; Previous</a>
-    )}
-    {pageInfo.hasNextPage && (
-      <a
-        className={paginationStyles.next}
-        href={`${urlRoot}/${pageNumber + 1}`}
-      >
-        Next &gt;
-      </a>
-    )}
-  </nav>
-);
+  page,
+  lastPage,
+}: PaginationProps): JSX.Element => {
+  const hrefOf = (target: number) => `${urlRoot}/${target}/`;
+  return (
+    <nav className={styles.pagination} aria-label="Pages">
+      {page > 1 && (
+        <div className={styles.newer}>
+          <PageLink href={hrefOf(1)}>Newest</PageLink>
+          <PageLink href={hrefOf(page - 1)}>
+            <span aria-hidden="true">←</span>Newer
+          </PageLink>
+        </div>
+      )}
+      <p className={`${credits} ${touchTarget} ${styles.position}`}>
+        {page} of {lastPage}
+      </p>
+      {page < lastPage && (
+        <div className={styles.older}>
+          <PageLink href={hrefOf(page + 1)}>
+            Older<span aria-hidden="true">→</span>
+          </PageLink>
+          <PageLink href={hrefOf(lastPage)}>Oldest</PageLink>
+        </div>
+      )}
+    </nav>
+  );
+};
 
 export default Pagination;

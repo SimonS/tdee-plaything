@@ -1,11 +1,12 @@
 ---
 import ListLayout from "../../../layouts/ListLayout.astro";
 import { PostEntry } from "@components/media/post-entry";
+import { PAGE_SIZE } from "../../../data/first-page";
 import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
   const { posts } = await siteData();
-  return paginate(posts, { pageSize: 10 });
+  return paginate(posts, { pageSize: PAGE_SIZE });
 }
 
 const { page } = Astro.props;

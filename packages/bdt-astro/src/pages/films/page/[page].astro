@@ -1,6 +1,7 @@
 ---
 import ListLayout from "../../../layouts/ListLayout.astro";
 import { FilmEntry } from "@components/media/film-entry";
+import { PAGE_SIZE } from "../../../data/first-page";
 import siteData from "../../../data/siteData";
 import { summariseFilm } from "@data-wranglers/summaries";
 import { grid } from "@components/media/media-entry.module.css";
@@ -8,7 +9,7 @@ import { grid } from "@components/media/media-entry.module.css";
 export async function getStaticPaths({ paginate }) {
   const { films } = await siteData();
 
-  return paginate(films, { pageSize: 10 });
+  return paginate(films, { pageSize: PAGE_SIZE });
 }
 
 const { page } = Astro.props;

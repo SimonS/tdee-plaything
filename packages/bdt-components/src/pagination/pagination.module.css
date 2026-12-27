@@ -1,9 +1,42 @@
 .pagination {
+  align-items: start;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.newer,
+.older {
+  column-gap: var(--s1);
   display: flex;
 }
 
-.next {
-  flex-grow: 1;
+.position {
+  grid-column: 2;
+}
+
+.older {
   justify-content: flex-end;
-  text-align: right;
+}
+
+.link {
+  gap: var(--s-4);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 599px) {
+  .newer {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+  }
+
+  .older {
+    align-items: flex-end;
+    flex-direction: column;
+  }
 }
