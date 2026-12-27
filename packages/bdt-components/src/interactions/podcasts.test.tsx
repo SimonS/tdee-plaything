@@ -99,10 +99,12 @@ it("shows the current year by day and older years by week, counted in listens", 
 it("sizes days and weeks by their own steps", () => {
   render(calendar);
 
-  const desktopSize = (name: string) =>
-    screen.getByRole("button", { name }).style.getPropertyValue("--desktop");
-  expect(desktopSize("2 Jan 2026: 6 listens")).toBe("12");
-  expect(desktopSize("Week 11: 27 listens")).toBe("9");
+  const markSizes = (name: string) => {
+    const { style } = screen.getByRole("button", { name });
+    return ["--desktop", "--phone"].map((size) => style.getPropertyValue(size));
+  };
+  expect(markSizes("2 Jan 2026: 6 listens")).toEqual(["12", "7"]);
+  expect(markSizes("Week 11: 27 listens")).toEqual(["9", "10"]);
 });
 
 it("draws its marks in the podcasts colours", () => {
