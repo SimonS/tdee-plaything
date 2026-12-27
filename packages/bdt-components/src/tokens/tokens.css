@@ -42,7 +42,7 @@
 
 @media (max-width: 599px) {
   :root {
-    --credits-stretch: 110%;
-    --credits-tracking: 0.08em;
+    --credits-size: 0.6875rem;
+    --credits-tracking: 0.04em;
   }
 }
