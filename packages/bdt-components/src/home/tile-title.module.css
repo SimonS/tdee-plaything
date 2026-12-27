@@ -1,0 +1,20 @@
+.title {
+  font-size: 2.5rem;
+  line-height: 0.92;
+}
+
+.leadTitle {
+  font-size: var(--type-numeral);
+  line-height: 0.85;
+}
+
+.longLeadTitle {
+  font-size: var(--type-headline);
+  line-height: 0.92;
+}
+
+@media (max-width: 599px) {
+  .title {
+    font-size: 2rem;
+  }
+}

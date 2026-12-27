@@ -1,0 +1,15 @@
+.large {
+  padding: 2rem;
+}
+
+.small {
+  padding: 1.25rem;
+}
+
+.line {
+  fill: none;
+  stroke: var(--spot-weigh-ins-on);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5px;
+}

@@ -127,7 +127,29 @@ describe("LatestLogs", () => {
     expect(caseOf(/Test Film/)).toBe("uppercase");
     expect(caseOf(/Test Walk/)).toBe("uppercase");
     expect(caseOf(/Test Episode/)).toBe("none");
-    expect(caseOf(/70.0 kg/)).toBe("none");
+    expect(getComputedStyle(screen.getByText("kg")).textTransform).toBe("none");
+  });
+
+  it("sets the lead's title larger than the others", () => {
+    render(logs(leadingWith(activity)));
+    const [lead, ...others] = screen
+      .getAllByRole("heading")
+      .map((title) => parseFloat(getComputedStyle(title).fontSize));
+
+    expect(lead).toBeGreaterThan(Math.max(...others));
+  });
+
+  it("gives the weight line more room when it leads", () => {
+    const roomWhenLedBy = (lead: LifelogItem) => {
+      const { unmount } = render(logs(leadingWith(lead)));
+      const sketch = linkFor(/70.0 kg/).querySelector("svg")!;
+      const padding = parseFloat(getComputedStyle(sketch).paddingLeft);
+      unmount();
+      return padding;
+    };
+
+    expect(roomWhenLedBy(film)).toBeGreaterThan(0);
+    expect(roomWhenLedBy(weight)).toBeGreaterThan(roomWhenLedBy(film));
   });
 
   it("sets an episode in capitals when it leads", () => {
@@ -141,7 +163,7 @@ describe("LatestLogs", () => {
   it("keeps a weight's unit as written when it leads", () => {
     render(logs([weight]));
 
-    expect(screen.getByRole("heading")).toHaveStyle({ textTransform: "none" });
+    expect(screen.getByText("kg")).toHaveStyle({ textTransform: "none" });
   });
 
   it("shows nothing when nothing has been logged", () => {

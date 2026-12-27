@@ -17,14 +17,25 @@
   width: 100%;
 }
 
-.large {
-  --sketch-padding: 40px;
+.large,
+.fill {
   --thick: 4.5px;
   --thin: 1.4px;
   --start: 6.5px;
 
-  aspect-ratio: 6 / 5;
   width: 100%;
+}
+
+.large {
+  --sketch-padding: 40px;
+
+  aspect-ratio: 6 / 5;
+}
+
+.fill {
+  --sketch-padding: 24px;
+
+  height: 100%;
 }
 
 .thumbnail {
@@ -102,7 +113,8 @@
 }
 
 @media (max-width: 599px) {
-  .large {
+  .large,
+  .fill {
     --sketch-padding: 24px;
     --thick: 5.5px;
     --thin: 1.8px;

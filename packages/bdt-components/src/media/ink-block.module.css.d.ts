@@ -1,5 +1,6 @@
 export const block: string;
 export const large: string;
+export const fill: string;
 export const thumbnail: string;
 export const compact: string;
 export const thick: string;

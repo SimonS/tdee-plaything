@@ -1,5 +1,6 @@
 ---
 import { LatestLogs } from "@components/home/latest-logs";
+import { visuallyHidden } from "@components/typography/visually-hidden.module.css";
 import { latestOfEach } from "@data-wranglers/latest.ts";
 import siteData from "../data/siteData";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -8,17 +9,6 @@ const { lifelog, weighins } = await siteData();
 ---
 
 <BaseLayout title="playground.bdt">
-  <h1>Breakfast, Dinner, Tea</h1>
+  <h1 class={visuallyHidden}>Breakfast, Dinner, Tea</h1>
   <LatestLogs latest={latestOfEach(lifelog)} weighins={weighins} />
 </BaseLayout>
-
-<style>
-  h1 {
-    clip-path: inset(50%);
-    height: 1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
-    width: 1px;
-  }
-</style>
