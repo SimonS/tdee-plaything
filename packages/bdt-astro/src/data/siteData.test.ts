@@ -1,4 +1,8 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import nock from "nock";
+import sharp from "sharp";
 import {
   afterAll,
   afterEach,
@@ -12,18 +16,26 @@ import {
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
 
-beforeEach(() => {
+let dir: string;
+
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "site-data-"));
   vi.spyOn(console, "log").mockImplementation(() => {});
-  nock("https://covers.example.com").get("/gone.jpg").reply(404);
+  nock("https://covers.example.com").get("/show.jpg").reply(404);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await rm(dir, { recursive: true });
   nock.cleanAll();
   vi.restoreAllMocks();
 });
 
 const loadSiteData = async () => {
   vi.resetModules();
+  vi.doMock("./artwork", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("./artwork")>()),
+    ARTWORK_DIR: dir,
+  }));
   return (await import("./siteData")).default;
 };
 
@@ -51,7 +63,7 @@ const podcast = {
   feedURL: "https://example.com/feed",
   episodeURL: "https://example.com/episode",
   feedTitle: "A feed",
-  feedImage: "https://covers.example.com/gone.jpg",
+  feedImage: "https://covers.example.com/show.jpg",
 };
 
 const activity = {
@@ -127,6 +139,34 @@ test("gives podcasts, and their entries in the lifelog, no artwork when it can't
   ]);
   expect(artworkFiles).toEqual([]);
   expect(JSON.stringify(lifelog)).not.toContain("covers.example.com");
+});
+
+test("gives podcasts, and their entries in the lifelog, copies of artwork it can fetch", async () => {
+  nock.cleanAll();
+  nock("https://covers.example.com")
+    .get("/show.jpg")
+    .reply(
+      200,
+      await sharp({
+        create: { width: 9, height: 9, channels: 3, background: "#336699" },
+      })
+        .png()
+        .toBuffer(),
+    );
+  serveSite();
+  const siteData = await loadSiteData();
+
+  const { podcasts, artworkFiles, lifelog } = await siteData();
+
+  expect(artworkFiles).toHaveLength(3);
+  const artwork = {
+    feedImage: `/artwork/${artworkFiles[1]}`,
+    feedImageSrcSet: expect.stringContaining(`/artwork/${artworkFiles[2]}`),
+  };
+  expect(podcasts).toEqual([expect.objectContaining(artwork)]);
+  expect(lifelog.map(({ entry }) => entry)).toContainEqual(
+    expect.objectContaining(artwork),
+  );
 });
 
 test("fetches every dataset at the same time", async () => {

@@ -4,7 +4,7 @@
 // artwork instead.
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Podcast } from "@bdt-types/bdt";
 import sharp from "sharp";
@@ -24,6 +24,12 @@ const pathOf = (url: string, side: number): string =>
 const hasCopies = (url: string, dir: string): boolean =>
   SIDES.every((side) => existsSync(join(dir, fileOf(url, side))));
 
+const writeWhole = async (path: string, copy: Buffer): Promise<void> => {
+  const partial = `${path}.part`;
+  await writeFile(partial, copy);
+  await rename(partial, path);
+};
+
 const makeCopies = async (url: string, dir: string): Promise<void> => {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(DOWNLOAD_LIMIT_MS),
@@ -34,7 +40,9 @@ const makeCopies = async (url: string, dir: string): Promise<void> => {
     SIDES.map((side) => sharp(original).resize(side, side).avif().toBuffer()),
   );
   await Promise.all(
-    SIDES.map((side, i) => writeFile(join(dir, fileOf(url, side)), copies[i]!)),
+    SIDES.map((side, i) =>
+      writeWhole(join(dir, fileOf(url, side)), copies[i]!),
+    ),
   );
 };
 

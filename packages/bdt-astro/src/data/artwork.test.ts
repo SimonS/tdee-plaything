@@ -14,6 +14,13 @@ import {
 } from "vitest";
 import { withLocalArtwork } from "./artwork";
 
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs/promises")>();
+  return { ...actual, writeFile: vi.fn(actual.writeFile) };
+});
+const { writeFile: write } =
+  await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
+
 const listen = (feedImage: string) => ({
   listenDate: "2022-03-08T20:35:16.000Z",
   podcastTitle: "An episode",
@@ -201,6 +208,27 @@ test("downloads at most eight covers at once", async () => {
 
   expect(files).toHaveLength(60);
   expect(mostInFlight).toBe(8);
+});
+
+test("makes a copy again when writing it was cut off", async () => {
+  nock("https://covers.example.com")
+    .get("/show.png")
+    .twice()
+    .reply(200, await cover());
+  const listens = [listen("https://covers.example.com/show.png")];
+  vi.mocked(writeFile).mockImplementationOnce(async (path, copy) => {
+    await write(path, (copy as Buffer).subarray(0, 100));
+    throw new Error("ENOSPC: no space left on device");
+  });
+
+  const cutOff = await withLocalArtwork(listens, dir);
+  const { files } = await withLocalArtwork(listens, dir);
+
+  expect(cutOff.podcasts).toEqual([listen("")]);
+  await Promise.all(
+    files.map(async (file) => sharp(await readFile(join(dir, file))).stats()),
+  );
+  expect(files).toHaveLength(3);
 });
 
 test("asks for nothing when a podcast has no artwork", async () => {

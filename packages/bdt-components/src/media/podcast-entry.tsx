@@ -11,7 +11,7 @@ import {
 } from "./media-entry.module.css";
 
 const thumbnail = "112px";
-const listedArtwork = `(min-width: 1280px) 320px, (min-width: 600px) 572px, ${thumbnail}`;
+const listedArtwork = `(min-width: 1100px) 320px, (min-width: 600px) 572px, ${thumbnail}`;
 
 interface PodcastProps {
   podcast: PodcastSummary;

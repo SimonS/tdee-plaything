@@ -31,7 +31,7 @@ describe("PodcastEntry", () => {
     );
     expect(artwork).toHaveAttribute(
       "sizes",
-      "(min-width: 1280px) 320px, (min-width: 600px) 572px, 112px",
+      "(min-width: 1100px) 320px, (min-width: 600px) 572px, 112px",
     );
   });
 
