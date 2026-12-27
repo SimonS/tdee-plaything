@@ -1,9 +1,8 @@
 import type { JSX } from "react";
 import { chaikinSmooth } from "./chaikin";
-import { Inked } from "./ink-block";
-import { route } from "./not-found-route.module.css";
+import { InkRoute, Inked } from "./ink-block";
+import { pageWide } from "./ink-block.module.css";
 import type { Point } from "./point";
-import { InkRoute } from "./route-sketch";
 
 const sharp = (corner: Point): Point[] => [corner, corner, corner];
 
@@ -34,7 +33,7 @@ const line = chaikinSmooth(corners, 2);
 const blots = [line[0]!, line.at(-1)!];
 
 export const NotFoundRoute = (): JSX.Element => (
-  <svg className={route} viewBox="0 0 300 136" aria-hidden="true">
+  <svg className={pageWide} viewBox="0 0 300 136" aria-hidden="true">
     <Inked>
       <InkRoute line={line} blots={blots} />
     </Inked>

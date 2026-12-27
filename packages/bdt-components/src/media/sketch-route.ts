@@ -14,7 +14,7 @@ const CORNER_REACH = 50;
 const CHAIKIN_ITERATIONS = 3;
 const TURNS = { count: 3, apart: 60 };
 
-interface RouteSketch {
+export interface Route {
   line: Point[];
   blots: Point[];
 }
@@ -24,7 +24,7 @@ const nearestTo = (target: Point, line: Point[]): Point => {
   return line[distances.indexOf(Math.min(...distances))]!;
 };
 
-export const sketchRoute = (encodedPolyline: string): RouteSketch => {
+export const sketchRoute = (encodedPolyline: string): Route => {
   const route = normalisePolyline(decodePolyline(encodedPolyline), {
     width: SKETCH_WIDTH,
     height: SKETCH_HEIGHT,

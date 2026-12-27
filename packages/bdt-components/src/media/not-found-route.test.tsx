@@ -1,15 +1,10 @@
 import { render } from "@testing-library/react";
+import { drawnBlots, drawnLine, strokeWidths } from "../test-support/ink-route";
+import { phoneBody } from "../test-support/phone";
+import "../tokens/tokens.css";
 import { NotFoundRoute } from "./not-found-route";
 
 const drawing = () => render(<NotFoundRoute />).container.querySelector("svg")!;
-
-const pointsOf = (svg: SVGSVGElement) =>
-  svg
-    .querySelector("path")!
-    .getAttribute("d")!
-    .slice(1)
-    .split("L")
-    .map((point) => point.split(" ").map(Number));
 
 describe("NotFoundRoute", () => {
   it("is decoration, as the page's title says what's wrong", () => {
@@ -18,14 +13,13 @@ describe("NotFoundRoute", () => {
 
   it("is one line in ink, blotted where it starts and stops", () => {
     const svg = drawing();
-    const points = pointsOf(svg);
-    const blots = [...svg.querySelectorAll("circle")].map((blot) => [
-      Number(blot.getAttribute("cx")),
-      Number(blot.getAttribute("cy")),
-    ]);
+    const line = drawnLine(svg);
 
-    expect(blots).toEqual([points[0], points.at(-1)]);
-    expect(svg.firstElementChild).toHaveAttribute("filter", "url(#ink)");
+    expect(drawnBlots(svg)).toEqual([line[0], line.at(-1)]);
+    expect(svg.querySelector("path")!.closest("[filter]")).toHaveAttribute(
+      "filter",
+      "url(#ink)",
+    );
   });
 
   it("fills its box without touching the edges", () => {
@@ -34,7 +28,7 @@ describe("NotFoundRoute", () => {
       .getAttribute("viewBox")!
       .split(" ")
       .map(Number);
-    const points = pointsOf(svg);
+    const points = drawnLine(svg);
     const across = points.map(([x]) => x! / width!);
     const down = points.map(([, y]) => y! / height!);
 
@@ -44,5 +38,13 @@ describe("NotFoundRoute", () => {
       expect(Math.max(...positions)).toBeGreaterThan(0.9);
       expect(Math.max(...positions)).toBeLessThan(1);
     }
+  });
+
+  it("draws bolder on a phone, where the whole route is smaller", () => {
+    expect(strokeWidths(drawing())).toEqual(["3.4px", "1px"]);
+    expect(strokeWidths(phoneBody(<NotFoundRoute />))).toEqual([
+      "5.5px",
+      "1.8px",
+    ]);
   });
 });
