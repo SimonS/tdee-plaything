@@ -15,10 +15,10 @@ import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import { activitySummary, activityTypeName } from "../media/activity-figures";
 import { ActivitySketch } from "../media/activity-sketch";
+import { FilmPicture } from "../media/film-picture";
 import { Inked } from "../media/ink-block";
 import { year as yearStyle } from "../media/media-entry.module.css";
-import { MissingPicture } from "../media/missing-picture";
-import { tint } from "../media/tint-filters";
+import { PodcastPicture } from "../media/podcast-picture";
 import { sectionHref } from "../nav/nav";
 import { onSpotColour, spotColour } from "../tokens/tokens";
 import * as styles from "./latest-logs.module.css";
@@ -43,49 +43,29 @@ const shapes: Record<LoggedSection, number> = {
 };
 
 const classes = (...names: (string | false | undefined)[]): string =>
-  // Stryker disable next-line MethodExpression,StringLiteral: visual only
+  // Stryker disable next-line MethodExpression: equivalent, an absent style is a class nothing uses
   names.filter(Boolean).join(" ");
 
 const LONG_TITLE = 25;
 
-const filmLog = ({ filmTitle, year, meta }: Film): Log => ({
+const filmLog = (film: Film): Log => ({
   section: "films",
   type: "Watched",
-  title: filmTitle,
-  released: year,
-  picture: meta.image ? (
-    <img
-      src={meta.image.replace("/t/p/w154/", "/t/p/w500/")}
-      alt=""
-      style={{ filter: tint("films") }}
-    />
-  ) : (
-    <MissingPicture spot="films" name={`No poster for '${filmTitle}'`} />
-  ),
+  title: film.filmTitle,
+  released: film.year,
+  picture: <FilmPicture film={film} posterWidth={500} alt="" />,
 });
 
-const podcastLog = ({
-  podcastTitle,
-  feedTitle,
-  feedImage,
-  feedImageSrcSet,
-}: Podcast): Log => ({
+const podcastLog = (podcast: Podcast): Log => ({
   section: "podcasts",
   type: "Listened",
-  title: podcastTitle,
-  detail: feedTitle,
-  picture: feedImage ? (
-    <img
-      src={feedImage}
-      srcSet={feedImageSrcSet}
+  title: podcast.podcastTitle,
+  detail: podcast.feedTitle,
+  picture: (
+    <PodcastPicture
+      podcast={podcast}
       sizes="(min-width: 600px) 480px, 100vw"
       alt=""
-      style={{ filter: tint("podcasts") }}
-    />
-  ) : (
-    <MissingPicture
-      spot="podcasts"
-      name={`No artwork for ${feedTitle || podcastTitle}`}
     />
   ),
 });
@@ -122,16 +102,13 @@ const logOf = ({ entry }: LifelogItem, weighins: Weighin[]): Log => {
   return activityLog(entry);
 };
 
-const columnsFor = (logs: Log[]): string =>
-  logs.map(({ section }) => `minmax(0, ${shapes[section]}fr)`).join(" ");
-
 const wideOnPhone = (lead: LoggedSection): LoggedSection =>
   lead === "weigh-ins" ? "activities" : "weigh-ins";
 
 interface TileProps {
   log: Log;
   day: string;
-  place?: string;
+  place?: "lead" | "wide";
 }
 
 const Tile = ({
@@ -146,14 +123,14 @@ const Tile = ({
   } as CSSProperties;
   const titleStyles = [
     styles.title,
-    section === "podcasts" && styles.textTitle,
+    section === "podcasts" && place !== "lead" && styles.textTitle,
     section === "weigh-ins" && styles.weight,
     title.length >= LONG_TITLE && styles.longTitle,
   ];
   return (
     <a
       href={sectionHref(section)}
-      className={classes(styles.tile, place)}
+      className={classes(styles.tile, place && styles[place])}
       style={look}
     >
       <div className={styles.picture}>{picture}</div>
@@ -191,23 +168,19 @@ export const LatestLogs = ({
   if (!lead) return null;
 
   const wide = wideOnPhone(lead.log.section);
-  const columns = columnsFor(rest.map(({ log }) => log));
   return (
-    <div
-      className={styles.mosaic}
-      style={{ "--columns": columns } as CSSProperties}
-    >
-      <Tile {...lead} place={styles.lead} />
-      {rest.map(({ log, day }) => (
-        <Tile
-          key={log.section}
-          log={log}
-          day={day}
-          place={log.section === wide ? styles.wide : undefined}
-        />
-      ))}
+    <div>
+      <Tile {...lead} place="lead" />
+      <div className={styles.row}>
+        {rest.map(({ log, day }) => (
+          <Tile
+            key={log.section}
+            log={log}
+            day={day}
+            place={log.section === wide ? "wide" : undefined}
+          />
+        ))}
+      </div>
     </div>
   );
 };
-
-export default LatestLogs;

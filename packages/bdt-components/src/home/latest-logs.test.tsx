@@ -261,31 +261,43 @@ describe("LatestLogs", () => {
     ["an activity", activity],
     ["a weigh-in", weight],
   ])(
-    "gives the whole row to the first log when it's %s, and to no other",
+    "sets the picture beside the text only in the first log, when it's %s",
     (_, lead) => {
       render(logs(leadingWith(lead)));
 
       expect(
         screen
           .getAllByRole("link")
-          .map((link) => getComputedStyle(link).gridColumn),
-      ).toEqual(["1 / -1", "auto", "auto", "auto"]);
+          .map((link) => getComputedStyle(link).flexDirection),
+      ).toEqual(["row", "column", "column", "column"]);
     },
   );
 
-  it("shares the row below by the shape of each picture, so they stand equally tall", () => {
+  it.each([
+    [/Test Film/, "0.667"],
+    [/Test Episode/, "1"],
+    [/Test Walk/, "1.1"],
+    [/70.0 kg/, "1.1"],
+  ])("gives %s a picture of its kind's shape", (title, aspectRatio) => {
     render(logs(everyKind));
-    const row = linkFor(/Test Film/).parentElement!;
-    const shares = getComputedStyle(row)
-      .getPropertyValue("--columns")
-      .split(/(?<=\)) /)
-      .map((column) => column.match(/^minmax\(0, ([\d.]+)fr\)$/)?.[1]);
-    const shapes = screen
-      .getAllByRole("link")
-      .slice(1)
-      .map((link) => getComputedStyle(link).getPropertyValue("--shape"));
 
-    expect(shares).toEqual(shapes);
+    expect(linkFor(title).firstElementChild).toHaveStyle({ aspectRatio });
+  });
+
+  it("fills a block with the drawing that stands in for a missing picture", () => {
+    render(
+      logs([
+        {
+          ...film,
+          entry: { ...filmEntry, meta: { ...filmEntry.meta, image: null } },
+        },
+      ]),
+    );
+
+    expect(screen.getByRole("img")).toHaveStyle({
+      height: "100%",
+      width: "100%",
+    });
   });
 
   it.each([
@@ -294,14 +306,13 @@ describe("LatestLogs", () => {
     ["an activity", activity, /70.0 kg/],
     ["a weigh-in", weight, /Test Walk/],
   ])(
-    "on a phone, puts two logs side by side between full-width ones when %s leads",
+    "on a phone, stacks the lead over two logs side by side and a full-width one when %s leads",
     (_, lead, last) => {
       const page = renderOnPhone(logs(leadingWith(lead)));
-      const widths = page
-        .getAllByRole("link")
-        .map((link) => getComputedStyle(link).flexBasis);
+      const [first, ...others] = page.getAllByRole("link");
+      const widths = others.map((link) => getComputedStyle(link).flexBasis);
 
-      expect(widths[0]).toBe("100%");
+      expect(first).toHaveStyle({ flexDirection: "column" });
       expect(widths.filter((width) => width === "50%")).toHaveLength(2);
       expect(linkFor(last, page)).toHaveStyle({
         flexBasis: "100%",

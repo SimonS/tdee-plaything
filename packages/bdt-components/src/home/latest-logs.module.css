@@ -1,11 +1,10 @@
-.mosaic {
-  display: grid;
-  grid-template-columns: var(--columns);
+.row {
+  display: flex;
 }
 
 .tile {
-  color: var(--tile-on);
   display: flex;
+  flex: var(--shape) 1 0;
   flex-direction: column;
   min-width: 0;
   text-decoration: none;
@@ -23,21 +22,17 @@
   overflow: hidden;
 }
 
-.picture > * {
-  aspect-ratio: auto;
+.tile .picture > * {
+  --sketch-padding: 24px;
+
   display: block;
   height: 100%;
   object-fit: cover;
   width: 100%;
 }
 
-.picture > .weightLine {
+.weightLine {
   padding: 1.25rem;
-}
-
-.weightLine,
-.weightLine * {
-  background-color: transparent;
 }
 
 .weightLine polyline {
@@ -72,16 +67,21 @@
   text-transform: none;
 }
 
+.weight {
+  text-transform: none;
+}
+
 .lead {
   flex-direction: row;
-  grid-column: 1 / -1;
-  min-height: 480px;
 }
 
 .lead .picture {
-  flex: none;
   height: 480px;
   max-width: 55%;
+}
+
+.lead .weightLine {
+  padding: 2rem;
 }
 
 .lead .text {
@@ -93,15 +93,8 @@
 }
 
 .lead .title {
-  font-family: var(--face-display);
   font-size: var(--type-numeral);
-  font-weight: 400;
   line-height: 0.85;
-  text-transform: uppercase;
-}
-
-.title.weight {
-  text-transform: none;
 }
 
 .lead .longTitle {
@@ -117,8 +110,7 @@
 }
 
 @media (max-width: 599px) {
-  .mosaic {
-    display: flex;
+  .row {
     flex-wrap: wrap;
   }
 
@@ -126,18 +118,13 @@
     flex: 0 0 50%;
   }
 
-  .lead,
   .wide {
-    flex: 0 0 100%;
+    flex-basis: 100%;
+    order: 1;
   }
 
   .lead {
     flex-direction: column;
-    min-height: 0;
-  }
-
-  .wide {
-    order: 1;
   }
 
   .lead .picture {
@@ -145,7 +132,8 @@
     max-width: none;
   }
 
-  .wide .picture {
+  .wide .picture,
+  .lead .picture:has(.weightLine) {
     aspect-ratio: 2;
   }
 

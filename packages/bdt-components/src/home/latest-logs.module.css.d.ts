@@ -1,4 +1,4 @@
-export const mosaic: string;
+export const row: string;
 export const tile: string;
 export const lead: string;
 export const wide: string;
