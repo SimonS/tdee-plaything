@@ -1,46 +1,33 @@
 .pagination {
-  align-items: start;
+  align-items: center;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 88px minmax(auto, 8rem) 88px;
+  justify-content: center;
 }
 
 .newer,
 .older {
-  column-gap: var(--s1);
   display: flex;
 }
 
 .position {
-  align-content: center;
-  display: grid;
   grid-column: 2;
-  min-height: 44px;
-}
-
-.older {
-  justify-content: flex-end;
+  text-align: center;
 }
 
 .link {
-  gap: var(--s-4);
-  text-decoration: none;
+  justify-content: center;
+  width: 44px;
 }
 
-.link:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+.icon {
+  fill: none;
+  height: 18px;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  width: 18px;
 }
 
-@media (max-width: 599px) {
-  .newer {
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    reading-flow: flex-visual;
-  }
-
-  .older {
-    align-items: flex-end;
-    flex-direction: column;
-  }
+.link:hover .icon {
+  stroke-width: 4.5px;
 }
