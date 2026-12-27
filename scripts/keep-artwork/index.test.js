@@ -40,3 +40,18 @@ test.each([
   expect(log.mock.calls).toEqual([[message]]);
   log.mockRestore();
 });
+
+test.each([
+  [onPreBuild, "restore"],
+  [onPostBuild, "save"],
+])("fails only the plugin when the cache does", async (event, action) => {
+  const error = new Error("EACCES: permission denied");
+  const cache = { [action]: vi.fn().mockRejectedValue(error) };
+  const failPlugin = vi.fn();
+
+  await event({ utils: { cache, build: { failPlugin } } });
+
+  expect(failPlugin.mock.calls).toEqual([
+    [`Couldn't ${action} podcast artwork`, { error }],
+  ]);
+});
