@@ -5,8 +5,8 @@
 # mutate the plugin's PHP, so the reminder asks for mutants made by hand. It leaves out files the
 # command itself mutated whole, and stays quiet while the changed source is the same as when it last
 # looked (kept in .git/mutation-reminder-last). Known limits: it reads the command's text, so it
-# can't tell that a file was edited after its mutants ran, and it only knows the form
-# pnpm mutate --mutate <files>.
+# can't tell that the mutants never ran, or that a file was edited after they did; it only knows the
+# form pnpm mutate --mutate <files>; and a change to one file brings back the others.
 # shellcheck source=/dev/null
 . "$(dirname "$0")/../../scripts/mutated-files.sh"
 
@@ -27,7 +27,7 @@ echo "$diff_id" > "$last_seen"
 
 mutated=$(echo "$cmd" | tr -d "\"'" | grep -oE 'pnpm mutate --mutate [^[:space:];&|]+' | awk '{ print $NF }' | tr ',' '\n')
 unmutated=$(while IFS= read -r file; do
-  echo "$mutated" | grep -qxF -- "$(echo "$file" | mutate_list)" || echo "$file"
+  echo "$mutated" | grep -qxF -- "$(echo "$file" | stryker_patterns)" || echo "$file"
 done <<<"$mutable")
 remaining=$(printf '%s\n' "$unmutated" "$plugin" | grep .)
 [ -n "$remaining" ] || exit 0

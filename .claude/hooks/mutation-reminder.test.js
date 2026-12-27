@@ -289,20 +289,28 @@ describe("mutation-reminder.sh", () => {
     );
   });
 
-  it.each([
-    [
-      "[day]",
-      "pnpm mutate --mutate packages/bdt-astro/src/pages/films/day/?day?.json.ts",
-    ],
-    ["?day?", ""],
-  ])("knows Stryker can't match brackets: %s", (name, reminded) => {
+  it("stays silent when the command gave a file with brackets by its pattern", () => {
     change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
 
-    const output = runHook(
-      `pnpm test; pnpm mutate --mutate 'packages/bdt-astro/src/pages/films/day/${name}.json.ts'`,
-    );
+    expect(
+      runHook(
+        "pnpm test; pnpm mutate --mutate 'packages/bdt-astro/src/pages/films/day/?day?.json.ts'",
+      ),
+    ).toBe("");
+  });
 
-    expect(output && mutateCommandFrom(output)).toBe(reminded);
+  it("reminds when the command gave a file with brackets by its name, which Stryker can't match", () => {
+    change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
+
+    expect(
+      mutateCommandFrom(
+        runHook(
+          "pnpm test; pnpm mutate --mutate 'packages/bdt-astro/src/pages/films/day/[day].json.ts'",
+        ),
+      ),
+    ).toBe(
+      "pnpm mutate --mutate packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    );
   });
 
   it("asks only for hand-made mutants of plugin source when the command mutated the rest", () => {
