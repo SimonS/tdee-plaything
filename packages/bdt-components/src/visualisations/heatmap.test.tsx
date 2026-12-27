@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Heatmap from "./heatmap";
+import "../tokens/tokens.css";
 
 const steps = [
   { from: 0, desktop: 3, phone: 2 },

@@ -1,12 +1,14 @@
 .pagination {
   align-items: center;
   display: grid;
-  grid-template-columns: 88px minmax(auto, 8rem) 88px;
+  grid-template-columns:
+    calc(2 * var(--touch-target))
+    minmax(auto, 8rem)
+    calc(2 * var(--touch-target));
   justify-content: center;
 }
 
-.newer,
-.older {
+.links {
   display: flex;
 }
 
@@ -17,7 +19,7 @@
 
 .link {
   justify-content: center;
-  width: 44px;
+  width: var(--touch-target);
 }
 
 .icon {
@@ -29,5 +31,5 @@
 }
 
 .link:hover .icon {
-  stroke-width: 4.5px;
+  stroke-width: 3.75px;
 }

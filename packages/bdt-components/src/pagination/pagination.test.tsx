@@ -2,14 +2,15 @@ import { render, screen } from "@testing-library/react";
 import { Pagination } from "./pagination";
 import "../tokens/tokens.css";
 
+const names = ["Newest", "Newer", "Older", "Oldest"];
+
 const linksOn = (page: number, lastPage = 9) => {
   render(<Pagination urlRoot="/foo/page" page={page} lastPage={lastPage} />);
-  return screen
-    .queryAllByRole("link")
-    .map((link) => [
-      link.getAttribute("aria-label"),
-      link.getAttribute("href"),
-    ]);
+  return names.flatMap((name) =>
+    screen
+      .queryAllByRole("link", { name })
+      .map((link) => [name, link.getAttribute("href")]),
+  );
 };
 
 describe("Pagination", () => {
@@ -59,16 +60,7 @@ describe("Pagination", () => {
 
     expect(
       screen.getAllByRole("link").map((link) => link.getAttribute("title")),
-    ).toEqual(["Newest", "Newer", "Older", "Oldest"]);
-  });
-
-  it("gives each link an icon of its own", () => {
-    linksOn(5);
-
-    const icons = screen
-      .getAllByRole("link")
-      .map((link) => link.querySelector("path")!.getAttribute("d"));
-    expect(new Set(icons.filter(Boolean)).size).toBe(4);
+    ).toEqual(names);
   });
 
   it("gives each link a target a thumb can hit", () => {

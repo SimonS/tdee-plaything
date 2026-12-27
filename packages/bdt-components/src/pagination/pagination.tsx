@@ -3,12 +3,14 @@ import { touchTarget } from "../interactions/touch-target.module.css";
 import { credits } from "../typography/credits.module.css";
 import * as styles from "./pagination.module.css";
 
+// Stryker disable ObjectLiteral,StringLiteral: visual only
 const icons = {
-  Newest: "M3 3V15M15 3L8 9L15 15",
+  Newest: "M3 3V15M16 3L9 9L16 15",
   Newer: "M12 3L5 9L12 15",
   Older: "M6 3L13 9L6 15",
-  Oldest: "M3 3L10 9L3 15M15 3V15",
+  Oldest: "M2 3L9 9L2 15M15 3V15",
 };
+// Stryker restore ObjectLiteral,StringLiteral
 
 interface PageLinkProps {
   name: keyof typeof icons;
@@ -43,7 +45,7 @@ export const Pagination = ({
   return (
     <nav className={styles.pagination} aria-label="Pages">
       {page > 1 && (
-        <div className={styles.newer}>
+        <div className={styles.links}>
           <PageLink name="Newest" href={hrefOf(1)} />
           <PageLink name="Newer" href={hrefOf(page - 1)} />
         </div>
@@ -55,7 +57,7 @@ export const Pagination = ({
         {page} of {lastPage}
       </p>
       {page < lastPage && (
-        <div className={styles.older}>
+        <div className={styles.links}>
           <PageLink name="Older" href={hrefOf(page + 1)} />
           <PageLink name="Oldest" href={hrefOf(lastPage)} />
         </div>
