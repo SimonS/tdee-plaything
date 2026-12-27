@@ -1,4 +1,5 @@
 import type { CSSProperties, JSX } from "react";
+import { touchTarget } from "../interactions/touch-target.module.css";
 import { Square } from "../square/square";
 import { spotColour, type Spot } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
@@ -43,6 +44,7 @@ export const Nav = ({ current }: { current?: Section }): JSX.Element => (
       {sections.map(({ section, label, mark }) => (
         <li key={section}>
           <a
+            className={touchTarget}
             href={sectionHref(section)}
             aria-current={section === current ? "page" : undefined}
             style={{ "--nav-spot": markColour(mark) } as CSSProperties}

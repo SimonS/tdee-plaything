@@ -10,24 +10,33 @@ interface RouteSketchProps {
   name?: string;
 }
 
+interface InkRouteProps {
+  line: Point[];
+  blots: Point[];
+}
+
 const pathThrough = (line: Point[]): string =>
   `M${line.map((point) => point.map((n) => n.toFixed(1)).join(" ")).join("L")}`;
 
-export const RouteSketch = ({
-  encodedPolyline,
-  size,
-  name,
-}: RouteSketchProps): JSX.Element => {
-  const { line, blots } = sketchRoute(encodedPolyline);
+export const InkRoute = ({ line, blots }: InkRouteProps): JSX.Element => {
   const path = pathThrough(line);
-
   return (
-    <InkBlock size={size} name={name}>
+    <>
       <path className={thick} d={path} />
       <path className={thin} d={path} />
       {blots.map(([cx, cy], i) => (
         <circle key={i} className={blot} cx={cx} cy={cy} />
       ))}
-    </InkBlock>
+    </>
   );
 };
+
+export const RouteSketch = ({
+  encodedPolyline,
+  size,
+  name,
+}: RouteSketchProps): JSX.Element => (
+  <InkBlock size={size} name={name}>
+    <InkRoute {...sketchRoute(encodedPolyline)} />
+  </InkBlock>
+);
