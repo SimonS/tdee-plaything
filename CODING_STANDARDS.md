@@ -2,6 +2,12 @@
 
 Judgement calls for review. Anything mechanical belongs in Oxlint or Prettier (`pnpm lint`), or in PHP_CodeSniffer for the plugin, instead.
 
+## Broken windows
+
+Fix every smell the change adds or copies, however small. Fix those already in the functions, components and style rules it edits, in a separate commit. Report any existing one whose fix needs files the change doesn't touch.
+
+Review behaviour and structure before wording. Wording is a finding only when it's untrue or breaks a rule in this repo.
+
 ## Comments
 
 Comments are sparing, and each one adds what the code can't say. Most files need none: a config file for a well-known tool reads through that tool's documentation. A script, or a file whose purpose its name and tool don't make plain, may carry one **header**: what it is, its usage, and what [Tooling](#tooling) asks for. Below any header the code speaks through its names, and each step's reason goes in the commit message and the PR body. The only inline comment is a directive a tool reads (`// oxlint-disable-next-line …`, `# shellcheck disable=…`).
