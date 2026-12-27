@@ -1,0 +1,32 @@
+---
+import type { Page } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
+import Pagination from "@components/pagination/pagination.tsx";
+
+interface Props {
+  name: string;
+  urlRoot: string;
+  page: Page;
+}
+
+const { name, urlRoot, page } = Astro.props;
+const title = `${name}: Page ${page.currentPage}`;
+---
+
+<BaseLayout title={title}>
+  <Masthead title={title} />
+  <div class="stack listing">
+    <slot />
+
+    <Pagination
+      tag="a"
+      pageNumber={page.currentPage}
+      urlRoot={urlRoot}
+      pageInfo={{
+        hasNextPage: Boolean(page.url.next),
+        hasPreviousPage: Boolean(page.url.prev),
+      }}
+    />
+  </div>
+</BaseLayout>

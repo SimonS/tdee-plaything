@@ -1,8 +1,6 @@
 ---
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Masthead from "@components/masthead/masthead";
+import ListLayout from "../../../layouts/ListLayout.astro";
 import Activities from "@components/media/activities";
-import Pagination from "@components/pagination/pagination.tsx";
 import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
@@ -11,22 +9,8 @@ export async function getStaticPaths({ paginate }) {
 }
 
 const { page } = Astro.props;
-const title = `Activities: Page ${page.currentPage}`;
 ---
 
-<BaseLayout title={title}>
-  <Masthead title={title} />
-  <div class="stack listing">
-    <Activities activities={page.data} />
-
-    <Pagination
-      tag={`a`}
-      pageNumber={parseInt(page.currentPage, 10)}
-      urlRoot={`/activities/page`}
-      pageInfo={{
-        hasNextPage: page.url.next ? true : false,
-        hasPreviousPage: page.url.prev ? true : false,
-      }}
-    />
-  </div>
-</BaseLayout>
+<ListLayout name="Activities" urlRoot="/activities/page" page={page}>
+  <Activities activities={page.data} />
+</ListLayout>

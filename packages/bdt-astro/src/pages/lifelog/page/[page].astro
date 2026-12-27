@@ -1,9 +1,7 @@
 ---
 import LifelogIntro from "../../../components/LifelogIntro.astro";
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Masthead from "@components/masthead/masthead";
+import ListLayout from "../../../layouts/ListLayout.astro";
 import { LifelogDays } from "@components/media/lifelog-days";
-import Pagination from "@components/pagination/pagination.tsx";
 
 import { byDay } from "@data-wranglers/lifelog.ts";
 import siteData from "../../../data/siteData";
@@ -15,24 +13,10 @@ export async function getStaticPaths({ paginate }) {
 }
 
 const { page } = Astro.props;
-const title = `LifeLog: Page ${page.currentPage}`;
 ---
 
-<BaseLayout title={title}>
-  <Masthead title={title} />
-  <div class="stack listing">
-    <LifelogIntro />
+<ListLayout name="LifeLog" urlRoot="/lifelog/page" page={page}>
+  <LifelogIntro />
 
-    <LifelogDays days={byDay(page.data)} />
-
-    <Pagination
-      tag={`a`}
-      pageNumber={parseInt(page.currentPage, 10)}
-      urlRoot={`/lifelog/page`}
-      pageInfo={{
-        hasNextPage: page.url.next ? true : false,
-        hasPreviousPage: page.url.prev ? true : false,
-      }}
-    />
-  </div>
-</BaseLayout>
+  <LifelogDays days={byDay(page.data)} />
+</ListLayout>
