@@ -5,17 +5,17 @@ import Masthead from "@components/masthead/masthead";
 import Pagination from "@components/pagination/pagination.tsx";
 
 interface Props {
-  name: string;
+  title: string;
+  masthead?: string;
   urlRoot: string;
-  page: Page;
+  page: Pick<Page, "currentPage" | "lastPage">;
 }
 
-const { name, urlRoot, page } = Astro.props;
-const title = `${name}: Page ${page.currentPage}`;
+const { title, masthead = title, urlRoot, page } = Astro.props;
 ---
 
 <BaseLayout title={title}>
-  <Masthead title={title} />
+  <Masthead title={masthead} />
   <div class="stack listing">
     <slot />
 

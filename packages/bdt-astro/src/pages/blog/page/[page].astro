@@ -1,7 +1,7 @@
 ---
 import ListLayout from "../../../layouts/ListLayout.astro";
 import { PostEntry } from "@components/media/post-entry";
-import { PAGE_SIZE } from "../../../data/first-page";
+import { PAGE_SIZE } from "../../../data/pagination";
 import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
@@ -12,6 +12,6 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<ListLayout name="Blog" urlRoot="/blog/page" page={page}>
+<ListLayout title={`Blog: Page ${page.currentPage}`} urlRoot="/blog/page" page={page}>
   {page.data.map((post) => <PostEntry post={post} />)}
 </ListLayout>

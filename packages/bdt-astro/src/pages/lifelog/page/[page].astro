@@ -4,7 +4,7 @@ import ListLayout from "../../../layouts/ListLayout.astro";
 import { LifelogDays } from "@components/media/lifelog-days";
 
 import { byDay } from "@data-wranglers/lifelog.ts";
-import { PAGE_SIZE } from "../../../data/first-page";
+import { PAGE_SIZE } from "../../../data/pagination";
 import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
@@ -16,7 +16,7 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<ListLayout name="LifeLog" urlRoot="/lifelog/page" page={page}>
+<ListLayout title={`LifeLog: Page ${page.currentPage}`} urlRoot="/lifelog/page" page={page}>
   <LifelogIntro />
 
   <LifelogDays days={byDay(page.data)} />
