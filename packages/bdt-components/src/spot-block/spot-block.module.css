@@ -1,0 +1,12 @@
+.block {
+  background-color: var(--block-spot);
+}
+
+.block,
+.block * {
+  color: var(--block-on);
+}
+
+.block * {
+  background-color: transparent;
+}

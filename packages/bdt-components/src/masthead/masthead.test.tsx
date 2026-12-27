@@ -1,5 +1,7 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import { colours } from "../tokens/tokens";
 import { Masthead } from "./masthead";
+import "../tokens/tokens.css";
 
 describe("Masthead", () => {
   it("puts the title in the page's only heading at level one", () => {
@@ -33,23 +35,20 @@ describe("Masthead", () => {
     expect(container.querySelector("header > div")?.children).toHaveLength(1);
   });
 
-  it("sets nothing on the spot when given no spot", () => {
-    const { container } = render(<Masthead title="Films" />);
-    const masthead = container.firstElementChild as HTMLElement;
-    expect(masthead.style.getPropertyValue("--masthead-spot")).toBe("");
-    expect(masthead.style.getPropertyValue("--masthead-on")).toBe("");
+  it("stays on the ground when given no spot", () => {
+    render(<Masthead title="Films" />);
+
+    expect(getComputedStyle(screen.getByRole("banner")).backgroundColor).toBe(
+      "rgba(0, 0, 0, 0)",
+    );
   });
 
   it("sets its section's spot and that spot's text colour", () => {
-    const { container } = render(
-      <Masthead title="Weigh ins" spot="weigh-ins" />,
-    );
-    const masthead = container.firstElementChild as HTMLElement;
-    expect(masthead.style.getPropertyValue("--masthead-spot")).toBe(
-      "var(--spot-weigh-ins)",
-    );
-    expect(masthead.style.getPropertyValue("--masthead-on")).toBe(
-      "var(--spot-weigh-ins-on)",
-    );
+    render(<Masthead title="Weigh ins" spot="weigh-ins" />);
+
+    expect(screen.getByRole("banner")).toHaveStyle({
+      backgroundColor: colours.spotWeighIns,
+      color: colours.spotWeighInsOn,
+    });
   });
 });

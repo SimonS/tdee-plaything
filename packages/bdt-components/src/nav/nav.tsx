@@ -12,47 +12,38 @@ type Mark = Spot | "ink" | "muted";
 const markColour = (mark: Mark): string =>
   mark === "ink" || mark === "muted" ? `var(--${mark})` : spotColour(mark);
 
-const sections: {
-  section: Section;
-  path: string;
-  label: string;
-  mark: Mark;
-}[] = [
-  { section: "everything", path: "lifelog", label: "Everything", mark: "ink" },
-  { section: "films", path: "films", label: "Films", mark: "films" },
-  {
-    section: "podcasts",
-    path: "podcasts",
-    label: "Podcasts",
-    mark: "podcasts",
-  },
-  {
-    section: "activities",
-    path: "activities",
-    label: "Activities",
-    mark: "activities",
-  },
-  {
-    section: "weigh-ins",
-    path: "weight",
-    label: "Weigh ins",
-    mark: "weigh-ins",
-  },
-  { section: "now", path: "now", label: "Now", mark: "muted" },
+const paths: Record<Section, string> = {
+  everything: "lifelog",
+  films: "films",
+  podcasts: "podcasts",
+  activities: "activities",
+  "weigh-ins": "weight",
+  now: "now",
+};
+
+const sections: { section: Section; label: string; mark: Mark }[] = [
+  { section: "everything", label: "Everything", mark: "ink" },
+  { section: "films", label: "Films", mark: "films" },
+  { section: "podcasts", label: "Podcasts", mark: "podcasts" },
+  { section: "activities", label: "Activities", mark: "activities" },
+  { section: "weigh-ins", label: "Weigh ins", mark: "weigh-ins" },
+  { section: "now", label: "Now", mark: "muted" },
 ];
+
+export const sectionHref = (section: Section): string => `/${paths[section]}/`;
 
 export const sectionFor = (pathname: string): Section | undefined => {
   const [, first] = pathname.split("/");
-  return sections.find(({ path }) => path === first)?.section;
+  return sections.find(({ section }) => paths[section] === first)?.section;
 };
 
 export const Nav = ({ current }: { current?: Section }): JSX.Element => (
   <nav className={mainMenu} aria-label="Sections">
     <ul>
-      {sections.map(({ section, path, label, mark }) => (
+      {sections.map(({ section, label, mark }) => (
         <li key={section}>
           <a
-            href={`/${path}/`}
+            href={sectionHref(section)}
             aria-current={section === current ? "page" : undefined}
             style={{ "--nav-spot": markColour(mark) } as CSSProperties}
           >

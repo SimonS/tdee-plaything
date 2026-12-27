@@ -53,6 +53,7 @@ describe("FilmEntry", () => {
       expect(fallback.querySelector("path")!.getAttribute("d")).toMatch(
         /^M4\.1 10\.2h15\.8v9\.7/,
       );
+      expect(fallback).toHaveStyle({ width: "112px", aspectRatio: "2 / 3" });
       expect(container.querySelector("img")).toBeNull();
     },
   );

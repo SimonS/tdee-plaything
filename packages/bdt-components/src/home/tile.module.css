@@ -1,0 +1,83 @@
+.tile {
+  display: flex;
+  text-decoration: none;
+}
+
+.wideOnPhone,
+.halfOnPhone {
+  flex: var(--shape) 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.frame {
+  aspect-ratio: var(--shape);
+  flex: none;
+  overflow: hidden;
+}
+
+.frame > * {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.lead .frame {
+  height: 480px;
+  max-width: 55%;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+
+.lead .text {
+  flex: 1;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 2rem;
+}
+
+.tile:hover h2,
+.tile:focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 599px) {
+  .lead {
+    flex-direction: column;
+  }
+
+  .halfOnPhone {
+    flex: 0 0 50%;
+  }
+
+  .wideOnPhone {
+    flex: 0 0 100%;
+    order: 1;
+  }
+
+  .lead .frame {
+    height: auto;
+    max-width: none;
+  }
+
+  .wideOnPhone .frame {
+    aspect-ratio: 2;
+  }
+
+  .text {
+    padding: 0.875rem;
+  }
+
+  .lead .text {
+    padding: 1.25rem;
+  }
+}

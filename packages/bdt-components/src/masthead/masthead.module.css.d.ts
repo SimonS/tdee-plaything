@@ -1,5 +1,5 @@
 export const masthead: string;
-export const spotBlock: string;
+export const padded: string;
 export const title: string;
 export const aside: string;
 export const lede: string;

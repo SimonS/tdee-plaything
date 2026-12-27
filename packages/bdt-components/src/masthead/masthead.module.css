@@ -7,12 +7,8 @@
 
 .title {
   flex: 1 1 auto;
-  font-family: var(--face-display);
   font-size: var(--type-numeral);
-  font-weight: 400;
   line-height: 0.85;
-  overflow-wrap: anywhere;
-  text-transform: uppercase;
 }
 
 .aside {
@@ -34,14 +30,8 @@
   line-height: 1;
 }
 
-.spotBlock {
+.padded {
   padding: var(--s2);
-}
-
-.spotBlock,
-.spotBlock * {
-  background-color: var(--masthead-spot);
-  color: var(--masthead-on);
 }
 
 @media (max-width: 599px) {

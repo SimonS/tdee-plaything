@@ -2,7 +2,7 @@ import type { JSX, ReactNode } from "react";
 import * as styles from "./ink-block.module.css";
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from "./sketch-route";
 
-export type InkBlockSize = "large" | "thumbnail" | "compact";
+export type InkBlockSize = "large" | "fill" | "thumbnail" | "compact";
 
 interface InkBlockProps {
   size: InkBlockSize;

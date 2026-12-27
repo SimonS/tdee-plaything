@@ -5,12 +5,6 @@
   padding: var(--s1);
 }
 
-.block,
-.block * {
-  background-color: var(--spot-weigh-ins);
-  color: var(--spot-weigh-ins-on);
-}
-
 .block .label {
   font-family: var(--face-text);
   font-size: var(--credits-size);

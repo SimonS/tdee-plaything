@@ -1,0 +1,11 @@
+.episode {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 599px) {
+  .episode {
+    font-size: 1rem;
+  }
+}

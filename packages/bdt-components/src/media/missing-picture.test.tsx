@@ -14,17 +14,13 @@ const strokes = (picture: HTMLElement) =>
 const inGrid = (picture: ReactElement) => <div className={grid}>{picture}</div>;
 
 describe("MissingPicture", () => {
-  it.each([
-    ["films", "2 / 3"],
-    ["podcasts", "1"],
-  ] as const)(
-    "draws its icon in ink on the %s spot, in the shape of the picture it stands in for",
-    (spot, aspectRatio) => {
+  it.each(["films", "podcasts"] as const)(
+    "draws its icon in ink on the %s spot",
+    (spot) => {
       render(<MissingPicture spot={spot} name="No picture" />);
       const picture = screen.getByRole("img", { name: "No picture" });
 
       expect(picture).toHaveAttribute("viewBox", "0 -20 300 300");
-      expect(picture).toHaveStyle({ width: "112px", aspectRatio });
       expect(picture.style.backgroundColor).toBe(spotColour(spot));
       expect(picture.style.getPropertyValue("--ink-colour")).toBe(
         onSpotColour(spot),
