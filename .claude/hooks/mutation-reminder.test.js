@@ -234,6 +234,65 @@ describe("mutation-reminder.sh", () => {
     expect(runHook("pnpm test")).toBe("");
   });
 
+  it("stays silent when the command mutated every changed source file", () => {
+    change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
+
+    expect(
+      runHook(
+        "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js,packages/wp-fetcher/src/getPosts.ts > mutate.log",
+      ),
+    ).toBe("");
+  });
+
+  it("reminds when the command mutated only some of the changed source files", () => {
+    change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
+
+    const output = runHook(
+      "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js",
+    );
+
+    expect(mutateCommandFrom(output)).toBe(
+      "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts,scripts/netlify-ignore.js",
+    );
+  });
+
+  it("reminds when the command mutated only some lines of a changed source file", () => {
+    change("scripts/netlify-ignore.js");
+
+    expect(
+      reminderFrom(
+        runHook(
+          "pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js:1-9",
+        ),
+      ),
+    ).toContain("scripts/netlify-ignore.js");
+  });
+
+  it("reminds when the command names a changed source file outside the mutate command", () => {
+    change("scripts/netlify-ignore.js");
+
+    expect(
+      reminderFrom(
+        runHook(
+          "cat scripts/netlify-ignore.js; pnpm test; pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+        ),
+      ),
+    ).toContain("scripts/netlify-ignore.js");
+  });
+
+  it("asks for hand-made mutants of plugin source when the command mutated the rest", () => {
+    change(
+      "packages/bdt-customisations/lib/register-films.php",
+      "scripts/netlify-ignore.js",
+    );
+
+    const reminder = reminderFrom(
+      runHook("pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js"),
+    );
+
+    expect(reminder).toContain("by hand");
+  });
+
   it("reminds again once a source file it named changes again", () => {
     change("packages/bdt-cdk/lambda/limits.ts");
     runHook("pnpm test");

@@ -7,7 +7,7 @@
 # files no test imports, such as packages/types and packages/bdt-cdk/bin; given only those,
 # Stryker stops with "No tests were executed". Deleted files are left out, and it stays
 # quiet while the changed source is the same as at its last reminder (kept in
-# .git/mutation-reminder-last).
+# .git/mutation-reminder-last), or when the command itself mutated every changed file whole.
 input=$(cat)
 cmd=$(echo "$input" | jq -r '.tool_input.command // empty')
 
@@ -19,6 +19,9 @@ changed=$(git diff --name-only --diff-filter=d HEAD -- '*.ts' '*.tsx' ':(glob)sc
   | grep -v '\.spec\.' \
   | grep -v '\.integration\.')
 [ -n "$changed" ] || exit 0
+
+mutated=$(echo "$cmd" | grep -oE 'pnpm mutate --mutate [^[:space:];&|]+' | awk '{ print $NF }' | tr ',' '\n')
+echo "$changed" | grep -qvxF -- "$mutated" || exit 0
 
 last_reminded="$(git rev-parse --git-dir)/mutation-reminder-last"
 diff_id=$(echo "$changed" | xargs git diff HEAD -- | git hash-object --stdin)
