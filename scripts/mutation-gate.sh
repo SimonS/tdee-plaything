@@ -16,7 +16,7 @@ remote=${1:-origin}
 read -ra mutate <<<"${MUTATION_GATE_MUTATE:-pnpm mutate --mutate}"
 no_commit=0000000000000000000000000000000000000000
 head=$(git rev-parse HEAD)
-files=""
+to_mutate=""
 
 while read -r _ local_sha remote_ref _; do
   [ "$local_sha" = "$no_commit" ] && continue
@@ -27,23 +27,24 @@ while read -r _ local_sha remote_ref _; do
     exit 1
   fi
   base=$(git merge-base "$remote/master" "$local_sha")
-  changed=()
-  while IFS= read -r file; do changed+=("$file"); done < <(changed_source "$base" "$local_sha")
-  [ "${#changed[@]}" -gt 0 ] || continue
+  changed=$(changed_source "$base" "$local_sha")
+  [ -n "$changed" ] || continue
 
   if [ "$local_sha" != "$head" ]; then
     echo "mutation-gate: Stryker tests the working tree; check out ${remote_ref#refs/heads/} and push again." >&2
     exit 1
   fi
-  if [ -n "$(git --literal-pathspecs status --porcelain -- "${changed[@]}")" ]; then
+  paths=()
+  while IFS= read -r path; do paths+=("$path"); done <<<"$changed"
+  if [ -n "$(git --literal-pathspecs status --porcelain -- "${paths[@]}")" ]; then
     echo "mutation-gate: these files have uncommitted changes; commit or stash them and push again:" >&2
-    printf '%s\n' "${changed[@]}" >&2
+    echo "$changed" >&2
     exit 1
   fi
-  files="$files$(printf '%s\n' "${changed[@]}")"$'\n'
+  to_mutate=$changed
 done
 
-[ -n "$files" ] || exit 0
-list=$(printf '%s' "$files" | sort -u | mutate_list)
+[ -n "$to_mutate" ] || exit 0
+list=$(echo "$to_mutate" | mutate_list)
 echo "mutation-gate: mutating $list" >&2
 "${mutate[@]}" "$list"

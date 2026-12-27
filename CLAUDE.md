@@ -35,8 +35,8 @@ packages/bdt-customisations/bin/lint-docker.sh
 
 # Mutation-test source files in packages/ and scripts/**/*.js with Stryker, running their Vitest tests:
 # comma-separated paths from the repo root, with ? for each bracket in a name, each optionally narrowed
-# to <file>:<start>-<end>. The run
-# rewrites the files it mutates in place until it ends, so every package's tests import the mutants.
+# to <file>:<start>-<end>. The run rewrites the files it mutates in place until it ends, so every
+# package's tests import the mutants.
 # Log text passed straight to console.* (template literals only when every placeholder is a plain name
 # or property), and deleting a log of only text and plain values or a block of nothing else, is
 # reported as Ignored (stryker-ignorers.mjs)

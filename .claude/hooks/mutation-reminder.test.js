@@ -1,23 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { gitRepo } from "../../scripts/test-support/git-repo.js";
 
 const hook = join(import.meta.dirname, "mutation-reminder.sh");
 
 let repo;
-
-const git = (...args) =>
-  execFileSync(
-    "git",
-    ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args],
-    { cwd: repo },
-  );
-
-const write = (path, content) => {
-  mkdirSync(join(repo, dirname(path)), { recursive: true });
-  writeFileSync(join(repo, path), content);
-};
+let git;
+let write;
 
 const seededFiles = [
   "packages/bdt-cdk/lambda/limits.ts",
@@ -68,6 +59,7 @@ const mutateCommandFrom = (output) =>
 
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), "mutation-reminder-"));
+  ({ git, write } = gitRepo(repo));
   git("init", "-q");
   seededFiles.forEach((path) => write(path, "original\n"));
   git("add", ".");
@@ -125,12 +117,6 @@ describe("mutation-reminder.sh", () => {
     );
   });
 
-  it("stays silent when only script tests and shell scripts changed", () => {
-    change("scripts/netlify-ignore.test.js", "scripts/mutation-gate.sh");
-
-    expect(runHook("pnpm test")).toBe("");
-  });
-
   it.each(["pnpm test", "pnpm verify", "pnpm vitest run packages/wp-fetcher"])(
     "reminds after %s",
     (command) => {
@@ -184,12 +170,6 @@ describe("mutation-reminder.sh", () => {
     expect(reminderFrom(runHook("pnpm test"))).not.toContain("by hand");
   });
 
-  it("stays silent when only plugin tests changed", () => {
-    change("packages/bdt-customisations/tests/test-films.php");
-
-    expect(runHook("bin/test-docker.sh")).toBe("");
-  });
-
   it("names a file with brackets by a pattern Stryker matches", () => {
     change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
 
@@ -198,15 +178,19 @@ describe("mutation-reminder.sh", () => {
     );
   });
 
-  it("stays silent when only files the push gate leaves out changed", () => {
-    change(
-      "packages/bdt-cdk/test/vitest-setup.ts",
-      "packages/bdt-components/src/test-support/vitest-setup.ts",
-      "packages/bdt-components/src/media/films.module.css.d.ts",
-      "packages/bdt-components/src/media/films.stories.tsx",
-      "packages/types/src/bdt.ts",
-      "packages/bdt-cdk/bin/app.ts",
-    );
+  it.each([
+    "scripts/netlify-ignore.test.js",
+    "scripts/mutation-gate.sh",
+    "packages/bdt-cdk/test/stack.test.ts",
+    "packages/bdt-cdk/test/vitest-setup.ts",
+    "packages/bdt-components/src/test-support/vitest-setup.ts",
+    "packages/bdt-components/src/media/films.module.css.d.ts",
+    "packages/bdt-components/src/media/films.stories.tsx",
+    "packages/types/src/bdt.ts",
+    "packages/bdt-cdk/bin/app.ts",
+    "packages/bdt-customisations/tests/test-films.php",
+  ])("stays silent when only %s changed", (path) => {
+    change(path);
 
     expect(runHook("pnpm test")).toBe("");
   });
@@ -215,12 +199,6 @@ describe("mutation-reminder.sh", () => {
     change("packages/bdt-cdk/lambda/limits.ts");
 
     expect(runHook("pnpm typecheck")).toBe("");
-  });
-
-  it("stays silent when only test files changed", () => {
-    change("packages/bdt-cdk/test/stack.test.ts");
-
-    expect(runHook("pnpm test")).toBe("");
   });
 
   it("leaves deleted source files out of the mutate command", () => {
