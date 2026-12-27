@@ -130,7 +130,11 @@ const Tile = ({
   return (
     <a
       href={sectionHref(section)}
-      className={classes(styles.tile, place && styles[place])}
+      className={classes(
+        styles.tile,
+        place === "lead" && styles.lead,
+        place === "wide" && styles.wide,
+      )}
       style={look}
     >
       <div className={styles.picture}>{picture}</div>

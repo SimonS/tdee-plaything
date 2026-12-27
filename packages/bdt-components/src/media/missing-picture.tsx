@@ -18,7 +18,7 @@ interface MissingPictureProps {
 export const MissingPicture = ({
   spot,
   name,
-  className = "",
+  className,
 }: MissingPictureProps): JSX.Element => {
   const colours = {
     backgroundColor: spotColour(spot),
@@ -26,7 +26,7 @@ export const MissingPicture = ({
   } as CSSProperties;
   return (
     <svg
-      className={`${className} ${strokeWidths}`}
+      className={[className, strokeWidths].join(" ")}
       style={colours}
       viewBox="0 -20 300 300"
       role="img"

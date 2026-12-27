@@ -130,6 +130,14 @@ describe("LatestLogs", () => {
     expect(caseOf(/70.0 kg/)).toBe("none");
   });
 
+  it("sets an episode in capitals when it leads", () => {
+    render(logs([podcast]));
+
+    expect(screen.getByRole("heading")).toHaveStyle({
+      textTransform: "uppercase",
+    });
+  });
+
   it("keeps a weight's unit as written when it leads", () => {
     render(logs([weight]));
 
