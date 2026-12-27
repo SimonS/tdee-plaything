@@ -1,6 +1,13 @@
 import react from '@astrojs/react';
 import { defineConfig, fontProviders } from 'astro/config';
 
+const archivo = {
+  provider: fontProviders.google(),
+  name: 'Archivo',
+  cssVariable: '--font-archivo',
+  styles: ['normal'],
+};
+
 export default defineConfig ({
   root: ".", // Where to resolve all URLs relative to. Useful if you have a monorepo project.
   site: "https://playground.breakfastdinnertea.co.uk/", // Your public domain, e.g.: https://my-site.dev/. Used to generate sitemaps and canonical URLs.
@@ -16,13 +23,12 @@ export default defineConfig ({
       cssVariable: '--font-league-gothic',
       styles: ['normal'],
     },
+    { ...archivo, weights: [400] },
+    { ...archivo, weights: [700] },
     {
-      provider: fontProviders.google(),
-      name: 'Archivo',
-      cssVariable: '--font-archivo',
-      weights: ['400 700'],
-      styles: ['normal'],
-      options: { experimental: { variableAxis: { wdth: [[62, 125]] } } },
+      ...archivo,
+      weights: [700],
+      options: { experimental: { variableAxis: { wdth: ['125'] } } },
     },
     {
       provider: fontProviders.google(),
