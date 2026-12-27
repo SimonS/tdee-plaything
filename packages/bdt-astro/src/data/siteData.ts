@@ -6,22 +6,26 @@ import chartWeighins from "@weight-fetcher/chartWeighins.ts";
 import getAllWeighins from "@weight-fetcher/getAllWeighins.ts";
 import getAllPosts from "@wp-fetcher/getAllPosts.ts";
 import getAllWordPressPages from "@wp-fetcher/getAllWordPressPages.ts";
+import { ARTWORK_DIR, withLocalArtwork } from "./artwork";
 
 const fetchSiteData = async () => {
-  const [weighins, films, podcasts, activities, posts, wordPressPages] =
+  const [weighins, films, artwork, activities, posts, wordPressPages] =
     await Promise.all([
       getAllWeighins(),
       getAllFilms(),
-      getAllPodcasts(),
+      getAllPodcasts().then((all) => withLocalArtwork(all, ARTWORK_DIR)),
       getAllActivities(),
       getAllPosts(),
       getAllWordPressPages(),
     ]);
 
+  const { podcasts, files: artworkFiles } = artwork;
+
   return {
     weighins: chartWeighins(weighins),
     films,
     podcasts,
+    artworkFiles,
     activities,
     posts,
     wordPressPages,

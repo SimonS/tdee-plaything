@@ -7,7 +7,8 @@ const podcast: PodcastSummary = {
   podcastTitle: "Test Episode",
   episodeURL: "https://example.com/ep1",
   feedTitle: "Test Podcast",
-  feedImage: "https://example.com/artwork.png",
+  feedImage: "/artwork/show-320.avif",
+  feedImageSrcSet: "/artwork/show-224.avif 224w, /artwork/show-320.avif 320w",
 };
 
 describe("PodcastEntry", () => {
@@ -16,7 +17,30 @@ describe("PodcastEntry", () => {
 
     expect(screen.getByRole("img", { name: "Test Podcast" })).toHaveAttribute(
       "src",
-      "https://example.com/artwork.png",
+      "/artwork/show-320.avif",
+    );
+  });
+
+  it("offers the artwork's other sizes for a slot that's wider on a desktop", () => {
+    render(<PodcastEntry podcast={podcast} />);
+    const artwork = screen.getByRole("img", { name: "Test Podcast" });
+
+    expect(artwork).toHaveAttribute(
+      "srcset",
+      "/artwork/show-224.avif 224w, /artwork/show-320.avif 320w",
+    );
+    expect(artwork).toHaveAttribute(
+      "sizes",
+      "(min-width: 1100px) 320px, (min-width: 600px) 572px, 112px",
+    );
+  });
+
+  it("asks for the thumbnail's size at every width under a day", () => {
+    render(<PodcastEntry podcast={podcast} underDay />);
+
+    expect(screen.getByRole("img", { name: "Test Podcast" })).toHaveAttribute(
+      "sizes",
+      "112px",
     );
   });
 

@@ -2,3 +2,6 @@
     command = "pnpm deploy-all"
     publish = "packages/bdt-astro/dist"
     ignore = "node ./scripts/netlify-ignore.js"
+
+[[plugins]]
+    package = "/scripts/keep-artwork"

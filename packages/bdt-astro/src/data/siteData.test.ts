@@ -1,13 +1,41 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import nock from "nock";
-import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
+import sharp from "sharp";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  test,
+  vi,
+} from "vitest";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
 
-afterEach(() => nock.cleanAll());
+let dir: string;
+
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "site-data-"));
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  nock("https://covers.example.com").get("/show.jpg").reply(404);
+});
+
+afterEach(async () => {
+  await rm(dir, { recursive: true });
+  nock.cleanAll();
+  vi.restoreAllMocks();
+});
 
 const loadSiteData = async () => {
   vi.resetModules();
+  vi.doMock("./artwork", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("./artwork")>()),
+    ARTWORK_DIR: dir,
+  }));
   return (await import("./siteData")).default;
 };
 
@@ -35,7 +63,7 @@ const podcast = {
   feedURL: "https://example.com/feed",
   episodeURL: "https://example.com/episode",
   feedTitle: "A feed",
-  feedImage: "feed.jpg",
+  feedImage: "https://covers.example.com/show.jpg",
 };
 
 const activity = {
@@ -91,13 +119,54 @@ test("builds the lifelog from the weigh-ins, films, podcasts and activities, wit
   expect(lifelog).toEqual([
     { day: "2022-03-09", entry: activity },
     { day: "2022-03-09", entry: weighin },
-    { day: "2022-03-08", entry: podcast },
+    { day: "2022-03-08", entry: { ...podcast, feedImage: "" } },
     { day: "2022-03-06", entry: film },
   ]);
   expect(queries.map(datasetOf).sort()).toEqual(
     ["exercises", "films", "pages", "podcasts", "posts", "weighins"].sort(),
   );
   expect(queries.join("\n")).not.toContain("contentNodes");
+});
+
+test("gives podcasts, and their entries in the lifelog, no artwork when it can't be fetched", async () => {
+  serveSite();
+  const siteData = await loadSiteData();
+
+  const { podcasts, artworkFiles, lifelog } = await siteData();
+
+  expect(podcasts).toEqual([
+    expect.objectContaining({ podcastTitle: "An episode", feedImage: "" }),
+  ]);
+  expect(artworkFiles).toEqual([]);
+  expect(JSON.stringify(lifelog)).not.toContain("covers.example.com");
+});
+
+test("gives podcasts, and their entries in the lifelog, copies of artwork it can fetch", async () => {
+  nock.cleanAll();
+  nock("https://covers.example.com")
+    .get("/show.jpg")
+    .reply(
+      200,
+      await sharp({
+        create: { width: 9, height: 9, channels: 3, background: "#336699" },
+      })
+        .png()
+        .toBuffer(),
+    );
+  serveSite();
+  const siteData = await loadSiteData();
+
+  const { podcasts, artworkFiles, lifelog } = await siteData();
+
+  expect(artworkFiles).toHaveLength(3);
+  const artwork = {
+    feedImage: `/artwork/${artworkFiles[1]}`,
+    feedImageSrcSet: expect.stringContaining(`/artwork/${artworkFiles[2]}`),
+  };
+  expect(podcasts).toEqual([expect.objectContaining(artwork)]);
+  expect(lifelog.map(({ entry }) => entry)).toContainEqual(
+    expect.objectContaining(artwork),
+  );
 });
 
 test("fetches every dataset at the same time", async () => {

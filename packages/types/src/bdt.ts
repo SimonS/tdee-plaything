@@ -19,11 +19,17 @@ export interface Podcast {
   episodeURL: string | null;
   feedTitle: string;
   feedImage: string;
+  feedImageSrcSet?: string;
 }
 
 export type PodcastSummary = Pick<
   Podcast,
-  "listenDate" | "podcastTitle" | "episodeURL" | "feedTitle" | "feedImage"
+  | "listenDate"
+  | "podcastTitle"
+  | "episodeURL"
+  | "feedTitle"
+  | "feedImage"
+  | "feedImageSrcSet"
 >;
 
 export type FilmSummary = Pick<
