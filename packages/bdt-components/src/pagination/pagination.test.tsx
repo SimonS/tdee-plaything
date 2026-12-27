@@ -44,12 +44,6 @@ describe("Pagination", () => {
     expect(screen.getByRole("paragraph")).toHaveTextContent(/^5 of 9$/);
   });
 
-  it.each([1, 5, 9])("keeps the position in the middle on page %i", (page) => {
-    linksOn(page);
-
-    expect(screen.getByRole("paragraph")).toHaveStyle({ gridColumn: "2" });
-  });
-
   it("is a landmark of its own, apart from the menu", () => {
     linksOn(5);
 

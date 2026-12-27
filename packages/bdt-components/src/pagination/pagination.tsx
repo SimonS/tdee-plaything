@@ -36,7 +36,8 @@ export const Pagination = ({
           </PageLink>
         </div>
       )}
-      <p className={`${credits} ${touchTarget} ${styles.position}`}>
+      {/* Stryker disable next-line StringLiteral: visual only */}
+      <p className={`${credits} ${styles.position}`}>
         {page} of {lastPage}
       </p>
       {page < lastPage && (

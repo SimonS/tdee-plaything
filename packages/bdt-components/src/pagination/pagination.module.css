@@ -11,7 +11,10 @@
 }
 
 .position {
+  align-content: center;
+  display: grid;
   grid-column: 2;
+  min-height: 44px;
 }
 
 .older {
@@ -33,6 +36,7 @@
   .newer {
     align-items: flex-start;
     flex-direction: column-reverse;
+    reading-flow: flex-visual;
   }
 
   .older {
