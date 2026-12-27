@@ -3,8 +3,8 @@
   text-decoration: none;
 }
 
-.wide,
-.half {
+.wideOnPhone,
+.halfOnPhone {
   flex: var(--shape) 1 0;
   flex-direction: column;
   min-width: 0;
@@ -55,17 +55,13 @@
     flex-direction: column;
   }
 
-  .half {
+  .halfOnPhone {
     flex: 0 0 50%;
   }
 
-  .wide {
+  .wideOnPhone {
     flex: 0 0 100%;
     order: 1;
-  }
-
-  .frame {
-    aspect-ratio: var(--phone-shape);
   }
 
   .lead .frame {
@@ -73,7 +69,7 @@
     max-width: none;
   }
 
-  .wide .frame {
+  .wideOnPhone .frame {
     aspect-ratio: 2;
   }
 

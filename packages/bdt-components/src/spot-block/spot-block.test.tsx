@@ -4,19 +4,32 @@ import { SpotBlock } from "./spot-block";
 import "../tokens/tokens.css";
 
 describe("SpotBlock", () => {
-  it("sets itself and all it holds on the spot, in that spot's text colour", () => {
+  it("is on the spot, with its text in that spot's text colour", () => {
     render(
       <SpotBlock as="a" spot="films" className="anything" href="/films/">
         <span>Inside</span>
       </SpotBlock>,
     );
-    const onTheSpot = {
+
+    expect(screen.getByRole("link")).toHaveStyle({
       backgroundColor: colours.spotFilms,
       color: colours.spotFilmsOn,
-    };
+    });
+    expect(screen.getByText("Inside")).toHaveStyle({
+      color: colours.spotFilmsOn,
+    });
+  });
 
-    expect(screen.getByRole("link")).toHaveStyle(onTheSpot);
-    expect(screen.getByText("Inside")).toHaveStyle(onTheSpot);
+  it("shows through what it holds, so no part covers another", () => {
+    render(
+      <SpotBlock as="div" spot="films" className="anything">
+        <span>Inside</span>
+      </SpotBlock>,
+    );
+
+    expect(getComputedStyle(screen.getByText("Inside")).backgroundColor).toBe(
+      "rgba(0, 0, 0, 0)",
+    );
   });
 
   it("is the element asked for, with that element's attributes, class and style", () => {

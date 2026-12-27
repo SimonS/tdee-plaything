@@ -1,9 +1,9 @@
 import type { JSX } from "react";
 import type { Film } from "@tdee/types/src/bdt";
 import { FilmPicture } from "../media/film-picture";
-import { year } from "../media/media-entry.module.css";
+import { FilmTitle } from "../media/film-title";
 import { Tile, type PlacedLog } from "./tile";
-import { TileTitle } from "./tile-title";
+import { titleStyleFor } from "./title-style";
 
 export const FilmTile = ({
   film,
@@ -13,13 +13,8 @@ export const FilmTile = ({
     {...placed}
     section="films"
     type="Watched"
-    title={
-      <TileTitle
-        place={placed.place}
-        text={film.filmTitle}
-        suffix={<span className={year}>{film.year}</span>}
-      />
-    }
+    title={<FilmTitle film={film} />}
+    titleStyle={titleStyleFor(film.filmTitle, placed.place)}
     picture={<FilmPicture film={film} posterWidth={500} alt="" />}
     shape={0.667}
   />

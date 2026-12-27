@@ -6,7 +6,7 @@ import { SpotBlock } from "../spot-block/spot-block";
 import type { Spot } from "../tokens/tokens";
 import * as styles from "./tile.module.css";
 
-export type Place = "lead" | "wide" | "half";
+export type Place = "lead" | "halfOnPhone" | "wideOnPhone";
 
 export interface PlacedLog {
   day: string;
@@ -17,10 +17,10 @@ interface TileProps extends PlacedLog {
   section: Section & Spot;
   type: string;
   title: ReactNode;
+  titleStyle: string;
   detail?: string;
   picture: ReactNode;
   shape: number;
-  phoneShape?: number;
 }
 
 export const Tile = ({
@@ -29,22 +29,22 @@ export const Tile = ({
   place,
   type,
   title,
+  titleStyle,
   detail,
   picture,
   shape,
-  phoneShape = shape,
 }: TileProps): JSX.Element => (
   <SpotBlock
     as="a"
     spot={section}
     href={sectionHref(section)}
     className={`${styles.tile} ${styles[place]}`}
-    style={{ "--shape": shape, "--phone-shape": phoneShape } as CSSProperties}
+    style={{ "--shape": shape } as CSSProperties}
   >
     <div className={styles.frame}>{picture}</div>
     <div className={styles.text}>
       <Credits items={[type, dateCredit(day)]} />
-      {title}
+      <h2 className={titleStyle}>{title}</h2>
       {detail && <Credits items={[detail]} />}
     </div>
   </SpotBlock>

@@ -3,7 +3,8 @@ import type { FilmSummary } from "@tdee/types/src/bdt";
 import { EntryText } from "./entry-text";
 import { FilmPicture } from "./film-picture";
 import { FilmRatingSquares } from "./film-rating-squares";
-import { entry, filmTitle, picture, year } from "./media-entry.module.css";
+import { FilmTitle } from "./film-title";
+import { entry, filmTitle, picture } from "./media-entry.module.css";
 
 interface FilmProps {
   film: FilmSummary;
@@ -19,11 +20,7 @@ export const FilmEntry = ({ film, underDay }: FilmProps): JSX.Element => (
       className={picture}
     />
     <EntryText
-      title={
-        <>
-          {film.filmTitle} <span className={year}>{film.year}</span>
-        </>
-      }
+      title={<FilmTitle film={film} />}
       titleStyle={filmTitle}
       spot="films"
       type="Watched"

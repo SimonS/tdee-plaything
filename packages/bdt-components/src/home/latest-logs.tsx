@@ -26,7 +26,7 @@ export const LatestLogs = ({
             key={i}
             item={item}
             weighins={weighins}
-            place={isWide(item.entry) ? "wide" : "half"}
+            place={isWide(item.entry) ? "wideOnPhone" : "halfOnPhone"}
           />
         ))}
       </div>

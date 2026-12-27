@@ -3,7 +3,7 @@ import type { Podcast } from "@tdee/types/src/bdt";
 import { PodcastPicture } from "../media/podcast-picture";
 import { episode } from "./podcast-tile.module.css";
 import { Tile, type PlacedLog } from "./tile";
-import { TileTitle } from "./tile-title";
+import { titleStyleFor } from "./title-style";
 
 export const PodcastTile = ({
   podcast,
@@ -13,12 +13,11 @@ export const PodcastTile = ({
     {...placed}
     section="podcasts"
     type="Listened"
-    title={
-      placed.place === "lead" ? (
-        <TileTitle place="lead" text={podcast.podcastTitle} />
-      ) : (
-        <h2 className={episode}>{podcast.podcastTitle}</h2>
-      )
+    title={podcast.podcastTitle}
+    titleStyle={
+      placed.place === "lead"
+        ? titleStyleFor(podcast.podcastTitle, "lead")
+        : episode
     }
     detail={podcast.feedTitle}
     picture={

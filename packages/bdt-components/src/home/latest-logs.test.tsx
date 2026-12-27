@@ -350,4 +350,30 @@ describe("LatestLogs", () => {
       });
     },
   );
+
+  it("on a phone, makes the full-width picture below the lead shallower and keeps the others' shapes", () => {
+    const page = renderOnPhone(logs(everyKind));
+    const shapeOf = (title: RegExp) =>
+      getComputedStyle(linkFor(title, page).firstElementChild!).aspectRatio;
+
+    expect(shapeOf(/Test Film/)).toBe("0.667 / 1");
+    expect(shapeOf(/Test Episode/)).toBe("1 / 1");
+    expect(shapeOf(/Test Walk/)).toBe("1.1 / 1");
+    expect(shapeOf(/70.0 kg/)).toBe("2 / 1");
+  });
+
+  it("on a phone, sets the titles below the lead smaller", () => {
+    const sizes = (page: Pick<typeof screen, "getAllByRole">) =>
+      page
+        .getAllByRole("heading")
+        .slice(1)
+        .map((title) => parseFloat(getComputedStyle(title).fontSize));
+    const { unmount } = render(logs(leadingWith(film)));
+    const wide = sizes(screen);
+    unmount();
+
+    sizes(renderOnPhone(logs(leadingWith(film)))).forEach((size, i) =>
+      expect(size).toBeLessThan(wide[i]!),
+    );
+  });
 });
