@@ -121,6 +121,16 @@ describe("mutation-gate.sh", () => {
     expect(mutatedFiles()).toBeUndefined();
   });
 
+  it("names a file with brackets by a pattern Stryker matches", () => {
+    commit("packages/bdt-astro/src/pages/films/day/[day].json.ts");
+
+    push();
+
+    expect(mutatedFiles()).toBe(
+      "packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    );
+  });
+
   it("leaves deleted source files out", () => {
     git("rm", "-q", "packages/bdt-cdk/lib/stack.ts");
     commit("packages/wp-fetcher/src/getPosts.ts");

@@ -28,6 +28,9 @@ const seededFiles = [
   "packages/bdt-components/src/dates/published-date.tsx",
   "packages/bdt-components/src/test-support/vitest-setup.ts",
   "packages/bdt-components/src/media/films.module.css.d.ts",
+  "packages/bdt-components/src/media/films.stories.tsx",
+  "packages/types/src/bdt.ts",
+  "packages/bdt-cdk/bin/app.ts",
   "packages/bdt-astro/src/pages/films/day/[day].json.ts",
   "scripts/netlify-ignore.js",
   "scripts/netlify-ignore.test.js",
@@ -187,14 +190,25 @@ describe("mutation-reminder.sh", () => {
     expect(runHook("bin/test-docker.sh")).toBe("");
   });
 
-  it("leaves out the mutate command when only test support and type declarations changed", () => {
+  it("names a file with brackets by a pattern Stryker matches", () => {
+    change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
+
+    expect(mutateCommandFrom(runHook("pnpm test"))).toBe(
+      "pnpm mutate --mutate packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    );
+  });
+
+  it("stays silent when only files the push gate leaves out changed", () => {
     change(
       "packages/bdt-cdk/test/vitest-setup.ts",
       "packages/bdt-components/src/test-support/vitest-setup.ts",
       "packages/bdt-components/src/media/films.module.css.d.ts",
+      "packages/bdt-components/src/media/films.stories.tsx",
+      "packages/types/src/bdt.ts",
+      "packages/bdt-cdk/bin/app.ts",
     );
 
-    expect(reminderFrom(runHook("pnpm test"))).not.toContain("mutate");
+    expect(runHook("pnpm test")).toBe("");
   });
 
   it("stays silent after a command that isn't a test run", () => {
