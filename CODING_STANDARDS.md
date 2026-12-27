@@ -4,9 +4,9 @@ Judgement calls for review. Anything mechanical belongs in Oxlint or Prettier (`
 
 ## Broken windows
 
-Fix every smell the change adds or copies, however small. Fix those already in the functions, components and style rules it edits, in a separate commit. Report any whose fix needs files the change doesn't touch.
+Fix every smell the change adds or copies, however small. Fix those already in the functions, components and style rules it edits, in a separate commit. Report any existing one whose fix needs files the change doesn't touch.
 
-Review behaviour and structure before wording. Wording is a finding only when it's untrue or breaks a rule here.
+Review behaviour and structure before wording. Wording is a finding only when it's untrue or breaks a rule in this repo.
 
 ## Comments
 
