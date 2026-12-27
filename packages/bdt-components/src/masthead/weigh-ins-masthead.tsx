@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
 import { formatDate, inUtc } from "../dates/format-date";
+import { SpotBlock } from "../spot-block/spot-block";
 import { credits } from "../typography/credits.module.css";
 import type { WeighinRange } from "../visualisations/weighin-range";
 import { Masthead } from "./masthead";
@@ -36,7 +37,13 @@ const figures = ({ range, weighins }: WeighInsMastheadProps) => {
   const latest = weighins.at(-1);
   return (
     latest && (
-      <dl className={block} aria-live="polite" aria-atomic="true">
+      <SpotBlock
+        as="dl"
+        spot="weigh-ins"
+        className={block}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <Figure
           name={`Latest · ${formatDate(inUtc(latest.weighinTime))}`}
           kilograms={latest.weight.toFixed(1)}
@@ -51,7 +58,7 @@ const figures = ({ range, weighins }: WeighInsMastheadProps) => {
             latest.rollingAverage - weighins[0]!.rollingAverage,
           )}
         />
-      </dl>
+      </SpotBlock>
     )
   );
 };

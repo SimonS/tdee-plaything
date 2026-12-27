@@ -27,11 +27,7 @@
 
 .heroTitle,
 .title {
-  font-family: var(--face-display);
-  font-weight: 400;
   line-height: 0.92;
-  overflow-wrap: anywhere;
-  text-transform: uppercase;
 }
 
 .heroTitle {

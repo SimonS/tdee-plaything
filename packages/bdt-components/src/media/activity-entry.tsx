@@ -3,6 +3,7 @@ import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import type { Activity } from "@tdee/types/src/bdt";
 import { credits } from "../typography/credits.module.css";
+import { display } from "../typography/display.module.css";
 import {
   activityFigures,
   activitySummary,
@@ -49,7 +50,12 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
       >
         <div className={styles.text}>
           <ActivityCredits activity={activity} />
-          <h2 className={styles.heroTitle}>{activity.title}</h2>
+          <h2
+            // Stryker disable next-line StringLiteral: visual only
+            className={`${display} ${styles.heroTitle}`}
+          >
+            {activity.title}
+          </h2>
         </div>
         {figures.length > 0 && (
           <dl className={styles.figures}>
@@ -85,7 +91,12 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
         className={`h-entry ${styles.text}`}
       >
         <ActivityCredits activity={activity} />
-        <h2 className={styles.title}>{activity.title}</h2>
+        <h2
+          // Stryker disable next-line StringLiteral: visual only
+          className={`${display} ${styles.title}`}
+        >
+          {activity.title}
+        </h2>
         {summary && <p className={styles.summary}>{summary}</p>}
         <StravaLink activity={activity} />
       </div>

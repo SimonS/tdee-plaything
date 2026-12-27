@@ -1,0 +1,5 @@
+.block,
+.block * {
+  background-color: var(--block-spot);
+  color: var(--block-on);
+}
