@@ -15,7 +15,6 @@ const data = posts.slice(0, 10);
     {data.map((post) => <PostEntry post={post} />)}
 
     <Pagination
-      tag="a"
       pageNumber={1}
       urlRoot="/blog/page"
       pageInfo={{

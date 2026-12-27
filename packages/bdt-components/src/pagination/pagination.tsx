@@ -1,26 +1,18 @@
-import type { JSX, MouseEventHandler } from "react";
+import type { JSX } from "react";
 import * as paginationStyles from "./pagination.module.css";
 
-type PageInfo = { hasNextPage?: boolean; hasPreviousPage?: boolean };
-
-type CommonProps = {
-  pageInfo: PageInfo;
+interface PaginationProps {
+  pageInfo: { hasNextPage?: boolean; hasPreviousPage?: boolean };
   pageNumber?: number;
-};
-
-type LinkProps = CommonProps & {
-  tag: "a";
   urlRoot: string;
-};
+}
 
-type ButtonProps = CommonProps & {
-  tag: "button";
-  nextPageEvent?: MouseEventHandler;
-  previousPageEvent?: MouseEventHandler;
-};
-
-const getLinks = ({ pageInfo, urlRoot, pageNumber = 1 }: LinkProps) => (
-  <>
+export const Pagination = ({
+  pageInfo,
+  pageNumber = 1,
+  urlRoot,
+}: PaginationProps): JSX.Element => (
+  <nav className={paginationStyles.pagination}>
     {pageInfo.hasPreviousPage && (
       <a href={`${urlRoot}/${pageNumber - 1}`}>&lt; Previous</a>
     )}
@@ -32,33 +24,7 @@ const getLinks = ({ pageInfo, urlRoot, pageNumber = 1 }: LinkProps) => (
         Next &gt;
       </a>
     )}
-  </>
+  </nav>
 );
 
-const getButtons = ({
-  pageInfo,
-  // Stryker disable next-line ArrowFunction: the default handler only logs
-  nextPageEvent = (e) => console.log(e),
-  // Stryker disable next-line ArrowFunction: the default handler only logs
-  previousPageEvent = (e) => console.log(e),
-}: ButtonProps) => (
-  <>
-    {pageInfo.hasPreviousPage && (
-      <button onClick={previousPageEvent}>&lt;</button>
-    )}
-    {pageInfo.hasNextPage && (
-      <button className={paginationStyles.next} onClick={nextPageEvent}>
-        &gt;
-      </button>
-    )}
-  </>
-);
-
-export const Pagination = (props: LinkProps | ButtonProps): JSX.Element => {
-  return (
-    <nav className={paginationStyles.pagination}>
-      {props.tag === "a" ? getLinks(props) : getButtons(props)}
-    </nav>
-  );
-};
 export default Pagination;
