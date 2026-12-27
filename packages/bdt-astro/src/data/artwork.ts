@@ -9,7 +9,7 @@ import { join } from "node:path";
 import type { Podcast } from "@bdt-types/bdt";
 import sharp from "sharp";
 
-export const ARTWORK_DIR = "node_modules/.cache/podcast-artwork";
+export const ARTWORK_DIR = ".cache/podcast-artwork";
 const SIDES = [224, 320, 640] as const;
 const DEFAULT_SIDE = 320;
 const DOWNLOADS_AT_ONCE = 8;
