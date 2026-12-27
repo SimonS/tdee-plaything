@@ -43,7 +43,7 @@ const shapes: Record<LoggedSection, number> = {
 };
 
 const classes = (...names: (string | false | undefined)[]): string =>
-  // Stryker disable next-line StringLiteral: visual only
+  // Stryker disable next-line MethodExpression,StringLiteral: visual only
   names.filter(Boolean).join(" ");
 
 const LONG_TITLE = 25;

@@ -110,11 +110,11 @@ describe("LatestLogs", () => {
       );
       const { fontSize } = getComputedStyle(screen.getByRole("heading"));
       unmount();
-      return fontSize;
+      return parseFloat(fontSize);
     };
 
     expect(sizeOf("x".repeat(24))).toBe(sizeOf("x"));
-    expect(sizeOf("x".repeat(25))).not.toBe(sizeOf("x"));
+    expect(sizeOf("x".repeat(25))).toBeLessThan(sizeOf("x"));
     expect(sizeOf("x".repeat(25))).toBe(sizeOf("x".repeat(90)));
   });
 
@@ -278,7 +278,8 @@ describe("LatestLogs", () => {
     const row = linkFor(/Test Film/).parentElement!;
     const shares = getComputedStyle(row)
       .getPropertyValue("--columns")
-      .match(/[\d.]+(?=fr)/g);
+      .split(/(?<=\)) /)
+      .map((column) => column.match(/^minmax\(0, ([\d.]+)fr\)$/)?.[1]);
     const shapes = screen
       .getAllByRole("link")
       .slice(1)

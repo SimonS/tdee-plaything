@@ -1,4 +1,4 @@
-import { weightLine } from "./weight-line";
+import { WEIGHT_LINE_BOX, weightLine } from "./weight-line";
 
 const weighing = (...weights: number[]) =>
   weights.map((weight) => ({
@@ -17,6 +17,17 @@ describe("weightLine", () => {
       [150, 110],
       [292, 20],
     ]);
+  });
+
+  it("stays inside its box", () => {
+    const [left, top, width, height] = WEIGHT_LINE_BOX.split(" ").map(Number);
+
+    for (const [x, y] of pointsOf(weightLine(weighing(72, 70, 74)))) {
+      expect(x).toBeGreaterThan(left!);
+      expect(x).toBeLessThan(left! + width!);
+      expect(y).toBeGreaterThan(top!);
+      expect(y).toBeLessThan(top! + height!);
+    }
   });
 
   it("draws the last fourteen weigh-ins", () => {
