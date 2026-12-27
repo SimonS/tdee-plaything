@@ -26,7 +26,7 @@ describe("Podcasts", () => {
   it("shows instructional text before selection", () => {
     const { container } = render(<Podcasts />);
     expect(container).toHaveTextContent(
-      "Click a date to show listened podcasts for that day",
+      "Click a day or a week to show the podcasts listened to",
     );
   });
 
@@ -40,7 +40,7 @@ describe("Podcasts", () => {
       }),
     );
     expect(container).not.toHaveTextContent(
-      "Click a date to show listened podcasts for that day",
+      "Click a day or a week to show the podcasts listened to",
     );
     expect(container).toHaveTextContent("Podcast #1");
     expect(container).toHaveTextContent("Podcast #2");
@@ -107,7 +107,7 @@ describe("Podcasts", () => {
       }),
     );
     expect(container).toHaveTextContent(
-      "Couldn't load this day's podcasts. Try again.",
+      "Couldn't load these podcasts. Try again.",
     );
     expect(container).not.toHaveTextContent("No listens recorded");
   });

@@ -7,10 +7,10 @@ const steps = [
   { from: 1, desktop: 14, phone: 9 },
 ];
 
-const renderHeatmap = () =>
+const renderHeatmap = (data = [{ day: "2025-01-01", value: 1 }]) =>
   render(
     <Heatmap
-      data={[{ day: "2025-01-01", value: 1 }]}
+      data={data}
       currentYear={2026}
       spot="podcasts"
       noun={{ one: "listen", many: "listens" }}
@@ -35,6 +35,19 @@ it("takes its colour and wording from its caller", () => {
   expect(style.getPropertyValue("--heatmap-outline")).toBe(
     "var(--spot-podcasts-deep)",
   );
+});
+
+it("separates the thousands in its counts", () => {
+  renderHeatmap([
+    { day: "2025-01-01", value: 1000 },
+    { day: "2025-01-02", value: 512 },
+  ]);
+
+  expect(
+    screen.getByRole("button", {
+      name: "2025: 1,512 listens. Show every day",
+    }),
+  ).toBeInTheDocument();
 });
 
 it("names the months along the current year", () => {
