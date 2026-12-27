@@ -248,53 +248,64 @@ describe("mutation-reminder.sh", () => {
     expect(runHook("pnpm test")).toBe("");
   });
 
-  it("stays silent when the command mutated every changed source file", () => {
+  it.each([
+    "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js,packages/wp-fetcher/src/getPosts.ts > mutate.log",
+    'pnpm test; pnpm mutate --mutate "scripts/netlify-ignore.js,packages/wp-fetcher/src/getPosts.ts"',
+    "pnpm test\npnpm mutate --mutate scripts/netlify-ignore.js; pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+  ])("stays silent when %j mutated every changed source file", (command) => {
     change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
 
-    expect(
-      runHook(
-        "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js,packages/wp-fetcher/src/getPosts.ts > mutate.log",
-      ),
-    ).toBe("");
+    expect(runHook(command)).toBe("");
   });
 
-  it("reminds when the command mutated only some of the changed source files", () => {
+  it("stays silent on later test runs of source files a command mutated", () => {
+    change("scripts/netlify-ignore.js");
+    runHook("pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js");
+
+    expect(runHook("pnpm test")).toBe("");
+  });
+
+  it("names only the changed source files the command didn't mutate", () => {
     change("scripts/netlify-ignore.js", "packages/wp-fetcher/src/getPosts.ts");
 
     const output = runHook(
       "pnpm test && pnpm mutate --mutate scripts/netlify-ignore.js",
     );
 
+    expect(reminderFrom(output)).not.toContain("netlify-ignore.js");
     expect(mutateCommandFrom(output)).toBe(
-      "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts,scripts/netlify-ignore.js",
+      "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
     );
   });
 
-  it("reminds when the command mutated only some lines of a changed source file", () => {
+  it.each([
+    "pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js:1-9",
+    "cat scripts/netlify-ignore.js; pnpm test; pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
+  ])("reminds when %j didn't mutate the whole changed file", (command) => {
     change("scripts/netlify-ignore.js");
 
-    expect(
-      reminderFrom(
-        runHook(
-          "pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js:1-9",
-        ),
-      ),
-    ).toContain("scripts/netlify-ignore.js");
+    expect(mutateCommandFrom(runHook(command))).toBe(
+      "pnpm mutate --mutate scripts/netlify-ignore.js",
+    );
   });
 
-  it("reminds when the command names a changed source file outside the mutate command", () => {
-    change("scripts/netlify-ignore.js");
+  it.each([
+    [
+      "[day]",
+      "pnpm mutate --mutate packages/bdt-astro/src/pages/films/day/?day?.json.ts",
+    ],
+    ["?day?", ""],
+  ])("knows Stryker can't match brackets: %s", (name, reminded) => {
+    change("packages/bdt-astro/src/pages/films/day/[day].json.ts");
 
-    expect(
-      reminderFrom(
-        runHook(
-          "cat scripts/netlify-ignore.js; pnpm test; pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
-        ),
-      ),
-    ).toContain("scripts/netlify-ignore.js");
+    const output = runHook(
+      `pnpm test; pnpm mutate --mutate 'packages/bdt-astro/src/pages/films/day/${name}.json.ts'`,
+    );
+
+    expect(output && mutateCommandFrom(output)).toBe(reminded);
   });
 
-  it("asks for hand-made mutants of plugin source when the command mutated the rest", () => {
+  it("asks only for hand-made mutants of plugin source when the command mutated the rest", () => {
     change(
       "packages/bdt-customisations/lib/register-films.php",
       "scripts/netlify-ignore.js",
@@ -305,6 +316,7 @@ describe("mutation-reminder.sh", () => {
     );
 
     expect(reminder).toContain("by hand");
+    expect(reminder).not.toContain("netlify-ignore.js");
   });
 
   it("reminds again once a source file it named changes again", () => {

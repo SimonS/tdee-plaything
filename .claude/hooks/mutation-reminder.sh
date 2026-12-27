@@ -2,9 +2,11 @@
 # After a test run, remind Claude to apply the mutation-testing skill
 # to any changed source files — ensuring tests would catch real bugs, not just execute code.
 # The mutate command takes the files the push gate would (scripts/mutated-files.sh). Stryker can't
-# mutate the plugin's PHP, so the reminder asks for mutants made by hand. It stays quiet while the
-# changed source is the same as at its last reminder (kept in .git/mutation-reminder-last), or when
-# the command itself mutated every changed file whole.
+# mutate the plugin's PHP, so the reminder asks for mutants made by hand. It leaves out files the
+# command itself mutated whole, and stays quiet while the changed source is the same as when it last
+# looked (kept in .git/mutation-reminder-last). Known limits: it reads the command's text, so it
+# can't tell that a file was edited after its mutants ran, and it only knows the form
+# pnpm mutate --mutate <files>.
 # shellcheck source=/dev/null
 . "$(dirname "$0")/../../scripts/mutated-files.sh"
 
@@ -16,29 +18,32 @@ echo "$cmd" | grep -qE 'pnpm ([^;&|]* )?(test|verify)|vitest|bin/test-docker\.sh
 mutable=$(changed_source HEAD)
 plugin=$(git diff --name-only --diff-filter=d HEAD -- \
   ':(glob)packages/bdt-customisations/*.php' ':(glob)packages/bdt-customisations/lib/**/*.php')
-changed=$(printf '%s\n' "$mutable" "$plugin" | grep .)
-[ -n "$changed" ] || exit 0
+[ -n "$mutable$plugin" ] || exit 0
 
-mutated=$(echo "$cmd" | grep -oE 'pnpm mutate --mutate [^[:space:];&|]+' | awk '{ print $NF }' | tr ',' '\n')
-echo "$changed" | grep -qvxF -- "$mutated" || exit 0
+last_seen="$(git rev-parse --git-dir)/mutation-reminder-last"
+diff_id=$(printf '%s\n' "$mutable" "$plugin" | xargs git diff HEAD -- | git hash-object --stdin)
+[ "$diff_id" = "$(cat "$last_seen" 2>/dev/null)" ] && exit 0
+echo "$diff_id" > "$last_seen"
 
-last_reminded="$(git rev-parse --git-dir)/mutation-reminder-last"
-diff_id=$(echo "$changed" | xargs git diff HEAD -- | git hash-object --stdin)
-[ "$diff_id" = "$(cat "$last_reminded" 2>/dev/null)" ] && exit 0
-echo "$diff_id" > "$last_reminded"
+mutated=$(echo "$cmd" | tr -d "\"'" | grep -oE 'pnpm mutate --mutate [^[:space:];&|]+' | awk '{ print $NF }' | tr ',' '\n')
+unmutated=$(while IFS= read -r file; do
+  echo "$mutated" | grep -qxF -- "$(echo "$file" | mutate_list)" || echo "$file"
+done <<<"$mutable")
+remaining=$(printf '%s\n' "$unmutated" "$plugin" | grep .)
+[ -n "$remaining" ] || exit 0
 
 reminder="Once the tests pass, apply the mutation-testing skill to verify test quality for these changed source files:
-$changed"
+$remaining"
 
 if [ -n "$plugin" ]; then
   reminder="$reminder
 Stryker doesn't cover the PHP: mutate its changed lines by hand, running packages/bdt-customisations/bin/test-docker.sh on each mutant."
 fi
 
-if [ -n "$mutable" ]; then
+if [ -n "$unmutated" ]; then
   reminder="$reminder
 Mutate them with Stryker:
-pnpm mutate --mutate $(echo "$mutable" | mutate_list)"
+pnpm mutate --mutate $(echo "$unmutated" | mutate_list)"
 fi
 
 jq -n --arg reminder "$reminder" \

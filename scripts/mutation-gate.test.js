@@ -100,6 +100,8 @@ describe("mutation-gate.sh", () => {
       "packages/bdt-components/src/masthead/masthead.tsx",
       "packages/bdt-components/src/masthead/masthead.test.tsx",
       "packages/bdt-components/src/masthead/masthead.stories.tsx",
+      "packages/wp-fetcher/src/getPosts.spec.ts",
+      "packages/wp-fetcher/src/getPosts.integration.ts",
       "packages/bdt-components/src/test-support/vitest-setup.ts",
       "packages/bdt-components/src/media/films.module.css.d.ts",
       "packages/bdt-cdk/bin/app.ts",
