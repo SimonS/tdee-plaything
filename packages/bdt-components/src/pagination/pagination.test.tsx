@@ -1,93 +1,72 @@
-import { render, fireEvent } from "@testing-library/react";
-import Pagination from "./pagination";
+import { render, screen } from "@testing-library/react";
+import { Pagination } from "./pagination";
+import "../tokens/tokens.css";
 
-describe("Pagination links", () => {
-  it("renders a next link", () => {
-    const { getByText } = render(
-      <Pagination
-        tag={`a`}
-        pageInfo={{ hasNextPage: true }}
-        urlRoot="/foo/page"
-      />,
-    );
-    expect(getByText(/Next/)).toBeVisible();
+const names = ["Newest", "Newer", "Older", "Oldest"];
+
+const linksOn = (page: number, lastPage = 9) => {
+  render(<Pagination urlRoot="/foo/page" page={page} lastPage={lastPage} />);
+  return names.flatMap((name) =>
+    screen
+      .queryAllByRole("link", { name })
+      .map((link) => [name, link.getAttribute("href")]),
+  );
+};
+
+describe("Pagination", () => {
+  it("links to the pages either side and at both ends", () => {
+    expect(linksOn(5)).toEqual([
+      ["Newest", "/foo/page/1/"],
+      ["Newer", "/foo/page/4/"],
+      ["Older", "/foo/page/6/"],
+      ["Oldest", "/foo/page/9/"],
+    ]);
   });
 
-  it("omits a next link when not required", () => {
-    const { queryByText } = render(
-      <Pagination
-        tag={`a`}
-        pageInfo={{ hasNextPage: false }}
-        urlRoot="/foo/page"
-      />,
-    );
-    expect(queryByText(/Next/)).toBeNull();
+  it("goes only older from the first page", () => {
+    expect(linksOn(1)).toEqual([
+      ["Older", "/foo/page/2/"],
+      ["Oldest", "/foo/page/9/"],
+    ]);
   });
 
-  it("renders a previous link", () => {
-    const { getByText } = render(
-      <Pagination
-        tag={`a`}
-        pageInfo={{ hasPreviousPage: true }}
-        urlRoot="/foo/page"
-      />,
-    );
-    expect(getByText(/Previous/)).toBeVisible();
+  it("goes only newer from the last page", () => {
+    expect(linksOn(9)).toEqual([
+      ["Newest", "/foo/page/1/"],
+      ["Newer", "/foo/page/8/"],
+    ]);
   });
 
-  it("omits a previous link when not required", () => {
-    const { queryByText } = render(
-      <Pagination
-        tag={`a`}
-        pageInfo={{ hasPreviousPage: false }}
-        urlRoot="/foo/page"
-      />,
-    );
-    expect(queryByText(/Previous/)).toBeNull();
+  it("has nowhere to go from a list's only page", () => {
+    expect(linksOn(1, 1)).toEqual([]);
   });
 
-  it("creates the correct next link", () => {
-    const { getByText } = render(
-      <Pagination
-        tag={`a`}
-        pageInfo={{ hasNextPage: true }}
-        urlRoot="/foo/page"
-        pageNumber={1}
-      />,
-    );
-    expect(getByText(/Next/)).toHaveAttribute("href", "/foo/page/2");
+  it("says which page this is, and of how many", () => {
+    linksOn(5);
+
+    expect(screen.getByRole("paragraph")).toHaveTextContent(/^5 of 9$/);
   });
 
-  it("creates the correct previous link", () => {
-    const { getByText } = render(
-      <Pagination
-        tag={`a`}
-        pageInfo={{ hasPreviousPage: true }}
-        urlRoot="/foo/page"
-        pageNumber={2}
-      />,
-    );
-    expect(getByText(/Previous/)).toHaveAttribute("href", "/foo/page/1");
+  it("is a landmark of its own, apart from the menu", () => {
+    linksOn(5);
+
+    expect(
+      screen.getByRole("navigation", { name: "Pages" }),
+    ).toBeInTheDocument();
   });
-});
 
-describe("Pagination buttons", () => {
-  it("renders buttons and fires click events", () => {
-    const previousPageEvent = vi.fn();
-    const nextPageEvent = vi.fn();
-    const { getAllByRole } = render(
-      <Pagination
-        pageInfo={{ hasPreviousPage: true, hasNextPage: true }}
-        tag={`button`}
-        previousPageEvent={previousPageEvent}
-        nextPageEvent={nextPageEvent}
-      />,
-    );
-    expect(getAllByRole("button")).toHaveLength(2);
-    fireEvent.click(getAllByRole("button")[0]!);
-    fireEvent.click(getAllByRole("button")[1]!);
+  it("puts each link's name in a tooltip, as only its icon shows", () => {
+    linksOn(5);
 
-    expect(previousPageEvent).toHaveBeenCalled();
-    expect(nextPageEvent).toHaveBeenCalled();
+    expect(
+      screen.getAllByRole("link").map((link) => link.getAttribute("title")),
+    ).toEqual(names);
+  });
+
+  it("gives each link a target a thumb can hit", () => {
+    linksOn(5);
+
+    for (const link of screen.getAllByRole("link"))
+      expect(link).toHaveStyle({ minHeight: "44px", width: "44px" });
   });
 });

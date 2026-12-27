@@ -1,17 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
 import { RouteSketch } from "./route-sketch";
 import { SKETCH_HEIGHT, SKETCH_WIDTH, sketchRoute } from "./sketch-route";
-import { renderOnPhone } from "../test-support/phone";
+import { drawnBlots, drawnLine, strokeWidths } from "../test-support/ink-route";
+import { phoneBody } from "../test-support/phone";
 import { colours } from "../tokens/tokens";
 import "../tokens/tokens.css";
 
 const route = "_p~iF~ps|U_ulLnnqC_mqNvxq`@";
-
-const phoneFrame = (ui: ReactElement): HTMLElement => {
-  renderOnPhone(ui);
-  return [...document.querySelectorAll("iframe")].at(-1)!.contentDocument!.body;
-};
 
 describe("RouteSketch", () => {
   it("draws two ink strokes along the route", () => {
@@ -20,14 +15,9 @@ describe("RouteSketch", () => {
     );
     const [thick, thin] = container.querySelectorAll("path");
     const { line } = sketchRoute(route);
-    const drawn = thick!
-      .getAttribute("d")!
-      .slice(1)
-      .split("L")
-      .map((point) => point.split(" ").map(Number));
 
     expect(thick!.getAttribute("d")).toMatch(/^M/);
-    expect(drawn).toEqual(
+    expect(drawnLine(container)).toEqual(
       line.map((point) => point.map((n) => Number(n.toFixed(1)))),
     );
     expect(thin!.getAttribute("d")).toBe(thick!.getAttribute("d"));
@@ -39,12 +29,7 @@ describe("RouteSketch", () => {
     );
     const { blots } = sketchRoute(route);
 
-    expect(
-      [...container.querySelectorAll("circle")].map((blot) => [
-        Number(blot.getAttribute("cx")),
-        Number(blot.getAttribute("cy")),
-      ]),
-    ).toEqual(blots);
+    expect(drawnBlots(container)).toEqual(blots);
   });
 
   it("shows the whole of the space the route is fitted to", () => {
@@ -100,7 +85,7 @@ describe("RouteSketch", () => {
     );
     expect(container.firstElementChild).toHaveStyle({ width: "168px" });
 
-    const phone = phoneFrame(
+    const phone = phoneBody(
       <RouteSketch size="thumbnail" encodedPolyline={route} />,
     );
     expect(phone.firstElementChild).toHaveStyle({ width: "104px" });
@@ -108,15 +93,12 @@ describe("RouteSketch", () => {
 
   it("leaves the thin stroke out of a thumbnail only on a phone", () => {
     const thumbnail = <RouteSketch size="thumbnail" encodedPolyline={route} />;
-    const thin = (root: HTMLElement) =>
-      root.ownerDocument.defaultView!.getComputedStyle(
-        root.querySelectorAll("path")[1]!,
-      ).strokeWidth;
+    const thin = (root: Element) => strokeWidths(root)[1];
 
     expect(thin(render(thumbnail).container)).toBe("2px");
-    expect(thin(phoneFrame(thumbnail))).toBe("0px");
+    expect(thin(phoneBody(thumbnail))).toBe("0px");
     expect(
-      thin(phoneFrame(<RouteSketch size="large" encodedPolyline={route} />)),
+      thin(phoneBody(<RouteSketch size="large" encodedPolyline={route} />)),
     ).toBe("1.8px");
   });
 });

@@ -1,18 +1,20 @@
 ---
 import ListLayout from "../../../layouts/ListLayout.astro";
 import { PodcastEntry } from "@components/media/podcast-entry";
+import { PAGE_SIZE } from "../../../data/pagination";
+import { sortPodcasts } from "@podcast-fetcher/getAllPodcasts.ts";
 import siteData from "../../../data/siteData";
 import { grid } from "@components/media/media-entry.module.css";
 
 export async function getStaticPaths({ paginate }) {
   const { podcasts } = await siteData();
-  return paginate(podcasts, { pageSize: 10 });
+  return paginate(sortPodcasts([...podcasts]).reverse(), { pageSize: PAGE_SIZE });
 }
 
 const { page } = Astro.props;
 ---
 
-<ListLayout name="Podcasts" urlRoot="/podcasts/page" page={page}>
+<ListLayout title={`Podcasts: Page ${page.currentPage}`} urlRoot="/podcasts/page" page={page}>
   <div class={grid}>
     {page.data.map((podcast) => <PodcastEntry podcast={podcast} />)}
   </div>

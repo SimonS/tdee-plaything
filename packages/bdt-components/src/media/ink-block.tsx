@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
 import * as styles from "./ink-block.module.css";
-import { SKETCH_HEIGHT, SKETCH_WIDTH } from "./sketch-route";
+import type { Point } from "./point";
+import { type Route, SKETCH_HEIGHT, SKETCH_WIDTH } from "./sketch-route";
 
 export type InkBlockSize = "large" | "fill" | "thumbnail" | "compact";
 
@@ -61,6 +62,22 @@ export const InkIcon = ({ drawing }: { drawing: string }): JSX.Element => (
     <path className={styles.thin} d={drawing} />
   </g>
 );
+
+const pathThrough = (line: Point[]): string =>
+  `M${line.map((point) => point.map((n) => n.toFixed(1)).join(" ")).join("L")}`;
+
+export const InkRoute = ({ line, blots }: Route): JSX.Element => {
+  const path = pathThrough(line);
+  return (
+    <>
+      <path className={styles.thick} d={path} />
+      <path className={styles.thin} d={path} />
+      {blots.map(([cx, cy], i) => (
+        <circle key={i} className={styles.blot} cx={cx} cy={cy} />
+      ))}
+    </>
+  );
+};
 
 export const InkBlock = ({
   size,

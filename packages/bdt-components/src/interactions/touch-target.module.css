@@ -1,0 +1,5 @@
+.touchTarget {
+  align-items: center;
+  display: flex;
+  min-height: var(--touch-target);
+}

@@ -10,6 +10,7 @@ import {
 import WeightGraph, {
   type SeriesVisibility,
 } from "../visualisations/weight-graph";
+import { touchTarget } from "./touch-target.module.css";
 import {
   control,
   controls,
@@ -29,7 +30,7 @@ type ControlProps = {
 const Control = ({ pressed, onPress, children }: ControlProps) => (
   <button
     type="button"
-    className={`${credits} ${control}`}
+    className={`${credits} ${touchTarget} ${control}`}
     aria-pressed={pressed}
     onClick={onPress}
   >

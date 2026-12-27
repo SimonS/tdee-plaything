@@ -1,31 +1,22 @@
 ---
 import LifelogIntro from "../components/LifelogIntro.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Masthead from "@components/masthead/masthead";
+import ListLayout from "../layouts/ListLayout.astro";
 import { LifelogDays } from "@components/media/lifelog-days";
-import Pagination from "@components/pagination/pagination.tsx";
 import { byDay } from "@data-wranglers/lifelog.ts";
+import { firstPageOf } from "../data/pagination";
 import siteData from "../data/siteData";
 
 const { lifelog } = await siteData();
-const data = lifelog.slice(0, 10);
+const page = firstPageOf(lifelog);
 ---
 
-<BaseLayout title="LifeLog">
-  <Masthead title="LifeLog!" />
-  <div class="stack listing">
-    <LifelogIntro />
+<ListLayout
+  title="LifeLog"
+  masthead="LifeLog!"
+  urlRoot="/lifelog/page"
+  page={page}
+>
+  <LifelogIntro />
 
-    <LifelogDays days={byDay(data)} />
-
-    <Pagination
-      tag={`a`}
-      pageNumber={1}
-      urlRoot={`/lifelog/page`}
-      pageInfo={{
-        hasNextPage: true,
-        hasPreviousPage: false,
-      }}
-    />
-  </div>
-</BaseLayout>
+  <LifelogDays days={byDay(page.data)} />
+</ListLayout>

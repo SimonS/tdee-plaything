@@ -1,9 +1,35 @@
 .pagination {
+  align-items: center;
+  display: grid;
+  grid-template-columns:
+    calc(2 * var(--touch-target))
+    minmax(auto, 8rem)
+    calc(2 * var(--touch-target));
+  justify-content: center;
+}
+
+.links {
   display: flex;
 }
 
-.next {
-  flex-grow: 1;
-  justify-content: flex-end;
-  text-align: right;
+.position {
+  grid-column: 2;
+  text-align: center;
+}
+
+.link {
+  justify-content: center;
+  width: var(--touch-target);
+}
+
+.icon {
+  fill: none;
+  height: 18px;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  width: 18px;
+}
+
+.link:hover .icon {
+  stroke-width: 3.75px;
 }

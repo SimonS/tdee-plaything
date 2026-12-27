@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 
-export const renderOnPhone = (ui: ReactElement) => {
+export const phoneBody = (ui: ReactElement): HTMLElement => {
   const frame = document.createElement("iframe");
   frame.width = "390";
   frame.height = "844";
@@ -14,5 +14,7 @@ export const renderOnPhone = (ui: ReactElement) => {
   );
   onTestFinished(() => frame.remove());
   render(ui, { container: body });
-  return within(body);
+  return body;
 };
+
+export const renderOnPhone = (ui: ReactElement) => within(phoneBody(ui));

@@ -38,6 +38,16 @@
   height: 100%;
 }
 
+.pageWide {
+  --ink-colour: var(--ink);
+  --thick: 3.4px;
+  --thin: 1px;
+  --start: 5px;
+
+  overflow: visible;
+  width: 100%;
+}
+
 .thumbnail {
   --sketch-padding: 18px;
   --thick: 7px;
@@ -113,9 +123,13 @@
 }
 
 @media (max-width: 599px) {
-  .large,
-  .fill {
+  .large {
     --sketch-padding: 24px;
+  }
+
+  .large,
+  .fill,
+  .pageWide {
     --thick: 5.5px;
     --thin: 1.8px;
     --start: 7.5px;

@@ -1,64 +1,69 @@
-import type { JSX, MouseEventHandler } from "react";
-import * as paginationStyles from "./pagination.module.css";
+import type { JSX } from "react";
+import { touchTarget } from "../interactions/touch-target.module.css";
+import { credits } from "../typography/credits.module.css";
+import * as styles from "./pagination.module.css";
 
-type PageInfo = { hasNextPage?: boolean; hasPreviousPage?: boolean };
-
-type CommonProps = {
-  pageInfo: PageInfo;
-  pageNumber?: number;
+// Stryker disable ObjectLiteral,StringLiteral: visual only
+const icons = {
+  Newest: "M3 3V15M16 3L9 9L16 15",
+  Newer: "M12 3L5 9L12 15",
+  Older: "M6 3L13 9L6 15",
+  Oldest: "M2 3L9 9L2 15M15 3V15",
 };
+// Stryker restore ObjectLiteral,StringLiteral
 
-type LinkProps = CommonProps & {
-  tag: "a";
+interface PageLinkProps {
+  name: keyof typeof icons;
+  href: string;
+}
+
+const PageLink = ({ name, href }: PageLinkProps): JSX.Element => (
+  <a
+    className={`${touchTarget} ${styles.link}`}
+    href={href}
+    aria-label={name}
+    title={name}
+  >
+    <svg className={styles.icon} viewBox="0 0 18 18" aria-hidden="true">
+      <path d={icons[name]} />
+    </svg>
+  </a>
+);
+
+interface PaginationProps {
   urlRoot: string;
-};
+  page: number;
+  lastPage: number;
+}
 
-type ButtonProps = CommonProps & {
-  tag: "button";
-  nextPageEvent?: MouseEventHandler;
-  previousPageEvent?: MouseEventHandler;
-};
-
-const getLinks = ({ pageInfo, urlRoot, pageNumber = 1 }: LinkProps) => (
-  <>
-    {pageInfo.hasPreviousPage && (
-      <a href={`${urlRoot}/${pageNumber - 1}`}>&lt; Previous</a>
-    )}
-    {pageInfo.hasNextPage && (
-      <a
-        className={paginationStyles.next}
-        href={`${urlRoot}/${pageNumber + 1}`}
-      >
-        Next &gt;
-      </a>
-    )}
-  </>
-);
-
-const getButtons = ({
-  pageInfo,
-  // Stryker disable next-line ArrowFunction: the default handler only logs
-  nextPageEvent = (e) => console.log(e),
-  // Stryker disable next-line ArrowFunction: the default handler only logs
-  previousPageEvent = (e) => console.log(e),
-}: ButtonProps) => (
-  <>
-    {pageInfo.hasPreviousPage && (
-      <button onClick={previousPageEvent}>&lt;</button>
-    )}
-    {pageInfo.hasNextPage && (
-      <button className={paginationStyles.next} onClick={nextPageEvent}>
-        &gt;
-      </button>
-    )}
-  </>
-);
-
-export const Pagination = (props: LinkProps | ButtonProps): JSX.Element => {
+export const Pagination = ({
+  urlRoot,
+  page,
+  lastPage,
+}: PaginationProps): JSX.Element => {
+  const hrefOf = (target: number) => `${urlRoot}/${target}/`;
   return (
-    <nav className={paginationStyles.pagination}>
-      {props.tag === "a" ? getLinks(props) : getButtons(props)}
+    <nav className={styles.pagination} aria-label="Pages">
+      {page > 1 && (
+        <div className={styles.links}>
+          <PageLink name="Newest" href={hrefOf(1)} />
+          <PageLink name="Newer" href={hrefOf(page - 1)} />
+        </div>
+      )}
+      <p
+        // Stryker disable next-line StringLiteral: visual only
+        className={`${credits} ${styles.position}`}
+      >
+        {page} of {lastPage}
+      </p>
+      {page < lastPage && (
+        <div className={styles.links}>
+          <PageLink name="Older" href={hrefOf(page + 1)} />
+          <PageLink name="Oldest" href={hrefOf(lastPage)} />
+        </div>
+      )}
     </nav>
   );
 };
+
 export default Pagination;

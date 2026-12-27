@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Heatmap from "./heatmap";
+import "../tokens/tokens.css";
 
 const steps = [
   { from: 0, desktop: 3, phone: 2 },
@@ -193,4 +194,12 @@ it("moves week by week in a folded year", async () => {
   expect(week("Week 3: 0 listens")).toHaveFocus();
   await user.keyboard("{ArrowUp}");
   expect(week("Week 2: 0 listens")).toHaveFocus();
+});
+
+it("gives a past year a target a thumb can hit", () => {
+  renderHeatmap();
+
+  expect(screen.getByRole("button", { name: /^2025/ })).toHaveStyle({
+    minHeight: "44px",
+  });
 });

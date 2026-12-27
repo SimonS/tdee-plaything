@@ -18,13 +18,10 @@
 }
 
 .control {
-  align-items: center;
   background: none;
   border: 0;
   cursor: pointer;
-  display: flex;
   gap: var(--s-3);
-  min-height: 44px;
 }
 
 .control[aria-pressed="true"] {

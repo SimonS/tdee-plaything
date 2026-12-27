@@ -1,16 +1,17 @@
 ---
 import ListLayout from "../../../layouts/ListLayout.astro";
 import Activities from "@components/media/activities";
+import { PAGE_SIZE } from "../../../data/pagination";
 import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
   const { activities } = await siteData();
-  return paginate([...activities].reverse(), { pageSize: 10 });
+  return paginate([...activities].reverse(), { pageSize: PAGE_SIZE });
 }
 
 const { page } = Astro.props;
 ---
 
-<ListLayout name="Activities" urlRoot="/activities/page" page={page}>
+<ListLayout title={`Activities: Page ${page.currentPage}`} urlRoot="/activities/page" page={page}>
   <Activities activities={page.data} />
 </ListLayout>
