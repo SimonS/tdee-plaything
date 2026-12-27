@@ -13,7 +13,7 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<BaseLayout>
+<BaseLayout title={`Activities: Page ${page.currentPage}`}>
   <Masthead title={`Activities: Page ${page.currentPage}`} />
   <div class="stack listing">
     <Activities activities={page.data} />

@@ -16,7 +16,7 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<BaseLayout title="LifeLog">
+<BaseLayout title={`LifeLog: Page ${page.currentPage}`}>
   <Masthead title={`LifeLog: Page ${page.currentPage}`} />
   <div class="stack listing">
     <div class="content">
@@ -24,8 +24,7 @@ const { page } = Astro.props;
         This is an aggregation of everything I log on this site. Like my own
         personal <a href="https://en.wikipedia.org/wiki/FriendFeed"
           >FriendFeed</a
-        >. It's ugly as sin, but a mid-step to something that's hopefully a bit
-        more interesting, as well as a scaffold to build upon.
+        >.
       </p>
     </div>
 
