@@ -4,12 +4,12 @@ import { NotFoundRoute } from "./not-found-route";
 const drawing = () => render(<NotFoundRoute />).container.querySelector("svg")!;
 
 const pointsOf = (svg: SVGSVGElement) =>
-  [
-    ...svg
-      .querySelector("path")!
-      .getAttribute("d")!
-      .matchAll(/[\d.-]+ [\d.-]+/g),
-  ].map(([point]) => point.split(" ").map(Number) as [number, number]);
+  svg
+    .querySelector("path")!
+    .getAttribute("d")!
+    .slice(1)
+    .split("L")
+    .map((point) => point.split(" ").map(Number));
 
 describe("NotFoundRoute", () => {
   it("is decoration, as the page's title says what's wrong", () => {
@@ -28,18 +28,21 @@ describe("NotFoundRoute", () => {
     expect(svg.firstElementChild).toHaveAttribute("filter", "url(#ink)");
   });
 
-  it("fits its box", () => {
+  it("fills its box without touching the edges", () => {
     const svg = drawing();
     const [, , width, height] = svg
       .getAttribute("viewBox")!
       .split(" ")
       .map(Number);
+    const points = pointsOf(svg);
+    const across = points.map(([x]) => x! / width!);
+    const down = points.map(([, y]) => y! / height!);
 
-    for (const [x, y] of pointsOf(svg)) {
-      expect(x).toBeGreaterThan(0);
-      expect(x).toBeLessThan(width!);
-      expect(y).toBeGreaterThan(0);
-      expect(y).toBeLessThan(height!);
+    for (const positions of [across, down]) {
+      expect(Math.min(...positions)).toBeGreaterThan(0);
+      expect(Math.min(...positions)).toBeLessThan(0.1);
+      expect(Math.max(...positions)).toBeGreaterThan(0.9);
+      expect(Math.max(...positions)).toBeLessThan(1);
     }
   });
 });
