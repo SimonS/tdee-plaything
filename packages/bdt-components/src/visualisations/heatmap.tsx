@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import type { DayCount, IsoDate } from "@tdee/types/src/bdt";
+import { touchTarget } from "../interactions/touch-target.module.css";
 import { type Spot, deepSpotColour, spotColour } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
 import {
@@ -216,7 +217,7 @@ const Year = ({
         type="button"
         aria-expanded={open}
         aria-label={`${label}. ${open ? "Show by week" : "Show every day"}`}
-        className={yearLabel}
+        className={`${touchTarget} ${yearLabel}`}
         onClick={() => setOpen(!open)}
       >
         {year}

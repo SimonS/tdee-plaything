@@ -21,8 +21,6 @@
 button.yearLabel {
   border: 0;
   cursor: pointer;
-  min-height: 44px;
-  text-align: left;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
