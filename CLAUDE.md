@@ -55,7 +55,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 
 **Core packages:**
 - `bdt-astro` — Main website (AstroJS, React 19, Nanostores)
-- `bdt-components` — Shared React component library (Nivo, Recharts)
+- `bdt-components` — Shared React component library (Recharts)
 - `bdt-cdk` — AWS CDK infrastructure (Lambda, SQS, SSM)
 - `bdt-customisations` — WordPress PHP plugin
 - `data-wranglers` — Data transformation utilities

@@ -26,8 +26,13 @@ const data = aggregatePodcasts(groupPodcastsByDate(sorted));
         >Overcast
       </a>.
     </p>
-    <PodcastCalendar client:only="react" aggregated={data} />
-    <Podcasts client:only="react" />
+    <PodcastCalendar
+      client:load
+      aggregated={data}
+      currentYear={new Date().getFullYear()}
+    />
+
+    <Podcasts client:load />
     <p>
       If my gratuitous calendar nav isn't working for you, feel free to check
       out <a href="/podcasts/page/1">my entire podcast stream in list form</a>

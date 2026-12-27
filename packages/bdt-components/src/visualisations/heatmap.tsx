@@ -62,7 +62,7 @@ const months = [
 const weeksInQuarter = 13;
 
 const counted = (count: number, { one, many }: Noun): string =>
-  `${count} ${count === 1 ? one : many}`;
+  `${count.toLocaleString("en-GB")} ${count === 1 ? one : many}`;
 
 const Marks = ({
   label,
