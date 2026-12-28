@@ -10,13 +10,13 @@ Review behaviour and structure before wording. Wording is a finding only when it
 
 ## Structure
 
-Judge a new file as if it had always been there: name each job it does. A component that works out data, words it and lays it out is several components.
+Each component does one job. One that does more than one of these is a finding, whether it's new or has grown: works out data, words it, lays it out. Formatting a value or passing words to a shared piece is part of the one job.
 
-Compare new code and styles with what the package already has, beyond the diff. A second copy of an existing pattern is a finding that names the original, and the fix is one shared piece used by both.
+Compare new code and styles with the whole repo, beyond the diff. A second copy of an existing pattern is a finding that names the original. The change that adds the copy replaces both with one shared piece, even when that means editing the original's file.
 
 Layout styles arrange whatever they're given. A selector or class in a layout that names a kind of content (a podcast, a weigh-in) belongs in that kind's own component.
 
-Styling reaches an element through a named class or a shared component, including one-off elements in a page.
+A one-off element in a page is styled through a named class or a shared component. Bare element selectors are for site-wide defaults, WordPress's HTML and a component's own contents.
 
 ## Comments
 
