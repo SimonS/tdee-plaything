@@ -16,19 +16,15 @@
 
 @media (max-width: 599px) {
   .block {
-    grid-auto-flow: row;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: none;
     width: auto;
-  }
-
-  .block > :first-child {
-    grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 353px) {
   .block {
+    grid-auto-flow: row;
     grid-template-columns: 1fr;
+    grid-template-rows: none;
   }
 }
