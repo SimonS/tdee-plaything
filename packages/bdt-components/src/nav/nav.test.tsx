@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { columnCount } from "../test-support/columns";
 import { renderOnPhone } from "../test-support/phone";
 import Nav, { sectionFor } from "./nav";
 
@@ -55,10 +56,7 @@ describe("Nav", () => {
     [390, 3],
   ])("on a %ipx screen, sets %i links to a row", (width, columns) => {
     const list = renderOnPhone(<Nav />, width).getByRole("list");
-    expect(
-      list.ownerDocument.defaultView!.getComputedStyle(list)
-        .gridTemplateColumns,
-    ).toMatch(new RegExp(`^repeat\\(${columns},`));
+    expect(columnCount(list)).toBe(columns);
   });
 });
 

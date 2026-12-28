@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { columnCount } from "../test-support/columns";
 import { renderOnPhone } from "../test-support/phone";
 import { activityIcon } from "./activity-icons";
 import { ActivityEntry, ActivityHero } from "./activity-entry";
@@ -92,15 +93,13 @@ describe("ActivityHero", () => {
   });
 
   it("sets its figures two to a row, or all in one row on a phone", () => {
-    const columns = (term: HTMLElement) =>
-      term.ownerDocument.defaultView!.getComputedStyle(term.closest("dl")!)
-        .gridTemplateColumns;
+    const columns = (term: HTMLElement) => columnCount(term.closest("dl")!);
 
     render(<ActivityHero activity={measured} />);
-    expect(columns(screen.getByText("Pace"))).toMatch(/^repeat\(2,/);
+    expect(columns(screen.getByText("Pace"))).toBe(2);
 
     const phone = renderOnPhone(<ActivityHero activity={measured} />);
-    expect(columns(phone.getByText("Pace"))).toMatch(/^repeat\(3,/);
+    expect(columns(phone.getByText("Pace"))).toBe(3);
   });
 
   it("has no list of figures when there are none", () => {
