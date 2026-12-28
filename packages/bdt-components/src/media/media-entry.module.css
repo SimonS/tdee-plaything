@@ -46,6 +46,7 @@
   flex-direction: column;
   gap: 0.4rem;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .filmTitle {
