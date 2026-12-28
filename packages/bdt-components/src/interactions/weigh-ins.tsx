@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, useState } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
-import WeighInsMasthead from "../masthead/weigh-ins-masthead";
+import { WeighInsMasthead } from "../masthead/weigh-ins-masthead";
 import { credits } from "../typography/credits.module.css";
 import {
   type WeighinRange,
@@ -77,7 +77,7 @@ const WeighIns = ({
 
   return (
     <>
-      <WeighInsMasthead range={range} weighins={inRange} />
+      <WeighInsMasthead weighins={inRange} />
       <div className={weighIns}>
         <ControlGroup label="Date range">
           {ranges.map((option) => (

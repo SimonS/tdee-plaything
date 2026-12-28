@@ -1,16 +1,16 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
-import { formatDate, inUtc } from "../dates/format-date";
 import { SpotBlock } from "../spot-block/spot-block";
-import { credits } from "../typography/credits.module.css";
-import type { WeighinRange } from "../visualisations/weighin-range";
+import {
+  AverageIcon,
+  HighestIcon,
+  LatestIcon,
+  LowestIcon,
+  TrendIcon,
+} from "./figure-icons";
 import { Masthead } from "./masthead";
+import { weighInFigures } from "./weigh-in-figures";
 import { block, label } from "./weigh-ins-masthead.module.css";
-
-type WeighInsMastheadProps = {
-  range: WeighinRange;
-  weighins: CalculatedWeighin[];
-};
 
 const signed = new Intl.NumberFormat("en-GB", {
   minimumFractionDigits: 1,
@@ -18,53 +18,62 @@ const signed = new Intl.NumberFormat("en-GB", {
   signDisplay: "exceptZero",
 });
 
-const mean = (numbers: number[]): number =>
-  numbers.reduce((total, number) => total + number, 0) / numbers.length;
+type FigureProps = { icon: ReactNode; name: string; kilograms: string };
 
-const Figure = ({ name, kilograms }: { name: string; kilograms: string }) => (
+const Figure = ({ icon, name, kilograms }: FigureProps) => (
   <div>
-    <dt
-      // Stryker disable next-line StringLiteral: visual only
-      className={`${credits} ${label}`}
-    >
+    <dt className={label}>
+      {icon}
       {name}
     </dt>
     <dd>{kilograms} kg</dd>
   </div>
 );
 
-const figures = ({ range, weighins }: WeighInsMastheadProps) => {
-  const latest = weighins.at(-1);
+const figures = (weighins: CalculatedWeighin[]) => {
+  const found = weighInFigures(weighins);
+  if (!found) return undefined;
+
+  const { latest, average, trend, lowest, highest } = found;
   return (
-    latest && (
-      <SpotBlock
-        as="dl"
-        spot="weigh-ins"
-        className={block}
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <Figure
-          name={`Latest · ${formatDate(inUtc(latest.weighinTime))}`}
-          kilograms={latest.weight.toFixed(1)}
-        />
-        <Figure
-          name={`Average · ${range}`}
-          kilograms={mean(weighins.map(({ weight }) => weight)).toFixed(1)}
-        />
-        <Figure
-          name={`Trend · ${range}`}
-          kilograms={signed.format(
-            latest.rollingAverage - weighins[0]!.rollingAverage,
-          )}
-        />
-      </SpotBlock>
-    )
+    <SpotBlock
+      as="dl"
+      spot="weigh-ins"
+      className={block}
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <Figure
+        icon={<LatestIcon />}
+        name="Latest"
+        kilograms={latest.toFixed(1)}
+      />
+      <Figure
+        icon={<AverageIcon />}
+        name="Average"
+        kilograms={average.toFixed(1)}
+      />
+      <Figure
+        icon={<TrendIcon change={trend} />}
+        name="Trend"
+        kilograms={signed.format(trend)}
+      />
+      <Figure
+        icon={<LowestIcon />}
+        name="Lowest"
+        kilograms={lowest.toFixed(1)}
+      />
+      <Figure
+        icon={<HighestIcon />}
+        name="Highest"
+        kilograms={highest.toFixed(1)}
+      />
+    </SpotBlock>
   );
 };
 
-export const WeighInsMasthead = (props: WeighInsMastheadProps): JSX.Element => (
-  <Masthead title="Weigh ins" figure={figures(props)} />
-);
-
-export default WeighInsMasthead;
+export const WeighInsMasthead = ({
+  weighins,
+}: {
+  weighins: CalculatedWeighin[];
+}): JSX.Element => <Masthead title="Weigh ins" figure={figures(weighins)} />;
