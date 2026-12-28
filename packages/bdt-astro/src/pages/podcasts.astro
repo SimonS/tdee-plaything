@@ -3,18 +3,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import PodcastsByDay from "@components/interactions/podcasts.tsx";
 
-import {
-  groupPodcastsByDate,
-  aggregatePodcasts,
-  sortPodcasts,
-  podcastDays,
-} from "@podcast-fetcher/getAllPodcasts.ts";
+import { countsOf } from "@data-wranglers/collections.ts";
+import { podcastDays } from "@podcast-fetcher/getAllPodcasts.ts";
 import siteData from "../data/siteData";
 
 const { podcasts } = await siteData();
-
-const sorted = sortPodcasts([...podcasts]);
-const data = aggregatePodcasts(groupPodcastsByDate(sorted));
+const days = podcastDays(podcasts);
 ---
 
 <BaseLayout title="Podcasts I've been listening to">
@@ -28,8 +22,8 @@ const data = aggregatePodcasts(groupPodcastsByDate(sorted));
     </p>
     <PodcastsByDay
       client:load
-      latest={podcastDays(podcasts).at(-1)}
-      aggregated={data}
+      latest={days.at(-1)}
+      aggregated={countsOf(days)}
       currentYear={new Date().getFullYear()}
     />
 
