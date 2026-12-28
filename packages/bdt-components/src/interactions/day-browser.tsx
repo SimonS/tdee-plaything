@@ -1,9 +1,9 @@
 import { type JSX, useState } from "react";
 import { useStore } from "@nanostores/react";
 import type { Day, DayCount, IsoDate } from "@tdee/types/src/bdt";
-import { DaySelection, type DayWording } from "../media/day-selection";
+import { DaySelection, type EntryDisplay } from "../media/day-selection";
 import { createDayStore } from "../stores/day-entries";
-import Heatmap, { type HeatmapStyle } from "../visualisations/heatmap";
+import Heatmap, { type HeatmapSubject } from "../visualisations/heatmap";
 
 export type DayBrowserData<T> = {
   latest?: Day<T>;
@@ -13,8 +13,8 @@ export type DayBrowserData<T> = {
 
 type DayBrowserProps<T> = DayBrowserData<T> & {
   urlFor: (day: IsoDate) => string;
-  wording: DayWording<T>;
-  heatmap: HeatmapStyle;
+  display: EntryDisplay<T>;
+  heatmap: HeatmapSubject;
 };
 
 export function DayBrowser<T>({
@@ -22,7 +22,7 @@ export function DayBrowser<T>({
   aggregated,
   currentYear,
   urlFor,
-  wording,
+  display,
   heatmap,
 }: DayBrowserProps<T>): JSX.Element {
   const [store] = useState(() => createDayStore(urlFor, latest));
@@ -30,7 +30,7 @@ export function DayBrowser<T>({
 
   return (
     <>
-      <DaySelection selection={selection} {...wording} />
+      <DaySelection selection={selection} {...display} />
       <Heatmap
         data={aggregated}
         currentYear={currentYear}

@@ -1,4 +1,5 @@
 import { createDayStore } from "./day-entries";
+import { deferred } from "../test-support/deferred";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 
 type Entry = { title: string };
@@ -95,16 +96,6 @@ it("shows the day as loading, without the previous day's entries, until its file
     entries: [],
   });
 });
-
-const deferred = () => {
-  let resolve: (response: Response) => void = () => {};
-  let reject: (error: Error) => void = () => {};
-  const promise = new Promise<Response>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-};
 
 it("ends on the second day when the first day's file arrives after it", async () => {
   const slow = deferred();

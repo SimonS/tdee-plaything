@@ -69,12 +69,12 @@ button.yearLabel {
   box-sizing: border-box;
 }
 
-.mark[aria-current="true"]::before {
+.mark[aria-pressed="true"]::before {
   background: var(--ink);
   border-color: var(--ink);
 }
 
-.mark[data-counted="false"][aria-current="true"]::before {
+.mark[data-counted="false"][aria-pressed="true"]::before {
   width: 50%;
 }
 
@@ -155,7 +155,7 @@ button.yearLabel {
     width: calc(100% * var(--phone) / var(--cell));
   }
 
-  .daily .mark[data-counted="false"][aria-current="false"]::before {
+  .daily .mark[data-counted="false"][aria-pressed="false"]::before {
     content: none;
   }
 

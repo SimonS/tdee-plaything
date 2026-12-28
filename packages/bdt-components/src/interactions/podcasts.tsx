@@ -24,7 +24,7 @@ const PodcastsByDay = (props: DayBrowserData<PodcastSummary>): JSX.Element => (
   <DayBrowser
     {...props}
     urlFor={(day) => `/podcasts/day/${day}.json`}
-    wording={{
+    display={{
       empty: "No listens recorded",
       failed: "Couldn't load these podcasts. Try again.",
       renderEntry: (podcast, i) => <PodcastEntry key={i} podcast={podcast} />,

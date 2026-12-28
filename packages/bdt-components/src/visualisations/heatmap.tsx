@@ -5,8 +5,7 @@ import {
   type ReactNode,
   useState,
 } from "react";
-import type { DayCount, IsoDate } from "@tdee/types/src/bdt";
-import type { DayRange } from "../stores/day-entries";
+import type { DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
 import { touchTarget } from "../interactions/touch-target.module.css";
 import { type Spot, deepSpotColour, spotColour } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
@@ -31,14 +30,14 @@ import {
 
 type Noun = { one: string; many: string };
 
-export type HeatmapStyle = {
+export type HeatmapSubject = {
   spot: Spot;
   noun: Noun;
   daySteps: Step[];
   weekSteps: Step[];
 };
 
-type Section = Omit<HeatmapStyle, "spot"> & {
+type Section = Omit<HeatmapSubject, "spot"> & {
   chosen?: DayRange;
   onSelect: (day: IsoDate) => void;
   onSelectWeek: (days: DayCount[]) => void;
@@ -112,7 +111,7 @@ const Marks = ({
           key={name}
           type="button"
           aria-label={name}
-          aria-current={chosen}
+          aria-pressed={chosen}
           className={mark}
           data-counted={count > 0}
           data-index={i}
@@ -148,7 +147,7 @@ const Days = ({
     marks={days.map(({ day, value, month, dayOfMonth, week, weekday }) => ({
       name: `${dayOfMonth} ${months[month - 1]} ${day.slice(0, 4)}: ${counted(value, noun)}`,
       count: value,
-      chosen: isChosen([{ day, value }], chosen),
+      chosen: isChosen(day, chosen),
       step: stepFor(daySteps, value),
       place: {
         "--week": week,
@@ -197,7 +196,7 @@ const Weeks = ({
       return {
         name: `Week ${i + 1}: ${counted(count, noun)}`,
         count,
-        chosen: isChosen(week, chosen),
+        chosen: week.some(({ day }) => isChosen(day, chosen)),
         step: stepFor(weekSteps, count),
         place: {
           "--quarter": quarter + 1,

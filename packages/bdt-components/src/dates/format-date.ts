@@ -1,4 +1,4 @@
-import type { IsoDate } from "@tdee/types/src/bdt";
+import type { DayRange } from "@tdee/types/src/bdt";
 
 const enGB = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
@@ -28,7 +28,7 @@ export const monthAndYear = (date: Date | string | number): string => {
   return `${month} ${year}`;
 };
 
-export const formatDateRange = (from: IsoDate, to: IsoDate): string => {
+export const formatDateRange = ({ from, to }: DayRange): string => {
   if (from === to) return formatDate(from);
   const [, firstDay, firstMonth] = formatDate(from).split(" ");
   const [, lastDay, lastMonth, year] = formatDate(to).split(" ");

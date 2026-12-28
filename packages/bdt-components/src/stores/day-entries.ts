@@ -1,13 +1,15 @@
-import type { Day, DayCount, IsoDate } from "@tdee/types/src/bdt";
+import type { Day, DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
 import { atom } from "nanostores";
 
-export type DayRange = { from: IsoDate; to: IsoDate };
-
-export type DayEntries<T> = {
-  chosen?: DayRange;
+type ChosenEntries<T> = {
+  chosen: DayRange;
   status: "loading" | "loaded" | "error";
   entries: T[];
 };
+
+type NothingLogged = { chosen?: undefined; status: "loaded"; entries: [] };
+
+export type DayEntries<T> = ChosenEntries<T> | NothingLogged;
 
 async function fetchEntries<T>(url: string): Promise<T[]> {
   const response = await fetch(url);
@@ -21,24 +23,28 @@ export function createDayStore<T>(
   urlFor: (day: IsoDate) => string,
   latest?: Day<T>,
 ) {
-  const store = atom<DayEntries<T>>({
-    chosen: latest && { from: latest.day, to: latest.day },
-    status: "loaded",
-    entries: latest?.entries ?? [],
-  });
+  const store = atom<DayEntries<T>>(
+    latest
+      ? {
+          chosen: { from: latest.day, to: latest.day },
+          status: "loaded",
+          entries: latest.entries,
+        }
+      : { status: "loaded", entries: [] },
+  );
 
   const load = async (chosen: DayRange, days: IsoDate[]) => {
     const loading: DayEntries<T> = { chosen, status: "loading", entries: [] };
     store.set(loading);
-    const stillSelected = () => store.get() === loading;
+    const stillChosen = () => store.get() === loading;
     try {
       const entries = await Promise.all(
         days.map((day) => fetchEntries<T>(urlFor(day))),
       );
-      if (stillSelected())
+      if (stillChosen())
         store.set({ chosen, status: "loaded", entries: entries.flat() });
     } catch {
-      if (stillSelected()) store.set({ chosen, status: "error", entries: [] });
+      if (stillChosen()) store.set({ chosen, status: "error", entries: [] });
     }
   };
 

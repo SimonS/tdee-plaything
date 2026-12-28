@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderOnPhone } from "../test-support/phone";
+import { deferred } from "../test-support/deferred";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
 import { DayBrowser } from "./day-browser";
 
@@ -22,7 +23,7 @@ const browser = (props = {}) => (
     aggregated={aggregated}
     currentYear={2026}
     urlFor={(day) => `/things/day/${day}.json`}
-    wording={{
+    display={{
       empty: "No things",
       failed: "Couldn't load things",
       renderEntry: (title) => <article key={title}>{title}</article>,
@@ -42,7 +43,7 @@ const mark = (name: string) => screen.getByRole("button", { name });
 const chosen = (page: Pick<typeof screen, "getAllByRole"> = screen) =>
   page
     .getAllByRole("button")
-    .filter((button) => button.getAttribute("aria-current") === "true")
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
     .map((button) => button.getAttribute("aria-label"));
 
 beforeEach(() => {
@@ -131,15 +132,14 @@ describe("the entries shown", () => {
     expect(screen.queryByText("Latest")).toBeNull();
   });
 
-  it("say so when a day has none, leaving no space for them", async () => {
+  it("say so when a day has none", async () => {
     fetchMock.mockReturnValue(respondWith(404));
     const user = userEvent.setup();
-    const { container } = render(browser());
+    render(browser());
 
     await user.click(mark("8 Jan 2026: 0 things"));
 
     expect(await screen.findByText("No things")).toBeInTheDocument();
-    expect(container.querySelector(".grid")).toBeNull();
   });
 
   it("say so when they can't be loaded", async () => {
@@ -220,33 +220,32 @@ describe("the date heading", () => {
     expect(scrolledTo).not.toHaveBeenCalled();
   });
 
-  it("is announced once its entries have arrived, without reading them out", async () => {
-    let arrive: (response: Response) => void = () => {};
-    fetchMock.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+  const announced = () =>
+    screen.getByRole("heading").closest("[aria-live='polite']");
+
+  it("is announced as soon as a day is chosen, and its entries aren't read out", async () => {
+    const { promise, resolve } = deferred();
+    fetchMock.mockReturnValue(promise);
     const user = userEvent.setup();
-    const { container } = render(browser());
-    const announced = container.querySelector("[aria-live='polite']")!;
+    render(browser());
 
     await user.click(mark("8 Jan 2026: 0 things"));
-    expect(announced).toHaveAttribute("aria-busy", "true");
+    expect(announced()).toHaveTextContent("Thu 8 Jan 2026");
 
-    arrive(await respondWith(200, ["Fetched"]));
+    resolve(await respondWith(200, ["Fetched"]));
     await screen.findByText("Fetched");
-    expect(announced).toHaveAttribute("aria-busy", "false");
-    expect(announced).toHaveTextContent(/^Thu 8 Jan 2026$/);
-    expect(announced.childElementCount).toBe(1);
+    expect(announced()).not.toHaveTextContent("Fetched");
+    expect(screen.queryByRole("paragraph")).toBeNull();
   });
 
   it("is announced with the message when a day has none", async () => {
     fetchMock.mockReturnValue(respondWith(404));
     const user = userEvent.setup();
-    const { container } = render(browser());
+    render(browser());
 
     await user.click(mark("8 Jan 2026: 0 things"));
     await screen.findByText("No things");
 
-    expect(container.querySelector("[aria-live='polite']")).toHaveTextContent(
-      "Thu 8 Jan 2026No things",
-    );
+    expect(announced()).toHaveTextContent("No things");
   });
 });

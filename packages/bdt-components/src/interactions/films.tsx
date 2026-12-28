@@ -23,7 +23,7 @@ const FilmsByDay = (props: DayBrowserData<FilmSummary>): JSX.Element => (
   <DayBrowser
     {...props}
     urlFor={(day) => `/films/day/${day}.json`}
-    wording={{
+    display={{
       empty: "No films watched",
       failed: "Couldn't load these films. Try again.",
       renderEntry: (film, i) => <FilmEntry key={i} film={film} />,

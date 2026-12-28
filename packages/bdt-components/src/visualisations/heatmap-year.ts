@@ -1,5 +1,4 @@
-import type { DayCount } from "@tdee/types/src/bdt";
-import type { DayRange } from "../stores/day-entries";
+import type { DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
 
 export type Step = { from: number; desktop: number; phone: number };
 
@@ -37,11 +36,8 @@ export const daysOfYear = (year: number, data: DayCount[]): YearDay[] => {
   });
 };
 
-export const isChosen = (
-  days: DayCount[],
-  chosen: DayRange | undefined,
-): boolean =>
-  days.some(({ day }) => chosen && day >= chosen.from && day <= chosen.to);
+export const isChosen = (day: IsoDate, chosen: DayRange | undefined): boolean =>
+  chosen !== undefined && day >= chosen.from && day <= chosen.to;
 
 export const totalOf = (days: DayCount[]): number =>
   days.reduce((total, { value }) => total + value, 0);
