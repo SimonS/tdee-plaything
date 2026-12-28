@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, useState } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
-import WeighInsMasthead from "../masthead/weigh-ins-masthead";
+import { WeighInsMasthead } from "../masthead/weigh-ins-masthead";
 import { credits } from "../typography/credits.module.css";
 import {
   type WeighinRange,

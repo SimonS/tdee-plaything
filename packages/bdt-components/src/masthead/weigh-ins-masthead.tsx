@@ -77,5 +77,3 @@ export const WeighInsMasthead = ({
 }: {
   weighins: CalculatedWeighin[];
 }): JSX.Element => <Masthead title="Weigh ins" figure={figures(weighins)} />;
-
-export default WeighInsMasthead;
