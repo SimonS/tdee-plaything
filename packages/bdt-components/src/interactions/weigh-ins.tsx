@@ -7,6 +7,7 @@ import {
   ranges,
   weighinsInRange,
 } from "../visualisations/weighin-range";
+import { WeightExtremes } from "../visualisations/weight-extremes";
 import WeightGraph, {
   type SeriesVisibility,
 } from "../visualisations/weight-graph";
@@ -90,6 +91,7 @@ const WeighIns = ({
             </Control>
           ))}
         </ControlGroup>
+        <WeightExtremes weighins={inRange} />
         <WeightGraph weighins={inRange} series={series} />
         <ControlGroup label="Series">
           {allSeries.map(({ key, label, mark }) => (

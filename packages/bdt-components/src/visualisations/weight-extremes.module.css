@@ -1,0 +1,19 @@
+.extremes {
+  column-gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.reading {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.reading dd {
+  margin: 0;
+}
+
+.extremes .unit {
+  text-transform: none;
+}

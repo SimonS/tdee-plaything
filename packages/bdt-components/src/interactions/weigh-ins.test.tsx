@@ -119,7 +119,24 @@ describe("WeighIns", () => {
     expect(average("YTD")).toHaveTextContent("85.0 kg");
   });
 
-  it("puts the chart straight after its date ranges, and what it's given last", () => {
+  it("gives the lowest and highest weights of the range alone", async () => {
+    render(
+      <WeighIns
+        weighins={[
+          { ...weighinOn("2026-01-05"), weight: 90 },
+          { ...weighinOn("2026-12-21"), weight: 79 },
+          { ...weighinOn("2026-12-22"), weight: 80 },
+        ]}
+      />,
+    );
+    const highest = () => screen.getByText("Highest").nextElementSibling;
+
+    expect(highest()).toHaveTextContent("80.0 kg · Tue 22 Dec 2026");
+    await userEvent.click(screen.getByRole("button", { name: "YTD" }));
+    expect(highest()).toHaveTextContent("90.0 kg · Mon 5 Jan 2026");
+  });
+
+  it("puts the chart straight after its date ranges and extremes, and what it's given last", () => {
     render(
       <WeighIns weighins={weighins}>
         <p>Where the data is from</p>
@@ -128,6 +145,7 @@ describe("WeighIns", () => {
     const inOrder = [
       screen.getByRole("heading"),
       screen.getByRole("group", { name: "Date range" }),
+      screen.getByText("Lowest"),
       screen.getByRole("application"),
       screen.getByRole("group", { name: "Series" }),
       screen.getByText("Where the data is from"),
