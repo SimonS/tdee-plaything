@@ -7,11 +7,25 @@ const fetchMock = stubFetch();
 
 const urlFor = (day: string) => `/things/day/${day}.json`;
 
-it("starts idle, with no day selected and no entries", () => {
-  const store = createDayStore<Entry>(urlFor);
+it("starts on the latest day, without fetching its entries", () => {
+  const store = createDayStore<Entry>(urlFor, {
+    day: "2022-01-01",
+    entries: [{ title: "Latest" }],
+  });
 
-  expect(store.get()).toEqual({ status: "idle", entries: [] });
+  expect(store.get()).toEqual({
+    chosen: { from: "2022-01-01", to: "2022-01-01" },
+    status: "loaded",
+    entries: [{ title: "Latest" }],
+  });
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("starts with no day and no entries when nothing has been logged", () => {
+  expect(createDayStore<Entry>(urlFor).get()).toEqual({
+    status: "loaded",
+    entries: [],
+  });
 });
 
 it("loads the selected day's entries from its file", async () => {
@@ -22,7 +36,7 @@ it("loads the selected day's entries from its file", async () => {
 
   expect(fetchMock).toHaveBeenCalledWith("/things/day/2022-01-01.json");
   expect(store.get()).toEqual({
-    selected: "2022-01-01",
+    chosen: { from: "2022-01-01", to: "2022-01-01" },
     status: "loaded",
     entries: [{ title: "First" }],
   });
@@ -35,7 +49,7 @@ it("treats a day with no file as a day with no entries", async () => {
   await store.select("2022-01-02");
 
   expect(store.get()).toEqual({
-    selected: "2022-01-02",
+    chosen: { from: "2022-01-02", to: "2022-01-02" },
     status: "loaded",
     entries: [],
   });
@@ -48,7 +62,7 @@ it("reports an error when the server fails", async () => {
   await store.select("2022-01-03");
 
   expect(store.get()).toEqual({
-    selected: "2022-01-03",
+    chosen: { from: "2022-01-03", to: "2022-01-03" },
     status: "error",
     entries: [],
   });
@@ -61,7 +75,7 @@ it("reports an error when the request can't be made", async () => {
   await store.select("2022-01-03");
 
   expect(store.get()).toEqual({
-    selected: "2022-01-03",
+    chosen: { from: "2022-01-03", to: "2022-01-03" },
     status: "error",
     entries: [],
   });
@@ -76,7 +90,7 @@ it("shows the day as loading, without the previous day's entries, until its file
   void store.select("2022-01-02");
 
   expect(store.get()).toEqual({
-    selected: "2022-01-02",
+    chosen: { from: "2022-01-02", to: "2022-01-02" },
     status: "loading",
     entries: [],
   });
@@ -105,7 +119,7 @@ it("ends on the second day when the first day's file arrives after it", async ()
   await first;
 
   expect(store.get()).toEqual({
-    selected: "2022-01-02",
+    chosen: { from: "2022-01-02", to: "2022-01-02" },
     status: "loaded",
     entries: [{ title: "Second" }],
   });
@@ -124,7 +138,7 @@ it("ends on the second day when the first day's request fails after it", async (
   await first;
 
   expect(store.get()).toEqual({
-    selected: "2022-01-02",
+    chosen: { from: "2022-01-02", to: "2022-01-02" },
     status: "loaded",
     entries: [{ title: "Second" }],
   });
@@ -148,8 +162,7 @@ describe("selectWeek", () => {
 
     const loading = store.selectWeek(week);
     expect(store.get()).toEqual({
-      selected: "2022-01-03",
-      until: "2022-01-09",
+      chosen: { from: "2022-01-03", to: "2022-01-09" },
       status: "loading",
       entries: [],
     });
@@ -161,8 +174,7 @@ describe("selectWeek", () => {
       ["/things/day/2022-01-06.json"],
     ]);
     expect(store.get()).toEqual({
-      selected: "2022-01-03",
-      until: "2022-01-09",
+      chosen: { from: "2022-01-03", to: "2022-01-09" },
       status: "loaded",
       entries: [{ title: "A" }, { title: "B" }, { title: "C" }],
     });
@@ -177,8 +189,7 @@ describe("selectWeek", () => {
     await store.selectWeek(week);
 
     expect(store.get()).toEqual({
-      selected: "2022-01-03",
-      until: "2022-01-09",
+      chosen: { from: "2022-01-03", to: "2022-01-09" },
       status: "error",
       entries: [],
     });
@@ -197,7 +208,7 @@ describe("selectWeek", () => {
     await first;
 
     expect(store.get()).toEqual({
-      selected: "2022-01-03",
+      chosen: { from: "2022-01-03", to: "2022-01-03" },
       status: "loaded",
       entries: [{ title: "Day" }],
     });

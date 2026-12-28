@@ -1,7 +1,8 @@
-import type { DayCount } from "@tdee/types/src/bdt";
+import type { JSX } from "react";
+import type { FilmSummary } from "@tdee/types/src/bdt";
+import { FilmEntry } from "../media/film-entry";
 import type { Step } from "../visualisations/heatmap-year";
-import Heatmap from "../visualisations/heatmap";
-import { films } from "../stores/films";
+import { DayBrowser, type DayBrowserData } from "./day-browser";
 
 export const daySteps: Step[] = [
   { from: 0, desktop: 3, phone: 2 },
@@ -18,23 +19,22 @@ export const weekSteps: Step[] = [
   { from: 6, desktop: 14, phone: 18 },
 ];
 
-const FilmCalendar = ({
-  aggregated,
-  currentYear,
-}: {
-  aggregated: DayCount[];
-  currentYear: number;
-}) => (
-  <Heatmap
-    data={aggregated}
-    currentYear={currentYear}
-    spot="films"
-    noun={{ one: "film", many: "films" }}
-    daySteps={daySteps}
-    weekSteps={weekSteps}
-    onSelect={films.select}
-    onSelectWeek={films.selectWeek}
+const FilmsByDay = (props: DayBrowserData<FilmSummary>): JSX.Element => (
+  <DayBrowser
+    {...props}
+    urlFor={(day) => `/films/day/${day}.json`}
+    wording={{
+      empty: "No films watched",
+      failed: "Couldn't load these films. Try again.",
+      renderEntry: (film, i) => <FilmEntry key={i} film={film} />,
+    }}
+    heatmap={{
+      spot: "films",
+      noun: { one: "film", many: "films" },
+      daySteps,
+      weekSteps,
+    }}
   />
 );
 
-export default FilmCalendar;
+export default FilmsByDay;

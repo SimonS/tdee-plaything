@@ -1,7 +1,8 @@
-import type { DayCount } from "@tdee/types/src/bdt";
+import type { JSX } from "react";
+import type { PodcastSummary } from "@tdee/types/src/bdt";
+import { PodcastEntry } from "../media/podcast-entry";
 import type { Step } from "../visualisations/heatmap-year";
-import Heatmap from "../visualisations/heatmap";
-import { podcasts } from "../stores/podcasts";
+import { DayBrowser, type DayBrowserData } from "./day-browser";
 
 export const daySteps: Step[] = [
   { from: 0, desktop: 3, phone: 2 },
@@ -19,23 +20,22 @@ export const weekSteps: Step[] = [
   { from: 40, desktop: 14, phone: 18 },
 ];
 
-const PodcastCalendar = ({
-  aggregated,
-  currentYear,
-}: {
-  aggregated: DayCount[];
-  currentYear: number;
-}) => (
-  <Heatmap
-    data={aggregated}
-    currentYear={currentYear}
-    spot="podcasts"
-    noun={{ one: "listen", many: "listens" }}
-    daySteps={daySteps}
-    weekSteps={weekSteps}
-    onSelect={podcasts.select}
-    onSelectWeek={podcasts.selectWeek}
+const PodcastsByDay = (props: DayBrowserData<PodcastSummary>): JSX.Element => (
+  <DayBrowser
+    {...props}
+    urlFor={(day) => `/podcasts/day/${day}.json`}
+    wording={{
+      empty: "No listens recorded",
+      failed: "Couldn't load these podcasts. Try again.",
+      renderEntry: (podcast, i) => <PodcastEntry key={i} podcast={podcast} />,
+    }}
+    heatmap={{
+      spot: "podcasts",
+      noun: { one: "listen", many: "listens" },
+      daySteps,
+      weekSteps,
+    }}
   />
 );
 
-export default PodcastCalendar;
+export default PodcastsByDay;
