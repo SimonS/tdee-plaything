@@ -13,7 +13,7 @@ const averages = (weighins: Weighin[]) =>
   );
 
 test("starts at the first weight, and keeps the weigh-in's own fields", () => {
-  const weighin = weighinAt("2021-12-22T08:02:00+0000", 80.4);
+  const weighin = weighinAt("2021-12-22T08:00:00+0000", 80.4);
 
   expect(rollingAverages([weighin])).toEqual([
     { ...weighin, rollingAverage: 80.4 },
