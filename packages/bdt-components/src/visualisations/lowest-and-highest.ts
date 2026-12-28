@@ -3,12 +3,14 @@ import type { Weighin } from "@tdee/types/src/bdt";
 export const lowestAndHighest = <T extends Pick<Weighin, "weight">>(
   oldestFirst: T[],
 ): { lowest: T; highest: T } | undefined => {
-  const weights = oldestFirst.map(({ weight }) => weight);
-  const lowest = oldestFirst.findLast(
-    ({ weight }) => weight === Math.min(...weights),
-  );
-  const highest = oldestFirst.findLast(
-    ({ weight }) => weight === Math.max(...weights),
-  );
-  return lowest && highest && { lowest, highest };
+  if (oldestFirst.length === 0) return undefined;
+
+  const newestFirst = [...oldestFirst].reverse();
+  const weights = newestFirst.map(({ weight }) => weight);
+  const latestAt = (target: number) =>
+    newestFirst.find(({ weight }) => weight === target)!;
+  return {
+    lowest: latestAt(Math.min(...weights)),
+    highest: latestAt(Math.max(...weights)),
+  };
 };
