@@ -2,9 +2,9 @@ import type { PostDate } from "@tdee/types/src/bdt";
 import lifelogOf, { byDay } from "./lifelog";
 
 const weighin = {
-  weighinTime: "2022-03-09T08:01:00+0000",
-  weight: 75.3,
-  bodyFatPercentage: 19.67,
+  weighinTime: "2022-03-09T08:00:00+0000",
+  weight: 70,
+  bodyFatPercentage: 20,
 };
 
 const film = {

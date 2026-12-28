@@ -8,6 +8,16 @@ Fix every smell the change adds or copies, however small. Fix those already in t
 
 Review behaviour and structure before wording. Wording is a finding only when it's untrue or breaks a rule in this repo.
 
+## Structure
+
+Each component does one job. One that does more than one of these is a finding, whether it's new or has grown: works out data, words it, lays it out. Formatting a value or passing words to a shared piece is part of the one job.
+
+Compare new code and styles with the whole repo, beyond the diff. A second copy of an existing pattern is a finding that names the original. The change that adds the copy replaces both with one shared piece, even when that means editing the original's file.
+
+Layout styles arrange whatever they're given. A selector or class in a layout that names a kind of content (a podcast, a weigh-in) belongs in that kind's own component.
+
+A one-off element in a page is styled through a named class or a shared component. Bare element selectors are for site-wide defaults, WordPress's HTML and a component's own contents.
+
 ## Comments
 
 Comments are sparing, and each one adds what the code can't say. Most files need none: a config file for a well-known tool reads through that tool's documentation. A script, or a file whose purpose its name and tool don't make plain, may carry one **header**: what it is, its usage, and what [Tooling](#tooling) asks for. Below any header the code speaks through its names, and each step's reason goes in the commit message and the PR body. The only inline comment is a directive a tool reads (`// oxlint-disable-next-line …`, `# shellcheck disable=…`).

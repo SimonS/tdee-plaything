@@ -40,9 +40,9 @@ const loadSiteData = async () => {
 };
 
 const weighin = {
-  weighinTime: "2022-03-09T08:01:00+0000",
-  weight: 75.3,
-  bodyFatPercentage: 19.67,
+  weighinTime: "2022-03-09T08:00:00+0000",
+  weight: 70,
+  bodyFatPercentage: 20,
 };
 
 const film = {
@@ -223,5 +223,5 @@ test("gives the weight chart its weigh-ins with their average", async () => {
 
   const { weighins } = await siteData();
 
-  expect(weighins).toEqual([{ ...weighin, rollingAverage: 75.3 }]);
+  expect(weighins).toEqual([{ ...weighin, rollingAverage: 70 }]);
 });
