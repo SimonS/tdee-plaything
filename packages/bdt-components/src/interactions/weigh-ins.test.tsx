@@ -119,35 +119,7 @@ describe("WeighIns", () => {
     expect(average("YTD")).toHaveTextContent("85.0 kg");
   });
 
-  it("gives the lowest and highest weights of the range alone", async () => {
-    render(
-      <WeighIns
-        weighins={[
-          { ...weighinOn("2026-01-05"), weight: 90 },
-          { ...weighinOn("2026-01-06"), weight: 70 },
-          { ...weighinOn("2026-12-21"), weight: 79 },
-          { ...weighinOn("2026-12-22"), weight: 80 },
-        ]}
-      />,
-    );
-    const extremes = () =>
-      screen
-        .getAllByRole("definition")
-        .map(({ textContent }) => textContent)
-        .slice(-2);
-
-    expect(extremes()).toEqual([
-      "79.0 kg · Mon 21 Dec 2026",
-      "80.0 kg · Tue 22 Dec 2026",
-    ]);
-    await userEvent.click(screen.getByRole("button", { name: "YTD" }));
-    expect(extremes()).toEqual([
-      "70.0 kg · Tue 6 Jan 2026",
-      "90.0 kg · Mon 5 Jan 2026",
-    ]);
-  });
-
-  it("puts the chart straight after its date ranges and extremes, and what it's given last", () => {
+  it("puts the chart straight after its date ranges, and what it's given last", () => {
     render(
       <WeighIns weighins={weighins}>
         <p>Where the data is from</p>
@@ -156,7 +128,6 @@ describe("WeighIns", () => {
     const inOrder = [
       screen.getByRole("heading"),
       screen.getByRole("group", { name: "Date range" }),
-      screen.getByText("Lowest"),
       screen.getByRole("application"),
       screen.getByRole("group", { name: "Series" }),
       screen.getByText("Where the data is from"),

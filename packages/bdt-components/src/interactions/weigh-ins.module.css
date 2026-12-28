@@ -4,6 +4,12 @@
   gap: var(--s1);
 }
 
+.group {
+  column-gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
 .control {
   background: none;
   border: 0;
@@ -31,4 +37,10 @@
   background: var(--spot-weigh-ins-deep);
   height: 4px;
   width: 22px;
+}
+
+@media (max-width: 599px) {
+  .group {
+    column-gap: 0.75rem;
+  }
 }

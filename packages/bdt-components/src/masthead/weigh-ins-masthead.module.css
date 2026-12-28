@@ -1,12 +1,34 @@
 .block {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s2);
+  display: grid;
+  gap: var(--s-1) var(--s0);
+  grid-auto-flow: column;
+  grid-template-columns: auto auto;
+  grid-template-rows: repeat(3, auto);
   padding: var(--s1);
+  width: min(34.5rem, 100vw - 4rem);
 }
 
 .block .label {
   font-family: var(--face-text);
   font-size: var(--credits-size);
   line-height: 1.4;
+}
+
+@media (max-width: 599px) {
+  .block {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    width: auto;
+  }
+
+  .block > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 353px) {
+  .block {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,6 +1,5 @@
 import { type JSX, type ReactNode, useState } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
-import { spacedRow } from "../layouts/spaced-row.module.css";
 import WeighInsMasthead from "../masthead/weigh-ins-masthead";
 import { credits } from "../typography/credits.module.css";
 import {
@@ -8,7 +7,6 @@ import {
   ranges,
   weighinsInRange,
 } from "../visualisations/weighin-range";
-import { WeightExtremes } from "../visualisations/weight-extremes";
 import WeightGraph, {
   type SeriesVisibility,
 } from "../visualisations/weight-graph";
@@ -17,6 +15,7 @@ import {
   control,
   dotKey,
   dottedKey,
+  group,
   lineKey,
   weighIns,
 } from "./weigh-ins.module.css";
@@ -45,7 +44,7 @@ const ControlGroup = ({
   label: string;
   children: ReactNode;
 }) => (
-  <div className={spacedRow} role="group" aria-label={label}>
+  <div className={group} role="group" aria-label={label}>
     {children}
   </div>
 );
@@ -91,7 +90,6 @@ const WeighIns = ({
             </Control>
           ))}
         </ControlGroup>
-        <WeightExtremes weighins={inRange} />
         <WeightGraph weighins={inRange} series={series} />
         <ControlGroup label="Series">
           {allSeries.map(({ key, label, mark }) => (

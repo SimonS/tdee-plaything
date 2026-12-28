@@ -92,6 +92,52 @@ describe("WeighInsMasthead", () => {
     expect(screen.getByText("Latest · Tue 21 Jul 2026")).toBeInTheDocument();
   });
 
+  it("shows the range's lowest and highest recorded weights, each with its date", () => {
+    render(
+      <WeighInsMasthead
+        range="3 months"
+        weighins={[
+          weighin("2024-01-05T08:02:00+0000", 72, 60),
+          weighin("2024-01-12T08:02:00+0000", 74.28, 60),
+          weighin("2024-03-05T08:02:00+0000", 70.14, 60),
+          weighin("2024-03-06T08:02:00+0000", 71, 60),
+        ]}
+      />,
+    );
+
+    expect(figureFor("Lowest · 5 Mar 2024")).toHaveTextContent(/^70\.1 kg$/);
+    expect(figureFor("Highest · 12 Jan 2024")).toHaveTextContent(/^74\.3 kg$/);
+  });
+
+  it.each([
+    ["equal weights by the most recent", [70, 74, 70, 74, 72], 3, 4],
+    ["weights that only round to the same figure apart", [70.11, 70.14], 1, 2],
+    ["a single weigh-in as both", [72], 1, 1],
+  ])("dates %s", (_, weights, lowest, highest) => {
+    render(
+      <WeighInsMasthead
+        range="1 week"
+        weighins={weights.map((weight, i) =>
+          weighin(`2024-01-0${i + 1}T08:02:00+0000`, weight, 60),
+        )}
+      />,
+    );
+
+    expect(screen.getByText(`Lowest · ${lowest} Jan 2024`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`Highest · ${highest} Jan 2024`),
+    ).toBeInTheDocument();
+  });
+
+  it("breaks a label only after its dot", () => {
+    render(<WeighInsMasthead range="1 month" weighins={losing} />);
+
+    const breakable = screen
+      .getAllByRole("term")
+      .map((term) => term.textContent.split(" "));
+    expect(breakable.map((words) => words.length)).toEqual([3, 3, 3, 3, 3]);
+  });
+
   it("sets the block on the weigh-ins spot, in that spot's text colour", () => {
     render(<WeighInsMasthead range="1 month" weighins={losing} />);
 
