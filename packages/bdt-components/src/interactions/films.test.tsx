@@ -1,20 +1,33 @@
+import type { FilmSummary } from "@tdee/types/src/bdt";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { renderOnPhone } from "../test-support/phone";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
-import { films } from "../stores/films";
 import { stepFor } from "../visualisations/heatmap-year";
-import FilmList from "../media/films";
-import FilmCalendar, { daySteps, weekSteps } from "./films";
+import FilmsByDay, { daySteps, weekSteps } from "./films";
 
 const fetchMock = stubFetch();
 
 beforeEach(() => {
-  films.set({ status: "idle", entries: [] });
   fetchMock.mockReturnValue(
     respondWith(200, [{ filmTitle: "Film #1", meta: { image: "" } }]),
   );
 });
+
+const film = (filmTitle: string): FilmSummary => ({
+  watchedDate: "2026-01-02",
+  hasReview: true,
+  filmTitle,
+  year: 2021,
+  rating: 3,
+  reviewLink: "",
+  meta: { image: "" },
+});
+
+const latest = {
+  day: "2026-01-02",
+  entries: [film("Latest #1"), film("Latest #2"), film("Latest #3")],
+};
 
 const aggregated = [
   { day: "2023-05-01", value: 1 },
@@ -23,8 +36,11 @@ const aggregated = [
   { day: "2026-01-02", value: 3 },
 ];
 
-const renderCalendar = () =>
-  render(<FilmCalendar aggregated={aggregated} currentYear={2026} />);
+const filmsByDay = (
+  <FilmsByDay latest={latest} aggregated={aggregated} currentYear={2026} />
+);
+
+const renderFilms = () => render(filmsByDay);
 
 const yearButton = (year: number) =>
   screen.getByRole("button", { name: new RegExp(`^${year}: `) });
@@ -61,7 +77,7 @@ it.each([
 );
 
 it("shows every day of the current year, named with its date and count", () => {
-  renderCalendar();
+  renderFilms();
 
   const current = within(year("2026: 3 films"));
   expect(current.getAllByRole("button")).toHaveLength(365);
@@ -74,7 +90,7 @@ it("shows every day of the current year, named with its date and count", () => {
 });
 
 it("lists every year from the current one back to the first, gaps included", () => {
-  renderCalendar();
+  renderFilms();
 
   expect(
     screen
@@ -89,7 +105,9 @@ it("lists every year from the current one back to the first, gaps included", () 
 });
 
 it("shows the current year before its first film", () => {
-  render(<FilmCalendar aggregated={aggregated} currentYear={2027} />);
+  render(
+    <FilmsByDay latest={latest} aggregated={aggregated} currentYear={2027} />,
+  );
 
   expect(within(year("2027: 0 films")).getAllByRole("button")).toHaveLength(
     365,
@@ -98,7 +116,7 @@ it("shows the current year before its first film", () => {
 });
 
 it("shows an older year as a mark a week, named with its number and total", () => {
-  renderCalendar();
+  renderFilms();
 
   const weeks = within(year("2025: 3 films"));
   expect(weeks.getAllByRole("button")).toHaveLength(53);
@@ -111,7 +129,7 @@ it("shows an older year as a mark a week, named with its number and total", () =
 });
 
 it("sizes each mark by its count", () => {
-  renderCalendar();
+  renderFilms();
 
   expect(
     markSizes(screen.getByRole("button", { name: "2 Jan 2026: 3 films" })),
@@ -126,7 +144,7 @@ it("sizes each mark by its count", () => {
 
 it("opens an older year's days and folds them again with the mouse", async () => {
   const user = userEvent.setup();
-  renderCalendar();
+  renderFilms();
   expect(yearButton(2025)).toHaveAttribute("aria-expanded", "false");
   expect(yearButton(2025)).toHaveAccessibleName(
     "2025: 3 films. Show every day",
@@ -151,7 +169,7 @@ it.each(["{Enter}", " "])(
   "opens an older year with the key '%s'",
   async (key) => {
     const user = userEvent.setup();
-    renderCalendar();
+    renderFilms();
 
     yearButton(2025).focus();
     await user.keyboard(key);
@@ -161,7 +179,7 @@ it.each(["{Enter}", " "])(
 );
 
 it("shows only days for the current year on a wide screen", () => {
-  renderCalendar();
+  renderFilms();
 
   expect(screen.queryByRole("button", { name: /^2026: / })).toBeNull();
   expect(screen.getByText("2026", { selector: "span" })).toBeVisible();
@@ -172,9 +190,7 @@ it("shows only days for the current year on a wide screen", () => {
 });
 
 it("starts every year as weeks on a phone, opening and folding its days", () => {
-  const phone = renderOnPhone(
-    <FilmCalendar aggregated={aggregated} currentYear={2026} />,
-  );
+  const phone = renderOnPhone(filmsByDay);
   const toggle = () => phone.getByRole("button", { name: /^2026: / });
   const marks = () =>
     within(phone.getByRole("group", { name: "2026: 3 films" })).getAllByRole(
@@ -197,17 +213,9 @@ it("starts every year as weeks on a phone, opening and folding its days", () => 
   expect(marks()).toHaveLength(53);
 });
 
-const renderWithDayView = () =>
-  render(
-    <>
-      <FilmCalendar aggregated={aggregated} currentYear={2026} />
-      <FilmList />
-    </>,
-  );
-
 it("shows a clicked day's films in the day view", async () => {
   const user = userEvent.setup();
-  renderWithDayView();
+  renderFilms();
 
   await user.click(screen.getByRole("button", { name: "2 Jan 2026: 3 films" }));
 
@@ -222,7 +230,7 @@ it.each(["{Enter}", " "])(
   "shows a day's films in the day view with the key '%s'",
   async (key) => {
     const user = userEvent.setup();
-    renderWithDayView();
+    renderFilms();
 
     screen.getByRole("button", { name: "2 Jan 2026: 3 films" }).focus();
     await user.keyboard(key);
@@ -243,7 +251,7 @@ it.each([
   ],
 ])("shows a week's films in the day view with %s", async (_, activate) => {
   const user = userEvent.setup();
-  renderWithDayView();
+  renderFilms();
 
   await activate(
     user,
@@ -262,7 +270,7 @@ it.each([
 
 it("says so when a week has no films", async () => {
   const user = userEvent.setup();
-  renderWithDayView();
+  renderFilms();
 
   await user.click(
     screen.getAllByRole("button", { name: "Week 12: 0 films" })[0]!,
@@ -272,10 +280,49 @@ it("says so when a week has no films", async () => {
   expect(await screen.findByText("No films watched")).toBeInTheDocument();
 });
 
-it("renders nothing when there are no films", () => {
-  const { container } = render(
-    <FilmCalendar aggregated={[]} currentYear={2026} />,
-  );
+it("opens on the latest day's films, above the heatmap, without fetching them", () => {
+  renderFilms();
 
-  expect(container).toBeEmptyDOMElement();
+  const heading = screen.getByRole("heading", { name: "Fri 2 Jan 2026" });
+  expect(
+    screen.getAllByRole("article").map((entry) => entry.textContent),
+  ).toEqual([
+    expect.stringContaining("Latest #1"),
+    expect.stringContaining("Latest #2"),
+    expect.stringContaining("Latest #3"),
+  ]);
+  expect(
+    heading.compareDocumentPosition(year("2026: 3 films")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("says there are none, with no heatmap, before the first film", () => {
+  render(<FilmsByDay aggregated={[]} currentYear={2026} />);
+
+  expect(screen.getByText("No films watched")).toBeInTheDocument();
+  expect(screen.queryByRole("heading")).toBeNull();
+  expect(screen.queryByRole("group")).toBeNull();
+});
+
+it("says so when a day's films can't be loaded", async () => {
+  fetchMock.mockReturnValue(respondWith(500));
+  const user = userEvent.setup();
+  renderFilms();
+
+  await user.click(screen.getByRole("button", { name: "2 Jan 2026: 3 films" }));
+
+  expect(
+    await screen.findByText("Couldn't load these films. Try again."),
+  ).toBeInTheDocument();
+});
+
+it("draws its marks in the films colours", () => {
+  const { container } = renderFilms();
+
+  const { style } = container.querySelector<HTMLElement>(
+    "[style*='--heatmap-fill']",
+  )!;
+  expect(style.getPropertyValue("--heatmap-fill")).toBe("var(--spot-films)");
 });

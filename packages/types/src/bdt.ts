@@ -39,6 +39,8 @@ export type FilmSummary = Pick<
 
 export type IsoDate = string;
 
+export type DayRange = { from: IsoDate; to: IsoDate };
+
 export type DayCount = { day: IsoDate; value: number };
 
 export type Day<T> = { day: IsoDate; entries: T[] };

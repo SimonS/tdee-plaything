@@ -1,4 +1,4 @@
-import { aggregateData, groupBy } from "./collections";
+import { countsOf, groupBy } from "./collections";
 
 test("groupBy groups by key", () => {
   const data = [
@@ -28,19 +28,14 @@ test("groupBy handles non-string keys", () => {
   });
 });
 
-test("aggregateData maps array length to value", () => {
-  const data = { "1": ["foo", "bar"], "2": ["foo"] };
-
-  const result = aggregateData(data);
-
-  expect(result).toMatchObject([
-    {
-      day: "1",
-      value: 2,
-    },
-    {
-      day: "2",
-      value: 1,
-    },
+test("countsOf counts each day's entries", () => {
+  expect(
+    countsOf([
+      { day: "2020-01-01", entries: ["foo", "bar"] },
+      { day: "2020-01-02", entries: ["foo"] },
+    ]),
+  ).toEqual([
+    { day: "2020-01-01", value: 2 },
+    { day: "2020-01-02", value: 1 },
   ]);
 });

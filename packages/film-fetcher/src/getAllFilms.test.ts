@@ -1,9 +1,4 @@
-import getAllFilms, {
-  groupFilmsByDate,
-  aggregateFilms,
-  sortFilms,
-  filmDays,
-} from "./getAllFilms";
+import getAllFilms, { filmDays } from "./getAllFilms";
 import type { Film } from "@tdee/types/src/bdt";
 import nock from "nock";
 
@@ -92,30 +87,6 @@ test("getAllFilms forces pagination of 100", async () => {
   const films = await getAllFilms();
 
   expect(films).toHaveLength(200);
-});
-
-test("sortFilms sorts films", () => {
-  const retrievedFilms = generateFilmCollection(3, true);
-
-  const sorted = sortFilms(retrievedFilms);
-
-  expect(sorted[0]?.watchedDate).toEqual("2020-01-01");
-});
-
-test("groupFilmsByDate groups Films by date", () => {
-  const retrievedFilms = generateFilmCollection(3);
-
-  const grouped = groupFilmsByDate(retrievedFilms);
-
-  expect(grouped["2020-01-01"]?.[0]?.filmTitle).toEqual("Film #0");
-});
-
-test("aggregateFilms gets listen counts for a day", () => {
-  const retrievedFilms = generateFilmCollection(3);
-
-  const aggregated = aggregateFilms(groupFilmsByDate(retrievedFilms));
-
-  expect(aggregated[0]).toMatchObject({ day: "2020-01-01", value: 1 });
 });
 
 test("filmDays gives each day's films in the order given, with only the fields an entry shows", () => {

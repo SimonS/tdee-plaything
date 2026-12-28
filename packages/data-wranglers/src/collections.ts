@@ -1,4 +1,4 @@
-import type { Day } from "@tdee/types/src/bdt";
+import type { Day, DayCount } from "@tdee/types/src/bdt";
 
 const groupBy = <T, K extends keyof T>(arr: T[], field: K) =>
   arr.reduce<{ [key: string]: T[] }>((acc, item) => {
@@ -12,11 +12,8 @@ const groupBy = <T, K extends keyof T>(arr: T[], field: K) =>
     return acc;
   }, {});
 
-const aggregateData = <T>(data: { [key: string]: T[] }) =>
-  Object.entries(data).map(([day, items]) => ({
-    day,
-    value: items.length,
-  }));
+const countsOf = (days: Day<unknown>[]): DayCount[] =>
+  days.map(({ day, entries }) => ({ day, value: entries.length }));
 
 const daysOf = <T, S>(
   grouped: { [day: string]: T[] },
@@ -27,4 +24,4 @@ const daysOf = <T, S>(
     entries: items.map(summarise),
   }));
 
-export { groupBy, aggregateData, daysOf };
+export { groupBy, countsOf, daysOf };

@@ -1,20 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
-import PodcastCalendar from "@components/interactions/podcasts.tsx";
-import Podcasts from "@components/media/podcasts.tsx";
+import PodcastsByDay from "@components/interactions/podcasts.tsx";
 
-import {
-  groupPodcastsByDate,
-  aggregatePodcasts,
-  sortPodcasts,
-} from "@podcast-fetcher/getAllPodcasts.ts";
+import { countsOf } from "@data-wranglers/collections.ts";
+import { podcastDays } from "@podcast-fetcher/getAllPodcasts.ts";
 import siteData from "../data/siteData";
 
 const { podcasts } = await siteData();
-
-const sorted = sortPodcasts([...podcasts]);
-const data = aggregatePodcasts(groupPodcastsByDate(sorted));
+const days = podcastDays(podcasts);
 ---
 
 <BaseLayout title="Podcasts I've been listening to">
@@ -26,13 +20,13 @@ const data = aggregatePodcasts(groupPodcastsByDate(sorted));
         >Overcast
       </a>.
     </p>
-    <PodcastCalendar
+    <PodcastsByDay
       client:load
-      aggregated={data}
+      latest={days.at(-1)}
+      aggregated={countsOf(days)}
       currentYear={new Date().getFullYear()}
     />
 
-    <Podcasts client:load />
     <p>
       If you'd rather have a list, here's <a href="/podcasts/page/1/"
         >my entire podcast stream</a

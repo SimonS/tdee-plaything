@@ -1,9 +1,4 @@
-import getAllPodcasts, {
-  groupPodcastsByDate,
-  aggregatePodcasts,
-  sortPodcasts,
-  podcastDays,
-} from "./getAllPodcasts";
+import getAllPodcasts, { sortPodcasts, podcastDays } from "./getAllPodcasts";
 import nock from "nock";
 import type { Podcast } from "@tdee/types/src/bdt";
 
@@ -97,22 +92,6 @@ test("sortPodcasts sorts podcasts", () => {
   const sorted = sortPodcasts(retrievedPodcasts);
 
   expect(sorted[0]?.listenDate).toEqual("2020-01-01T000000");
-});
-
-test("groupByDate groups podcasts by date", () => {
-  const retrievedPodcasts = generatePodcastCollection(3);
-
-  const grouped = groupPodcastsByDate(retrievedPodcasts);
-
-  expect(grouped["2020-01-01"]?.[0]?.podcastTitle).toEqual("Podcast title 0");
-});
-
-test("aggregatePodcasts gets listen counts for a day", () => {
-  const retrievedPodcasts = generatePodcastCollection(3);
-
-  const aggregated = aggregatePodcasts(groupPodcastsByDate(retrievedPodcasts));
-
-  expect(aggregated[0]).toMatchObject({ day: "2020-01-01", value: 1 });
 });
 
 test("podcastDays gives each day's listens in order, with only the fields an entry shows", () => {

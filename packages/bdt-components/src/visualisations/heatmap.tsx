@@ -5,7 +5,7 @@ import {
   type ReactNode,
   useState,
 } from "react";
-import type { DayCount, IsoDate } from "@tdee/types/src/bdt";
+import type { DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
 import { touchTarget } from "../interactions/touch-target.module.css";
 import { type Spot, deepSpotColour, spotColour } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
@@ -13,6 +13,7 @@ import {
   type Step,
   type YearDay,
   daysOfYear,
+  isChosen,
   stepFor,
   totalOf,
   weeksOf,
@@ -29,10 +30,15 @@ import {
 
 type Noun = { one: string; many: string };
 
-type Section = {
+export type HeatmapSubject = {
+  spot: Spot;
   noun: Noun;
   daySteps: Step[];
   weekSteps: Step[];
+};
+
+type Section = Omit<HeatmapSubject, "spot"> & {
+  chosen?: DayRange;
   onSelect: (day: IsoDate) => void;
   onSelectWeek: (days: DayCount[]) => void;
 };
@@ -40,6 +46,7 @@ type Section = {
 type Mark = {
   name: string;
   count: number;
+  chosen: boolean;
   step: Step;
   place: Record<`--${string}`, number>;
   onSelect: () => void;
@@ -99,11 +106,12 @@ const Marks = ({
 
   return (
     <div role="group" aria-label={label} className={className} onKeyDown={move}>
-      {marks.map(({ name, count, step, place, onSelect }, i) => (
+      {marks.map(({ name, count, chosen, step, place, onSelect }, i) => (
         <button
           key={name}
           type="button"
           aria-label={name}
+          aria-pressed={chosen}
           className={mark}
           data-counted={count > 0}
           data-index={i}
@@ -129,6 +137,7 @@ const Days = ({
   days,
   noun,
   daySteps,
+  chosen,
   onSelect,
 }: { label: string; days: YearDay[] } & Section): JSX.Element => (
   <Marks
@@ -138,6 +147,7 @@ const Days = ({
     marks={days.map(({ day, value, month, dayOfMonth, week, weekday }) => ({
       name: `${dayOfMonth} ${months[month - 1]} ${day.slice(0, 4)}: ${counted(value, noun)}`,
       count: value,
+      chosen: isChosen(day, chosen),
       step: stepFor(daySteps, value),
       place: {
         "--week": week,
@@ -173,6 +183,7 @@ const Weeks = ({
   days,
   noun,
   weekSteps,
+  chosen,
   onSelectWeek,
 }: { label: string; days: YearDay[] } & Section): JSX.Element => (
   <Marks
@@ -185,6 +196,7 @@ const Weeks = ({
       return {
         name: `Week ${i + 1}: ${counted(count, noun)}`,
         count,
+        chosen: week.some(({ day }) => isChosen(day, chosen)),
         step: stepFor(weekSteps, count),
         place: {
           "--quarter": quarter + 1,

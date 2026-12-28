@@ -51,7 +51,7 @@ describe("formatDateRange", () => {
     ["2025-04-28", "2025-05-04", "28 Apr – 4 May 2025"],
     ["2023-01-01", "2023-01-01", "Sun 1 Jan 2023"],
   ])("formats %s to %s as %s", (from, to, expected) => {
-    expect(formatDateRange(from, to)).toBe(expected);
+    expect(formatDateRange({ from, to })).toBe(expected);
   });
 });
 

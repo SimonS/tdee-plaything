@@ -1,16 +1,14 @@
+import type { PodcastSummary } from "@tdee/types/src/bdt";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { renderOnPhone } from "../test-support/phone";
 import { respondWith, stubFetch } from "../test-support/stub-fetch";
-import { podcasts } from "../stores/podcasts";
 import { stepFor } from "../visualisations/heatmap-year";
-import PodcastList from "../media/podcasts";
-import PodcastCalendar, { daySteps, weekSteps } from "./podcasts";
+import PodcastsByDay, { daySteps, weekSteps } from "./podcasts";
 
 const fetchMock = stubFetch();
 
 beforeEach(() => {
-  podcasts.set({ status: "idle", entries: [] });
   fetchMock.mockReturnValue(
     respondWith(200, [{ podcastTitle: "Podcast #1", episodeURL: "" }]),
   );
@@ -23,15 +21,22 @@ const aggregated = [
   { day: "2026-01-02", value: 6 },
 ];
 
-const calendar = <PodcastCalendar aggregated={aggregated} currentYear={2026} />;
+const listen = (podcastTitle: string): PodcastSummary => ({
+  listenDate: "2026-01-02",
+  podcastTitle,
+  episodeURL: "",
+  feedTitle: "Podcast",
+  feedImage: "",
+});
 
-const renderWithDayView = () =>
-  render(
-    <>
-      {calendar}
-      <PodcastList />
-    </>,
-  );
+const latest = {
+  day: "2026-01-02",
+  entries: [listen("Latest #1"), listen("Latest #2")],
+};
+
+const podcastsByDay = (
+  <PodcastsByDay latest={latest} aggregated={aggregated} currentYear={2026} />
+);
 
 const activations: [
   string,
@@ -87,7 +92,7 @@ it.each([
 );
 
 it("shows the current year by day and older years by week, counted in listens", () => {
-  render(calendar);
+  render(podcastsByDay);
 
   const year = (name: string) =>
     within(screen.getByRole("group", { name })).getAllByRole("button");
@@ -97,7 +102,7 @@ it("shows the current year by day and older years by week, counted in listens", 
 });
 
 it("sizes days and weeks by their own steps", () => {
-  render(calendar);
+  render(podcastsByDay);
 
   const markSizes = (name: string) => {
     const { style } = screen.getByRole("button", { name });
@@ -108,9 +113,11 @@ it("sizes days and weeks by their own steps", () => {
 });
 
 it("draws its marks in the podcasts colours", () => {
-  const { container } = render(calendar);
+  const { container } = render(podcastsByDay);
 
-  const { style } = container.firstElementChild as HTMLElement;
+  const { style } = container.querySelector<HTMLElement>(
+    "[style*='--heatmap-fill']",
+  )!;
   expect(style.getPropertyValue("--heatmap-fill")).toBe("var(--spot-podcasts)");
   expect(style.getPropertyValue("--heatmap-outline")).toBe(
     "var(--spot-podcasts-deep)",
@@ -118,7 +125,7 @@ it("draws its marks in the podcasts colours", () => {
 });
 
 it("starts every year as weeks on a phone, opening the current one's days", () => {
-  const phone = renderOnPhone(calendar);
+  const phone = renderOnPhone(podcastsByDay);
   const marks = (name: string) =>
     within(phone.getByRole("group", { name })).getAllByRole("button");
 
@@ -137,7 +144,7 @@ it.each(activations)(
   "shows a day's listens in the day view with %s",
   async (_, activate) => {
     const user = userEvent.setup();
-    renderWithDayView();
+    render(podcastsByDay);
 
     await activate(
       user,
@@ -156,7 +163,7 @@ it.each(activations)(
   "shows a week's listens in the day view with %s",
   async (_, activate) => {
     const user = userEvent.setup();
-    renderWithDayView();
+    render(podcastsByDay);
 
     await activate(
       user,
@@ -174,10 +181,38 @@ it.each(activations)(
   },
 );
 
-it("renders nothing when there are no podcasts", () => {
-  const { container } = render(
-    <PodcastCalendar aggregated={[]} currentYear={2026} />,
+it("opens on the latest day's listens, without fetching them", () => {
+  render(podcastsByDay);
+
+  expect(
+    screen.getByRole("heading", { name: "Fri 2 Jan 2026" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getAllByRole("article").map((entry) => entry.textContent),
+  ).toEqual([
+    expect.stringContaining("Latest #1"),
+    expect.stringContaining("Latest #2"),
+  ]);
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("says there are none, with no heatmap, before the first listen", () => {
+  render(<PodcastsByDay aggregated={[]} currentYear={2026} />);
+
+  expect(screen.getByText("No listens recorded")).toBeInTheDocument();
+  expect(screen.queryByRole("group")).toBeNull();
+});
+
+it("says so when a day's podcasts can't be loaded", async () => {
+  fetchMock.mockReturnValue(respondWith(500));
+  const user = userEvent.setup();
+  render(podcastsByDay);
+
+  await user.click(
+    screen.getByRole("button", { name: "2 Jan 2026: 6 listens" }),
   );
 
-  expect(container).toBeEmptyDOMElement();
+  expect(
+    await screen.findByText("Couldn't load these podcasts. Try again."),
+  ).toBeInTheDocument();
 });

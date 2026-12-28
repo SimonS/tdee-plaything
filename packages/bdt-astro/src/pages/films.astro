@@ -1,21 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
-import FilmCalendar from "@components/interactions/films.tsx";
-import Films from "@components/media/films.tsx";
+import FilmsByDay from "@components/interactions/films.tsx";
 
-import {
-  groupFilmsByDate,
-  aggregateFilms,
-  sortFilms,
-} from "@film-fetcher/getAllFilms.ts";
+import { countsOf } from "@data-wranglers/collections.ts";
+import { filmDays } from "@film-fetcher/getAllFilms.ts";
 import siteData from "../data/siteData";
 
 const { films } = await siteData();
-
-const allFilms = [...films];
-sortFilms(allFilms);
-const data = aggregateFilms(groupFilmsByDate(allFilms));
+const days = filmDays(films);
 ---
 
 <BaseLayout title="Films I've seen recently">
@@ -26,13 +19,13 @@ const data = aggregateFilms(groupFilmsByDate(allFilms));
         href="https://letterboxd.com/simonscarfe/">Letterboxd</a
       >.
     </p>
-    <FilmCalendar
+    <FilmsByDay
       client:load
-      aggregated={data}
+      latest={days.at(-1)}
+      aggregated={countsOf(days)}
       currentYear={new Date().getFullYear()}
     />
 
-    <Films client:load />
     <p>
       If you'd rather have a list, here's <a href="/films/page/1/"
         >my entire film stream</a

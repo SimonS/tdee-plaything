@@ -41,10 +41,6 @@ const sortPodcasts = (podcasts: Podcast[]) => {
   return podcasts;
 };
 
-type GroupedPodcasts = {
-  [key: string]: Podcast[];
-};
-
 const groupPodcastsByDate = (podcasts: Podcast[]) =>
   groupBy(
     podcasts.map((pod) => ({
@@ -54,18 +50,9 @@ const groupPodcastsByDate = (podcasts: Podcast[]) =>
     "listenDate",
   );
 
-const aggregateData = <T>(data: { [key: string]: T[] }) =>
-  Object.entries(data).map(([day, items]) => ({
-    day,
-    value: items.length,
-  }));
-
-const aggregatePodcasts = (groupedPodcasts: GroupedPodcasts) =>
-  aggregateData(groupedPodcasts);
-
 const podcastDays = (podcasts: Podcast[]): Day<PodcastSummary>[] =>
   daysOf(groupPodcastsByDate(sortPodcasts([...podcasts])), summarisePodcast);
 
-export { groupPodcastsByDate, aggregatePodcasts, sortPodcasts, podcastDays };
+export { sortPodcasts, podcastDays };
 
 export default getAllPodcasts;

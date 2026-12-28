@@ -5,11 +5,7 @@ import type {
   WithPostOrder,
 } from "@tdee/types/src/bdt";
 import getFilms from "./getFilms";
-import {
-  groupBy,
-  aggregateData,
-  daysOf,
-} from "@tdee/data-wranglers/src/collections";
+import { daysOf, groupBy } from "@tdee/data-wranglers/src/collections";
 import { summariseFilm } from "@tdee/data-wranglers/src/summaries";
 
 interface GraphQLMeta {
@@ -39,23 +35,10 @@ const getAllFilms = async () => {
   return allFilms;
 };
 
-const sortFilms = (films: Film[]) => {
-  films.sort((a, b) => (a.watchedDate < b.watchedDate ? -1 : 1));
-  return films;
-};
+const byWatchedDate = (a: Film, b: Film) =>
+  a.watchedDate < b.watchedDate ? -1 : 1;
 
-type GroupedFilms = {
-  [key: string]: Film[];
-};
-
-const groupFilmsByDate = (films: Film[]) => groupBy(films, "watchedDate");
-
-const aggregateFilms = (groupedFilms: GroupedFilms) =>
-  aggregateData(groupedFilms);
-
-const filmDays = (films: Film[]): Day<FilmSummary>[] =>
-  daysOf(groupFilmsByDate(sortFilms([...films])), summariseFilm);
-
-export { groupFilmsByDate, aggregateFilms, sortFilms, filmDays };
+export const filmDays = (films: Film[]): Day<FilmSummary>[] =>
+  daysOf(groupBy([...films].sort(byWatchedDate), "watchedDate"), summariseFilm);
 
 export default getAllFilms;
