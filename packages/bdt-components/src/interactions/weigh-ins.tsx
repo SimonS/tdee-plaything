@@ -37,6 +37,18 @@ const Control = ({ pressed, onPress, children }: ControlProps) => (
   </button>
 );
 
+const ControlGroup = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) => (
+  <div className={group} role="group" aria-label={label}>
+    {children}
+  </div>
+);
+
 const allSeries: {
   key: keyof SeriesVisibility;
   label: string;
@@ -67,7 +79,7 @@ const WeighIns = ({
     <>
       <WeighInsMasthead range={range} weighins={inRange} />
       <div className={weighIns}>
-        <div className={group} role="group" aria-label="Date range">
+        <ControlGroup label="Date range">
           {ranges.map((option) => (
             <Control
               key={option}
@@ -77,9 +89,9 @@ const WeighIns = ({
               {option}
             </Control>
           ))}
-        </div>
+        </ControlGroup>
         <WeightGraph weighins={inRange} series={series} />
-        <div className={group} role="group" aria-label="Series">
+        <ControlGroup label="Series">
           {allSeries.map(({ key, label, mark }) => (
             <Control
               key={key}
@@ -90,7 +102,7 @@ const WeighIns = ({
               {label}
             </Control>
           ))}
-        </div>
+        </ControlGroup>
         {children}
       </div>
     </>

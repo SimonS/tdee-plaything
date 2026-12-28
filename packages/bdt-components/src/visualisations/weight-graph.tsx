@@ -35,6 +35,14 @@ type WeightGraphProps = {
 const longestSpanLabelledByDay = 184 * dayLength;
 const mostLargeDots = 150;
 
+const drawnLine = {
+  type: "monotone",
+  shape: LineWithGaps,
+  dot: LoneReading,
+  // Stryker disable next-line BooleanLiteral: visual only
+  isAnimationActive: false,
+} as const;
+
 const evenlySpread = (
   first: number,
   last: number,
@@ -134,35 +142,27 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
           />
           {series.bodyFat && (
             <Line
+              {...drawnLine}
               name="Body fat"
               dataKey="bodyFatPercentage"
               yAxisId="bodyFat"
               unit="%"
-              type="monotone"
-              shape={LineWithGaps}
               stroke={colours.muted}
               strokeWidth={2}
               strokeDasharray="1 6"
               strokeLinecap="round"
-              dot={LoneReading}
-              // Stryker disable next-line BooleanLiteral: visual only
-              isAnimationActive={false}
             />
           )}
           {series.rollingAverage && (
             <Line
+              {...drawnLine}
               name="Rolling average"
               dataKey="rollingAverage"
               yAxisId="weight"
               unit=" kg"
-              type="monotone"
-              shape={LineWithGaps}
               stroke={colours.spotWeighInsDeep}
               strokeWidth={4}
               strokeLinejoin="round"
-              dot={LoneReading}
-              // Stryker disable next-line BooleanLiteral: visual only
-              isAnimationActive={false}
             />
           )}
           {series.weighIns && (
