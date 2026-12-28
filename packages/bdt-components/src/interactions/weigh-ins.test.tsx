@@ -72,8 +72,6 @@ describe("WeighIns", () => {
 
       expect(pressed("Date range")).toEqual([range]);
       expect(dots()).toBe(count);
-      expect(screen.getByText(`Average · ${range}`)).toBeInTheDocument();
-      expect(screen.getByText(`Trend · ${range}`)).toBeInTheDocument();
     },
   );
 
@@ -111,12 +109,11 @@ describe("WeighIns", () => {
         ]}
       />,
     );
-    const average = (range: string) =>
-      screen.getByText(`Average · ${range}`).nextElementSibling;
+    const average = () => screen.getByText("Average").nextElementSibling;
 
-    expect(average("3 months")).toHaveTextContent("80.0 kg");
+    expect(average()).toHaveTextContent("80.0 kg");
     await userEvent.click(screen.getByRole("button", { name: "YTD" }));
-    expect(average("YTD")).toHaveTextContent("85.0 kg");
+    expect(average()).toHaveTextContent("85.0 kg");
   });
 
   it("puts the chart straight after its date ranges, and what it's given last", () => {

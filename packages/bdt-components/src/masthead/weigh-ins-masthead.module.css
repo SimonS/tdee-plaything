@@ -2,29 +2,24 @@
   display: grid;
   gap: var(--s-1) var(--s0);
   grid-auto-flow: column;
-  grid-template-columns: auto auto;
+  grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(3, auto);
   padding: var(--s1);
-  width: min(34.5rem, 100vw - 4rem);
+  width: 25rem;
 }
 
 .block .label {
+  align-items: center;
+  display: flex;
   font-family: var(--face-text);
-  font-size: var(--credits-size);
+  font-size: 1.125rem;
+  font-weight: 700;
+  gap: 0.5rem;
   line-height: 1.4;
 }
 
 @media (max-width: 599px) {
   .block {
-    grid-template-columns: 1fr 1fr;
     width: auto;
-  }
-}
-
-@media (max-width: 353px) {
-  .block {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
   }
 }

@@ -77,7 +77,7 @@ const WeighIns = ({
 
   return (
     <>
-      <WeighInsMasthead range={range} weighins={inRange} />
+      <WeighInsMasthead weighins={inRange} />
       <div className={weighIns}>
         <ControlGroup label="Date range">
           {ranges.map((option) => (
