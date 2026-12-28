@@ -8,6 +8,16 @@ Fix every smell the change adds or copies, however small. Fix those already in t
 
 Review behaviour and structure before wording. Wording is a finding only when it's untrue or breaks a rule in this repo.
 
+## Structure
+
+Judge a new file as if it had always been there: name each job it does. A component that works out data, words it and lays it out is several components.
+
+Compare new code and styles with what the package already has, beyond the diff. A second copy of an existing pattern is a finding that names the original, and the fix is one shared piece used by both.
+
+Layout styles arrange whatever they're given. A selector or class in a layout that names a kind of content (a podcast, a weigh-in) belongs in that kind's own component.
+
+Styling reaches an element through a named class or a shared component, including one-off elements in a page.
+
 ## Comments
 
 Comments are sparing, and each one adds what the code can't say. Most files need none: a config file for a well-known tool reads through that tool's documentation. A script, or a file whose purpose its name and tool don't make plain, may carry one **header**: what it is, its usage, and what [Tooling](#tooling) asks for. Below any header the code speaks through its names, and each step's reason goes in the commit message and the PR body. The only inline comment is a directive a tool reads (`// oxlint-disable-next-line …`, `# shellcheck disable=…`).
