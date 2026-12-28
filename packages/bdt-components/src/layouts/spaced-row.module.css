@@ -1,0 +1,11 @@
+.spacedRow {
+  column-gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 599px) {
+  .spacedRow {
+    column-gap: 0.75rem;
+  }
+}

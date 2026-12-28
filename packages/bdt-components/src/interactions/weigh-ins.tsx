@@ -1,5 +1,6 @@
 import { type JSX, type ReactNode, useState } from "react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
+import { spacedRow } from "../layouts/spaced-row.module.css";
 import WeighInsMasthead from "../masthead/weigh-ins-masthead";
 import { credits } from "../typography/credits.module.css";
 import {
@@ -16,7 +17,6 @@ import {
   control,
   dotKey,
   dottedKey,
-  group,
   lineKey,
   weighIns,
 } from "./weigh-ins.module.css";
@@ -45,7 +45,7 @@ const ControlGroup = ({
   label: string;
   children: ReactNode;
 }) => (
-  <div className={group} role="group" aria-label={label}>
+  <div className={spacedRow} role="group" aria-label={label}>
     {children}
   </div>
 );

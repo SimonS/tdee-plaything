@@ -3,7 +3,7 @@ import type { Weighin } from "@tdee/types/src/bdt";
 import { WeightSketch } from "../media/weight-sketch";
 import { Tile, type PlacedLog } from "./tile";
 import { titleStyleFor } from "./title-style";
-import { unit } from "./weighin-tile.module.css";
+import { Kilograms } from "../typography/kilograms";
 
 interface WeighinTileProps extends PlacedLog {
   weighin: Weighin;
@@ -15,18 +15,13 @@ export const WeighinTile = ({
   weighins,
   ...placed
 }: WeighinTileProps): JSX.Element => {
-  const kilograms = weighin.weight.toFixed(1);
   return (
     <Tile
       {...placed}
       section="weigh-ins"
       type="Weighed"
-      title={
-        <>
-          {kilograms} <span className={unit}>kg</span>
-        </>
-      }
-      titleStyle={titleStyleFor(kilograms, placed.place)}
+      title={<Kilograms weight={weighin.weight} />}
+      titleStyle={titleStyleFor(weighin.weight.toFixed(1), placed.place)}
       picture={
         <WeightSketch
           weighins={weighins}

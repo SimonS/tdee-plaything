@@ -1,7 +1,4 @@
 .extremes {
-  column-gap: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
   margin: 0;
 }
 
@@ -12,8 +9,4 @@
 
 .reading dd {
   margin: 0;
-}
-
-.extremes .unit {
-  text-transform: none;
 }
