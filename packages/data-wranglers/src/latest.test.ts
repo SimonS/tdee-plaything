@@ -31,9 +31,9 @@ const podcast = (day: string): LifelogItem => ({
 const weighin = (day: string): LifelogItem => ({
   day,
   entry: {
-    weighinTime: `${day}T08:01:00+0000`,
-    weight: 75.3,
-    bodyFatPercentage: 19.6,
+    weighinTime: `${day}T08:00:00+0000`,
+    weight: 70,
+    bodyFatPercentage: 20,
   },
 });
 

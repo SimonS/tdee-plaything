@@ -2,7 +2,7 @@ import { WEIGHT_LINE_BOX, weightLine } from "./weight-line";
 
 const weighing = (...weights: number[]) =>
   weights.map((weight) => ({
-    weighinTime: "2022-03-09T08:01:00+0000",
+    weighinTime: "2022-03-09T08:00:00+0000",
     weight,
     bodyFatPercentage: 20,
   }));
