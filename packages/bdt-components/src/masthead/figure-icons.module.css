@@ -1,9 +1,9 @@
 .icon {
   fill: none;
   flex: none;
-  height: 1.25rem;
+  height: var(--icon-size);
   stroke: currentColor;
   stroke-linecap: square;
   stroke-width: 3;
-  width: 1.25rem;
+  width: var(--icon-size);
 }

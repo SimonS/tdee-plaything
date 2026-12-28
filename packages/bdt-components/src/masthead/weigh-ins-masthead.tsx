@@ -9,6 +9,7 @@ import {
   TrendIcon,
 } from "./figure-icons";
 import { Masthead } from "./masthead";
+import { weighInFigures } from "./weigh-in-figures";
 import { block, label } from "./weigh-ins-masthead.module.css";
 
 const signed = new Intl.NumberFormat("en-GB", {
@@ -16,9 +17,6 @@ const signed = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 1,
   signDisplay: "exceptZero",
 });
-
-const mean = (numbers: number[]): number =>
-  numbers.reduce((total, number) => total + number, 0) / numbers.length;
 
 type FigureProps = { icon: ReactNode; name: string; kilograms: string };
 
@@ -33,13 +31,10 @@ const Figure = ({ icon, name, kilograms }: FigureProps) => (
 );
 
 const figures = (weighins: CalculatedWeighin[]) => {
-  const latest = weighins.at(-1);
-  if (!latest) return undefined;
+  const found = weighInFigures(weighins);
+  if (!found) return undefined;
 
-  const weights = weighins.map(({ weight }) => weight);
-  const trend = signed.format(
-    latest.rollingAverage - weighins[0]!.rollingAverage,
-  );
+  const { latest, average, trend, lowest, highest } = found;
   return (
     <SpotBlock
       as="dl"
@@ -51,27 +46,27 @@ const figures = (weighins: CalculatedWeighin[]) => {
       <Figure
         icon={<LatestIcon />}
         name="Latest"
-        kilograms={latest.weight.toFixed(1)}
+        kilograms={latest.toFixed(1)}
       />
       <Figure
         icon={<AverageIcon />}
         name="Average"
-        kilograms={mean(weights).toFixed(1)}
+        kilograms={average.toFixed(1)}
       />
       <Figure
-        icon={<TrendIcon change={Number(trend)} />}
+        icon={<TrendIcon change={trend} />}
         name="Trend"
-        kilograms={trend}
+        kilograms={signed.format(trend)}
       />
       <Figure
         icon={<LowestIcon />}
         name="Lowest"
-        kilograms={Math.min(...weights).toFixed(1)}
+        kilograms={lowest.toFixed(1)}
       />
       <Figure
         icon={<HighestIcon />}
         name="Highest"
-        kilograms={Math.max(...weights).toFixed(1)}
+        kilograms={highest.toFixed(1)}
       />
     </SpotBlock>
   );

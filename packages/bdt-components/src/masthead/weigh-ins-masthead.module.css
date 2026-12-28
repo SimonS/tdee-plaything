@@ -1,4 +1,7 @@
 .block {
+  --icon-gap: 0.5rem;
+  --icon-size: 1.25rem;
+
   display: grid;
   gap: var(--s-1) var(--s0);
   grid-auto-flow: column;
@@ -14,12 +17,12 @@
   font-family: var(--face-text);
   font-size: 1.125rem;
   font-weight: 700;
-  gap: 0.5rem;
+  gap: var(--icon-gap);
   line-height: 1.4;
 }
 
 .block dd {
-  margin-left: 1.75rem;
+  margin-left: calc(var(--icon-size) + var(--icon-gap));
   white-space: nowrap;
 }
 

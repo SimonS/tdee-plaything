@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { CalculatedWeighin } from "@tdee/types/src/bdt";
 import { WeighInsMasthead } from "./weigh-ins-masthead";
+import { renderOnPhone } from "../test-support/phone";
 import { colours } from "../tokens/tokens";
 import "../tokens/tokens.css";
 
@@ -17,7 +18,8 @@ const weighin = (
 
 const losing = [
   weighin("2026-12-01T08:02:00+0000", 84, 85),
-  weighin("2026-12-10T08:02:00+0000", 81, 83),
+  weighin("2026-12-05T08:02:00+0000", 86.04, 84),
+  weighin("2026-12-10T08:02:00+0000", 79.26, 83),
   weighin("2026-12-22T00:02:00+0000", 80.42, 80),
 ];
 
@@ -49,9 +51,22 @@ describe("WeighInsMasthead", () => {
     render(<WeighInsMasthead weighins={losing} />);
 
     expect(figureFor("Latest")).toHaveTextContent(/^80\.4 kg$/);
-    expect(figureFor("Average")).toHaveTextContent(/^81\.8 kg$/);
-    expect(figureFor("Lowest")).toHaveTextContent(/^80\.4 kg$/);
-    expect(figureFor("Highest")).toHaveTextContent(/^84\.0 kg$/);
+    expect(figureFor("Average")).toHaveTextContent(/^82\.4 kg$/);
+    expect(figureFor("Lowest")).toHaveTextContent(/^79\.3 kg$/);
+    expect(figureFor("Highest")).toHaveTextContent(/^86\.0 kg$/);
+  });
+
+  it("gives a single weigh-in as every weight, with a level trend", () => {
+    render(
+      <WeighInsMasthead
+        weighins={[weighin("2026-12-01T08:02:00+0000", 72, 73)]}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("definition").map(({ textContent }) => textContent),
+    ).toEqual(["72.0 kg", "72.0 kg", "0.0 kg", "72.0 kg", "72.0 kg"]);
+    expect(slopeOf("Trend")).toBe("level");
   });
 
   it.each([
@@ -92,6 +107,32 @@ describe("WeighInsMasthead", () => {
       expect(icon).toHaveAttribute("aria-hidden", "true");
     }
     expect(new Set(icons.map((icon) => icon!.innerHTML)).size).toBe(5);
+  });
+
+  it("has a set width, but fills a phone's", () => {
+    const width = (screenWidth: number) => {
+      const page = renderOnPhone(
+        <WeighInsMasthead weighins={losing} />,
+        screenWidth,
+      );
+      return getComputedStyle(page.getByText("Trend").closest("dl")!).width;
+    };
+
+    expect(width(600)).toBe("496px");
+    expect(width(599)).toBe("auto");
+  });
+
+  it("sets its columns closer together on the narrowest phones", () => {
+    const columnGap = (screenWidth: number) => {
+      const page = renderOnPhone(
+        <WeighInsMasthead weighins={losing} />,
+        screenWidth,
+      );
+      return getComputedStyle(page.getByText("Trend").closest("dl")!).columnGap;
+    };
+
+    expect(columnGap(353)).toBe("8px");
+    expect(columnGap(354)).not.toBe("8px");
   });
 
   it("sets the block on the weigh-ins spot, in that spot's text colour", () => {

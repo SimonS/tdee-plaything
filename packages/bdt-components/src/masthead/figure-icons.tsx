@@ -24,9 +24,15 @@ const falling = "2,5 9,12 13,9 22,19";
 const level = "2,12 9,9 15,15 22,12";
 const rising = "2,19 9,12 13,15 22,5";
 
+const slopeFor = (change: number): string => {
+  if (change < 0) return falling;
+  if (change > 0) return rising;
+  return level;
+};
+
 export const TrendIcon = ({ change }: { change: number }): JSX.Element => (
   <Icon>
-    <polyline points={[falling, level, rising][Math.sign(change) + 1]} />
+    <polyline points={slopeFor(change)} />
   </Icon>
 );
 

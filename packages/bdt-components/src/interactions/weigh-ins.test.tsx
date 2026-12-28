@@ -99,21 +99,25 @@ describe("WeighIns", () => {
     });
   });
 
-  it("averages only the range's weigh-ins", async () => {
-    const [early, late] = [weighinOn("2026-01-05"), weighinOn("2026-12-22")];
+  it("works its figures out from the range's weigh-ins alone", async () => {
     render(
       <WeighIns
         weighins={[
-          { ...early, weight: 90 },
-          { ...late, weight: 80 },
+          { ...weighinOn("2026-01-05"), weight: 90 },
+          { ...weighinOn("2026-01-06"), weight: 70 },
+          { ...weighinOn("2026-12-21"), weight: 79 },
+          { ...weighinOn("2026-12-22"), weight: 80 },
         ]}
       />,
     );
-    const average = () => screen.getByText("Average").nextElementSibling;
+    const figures = () =>
+      ["Average", "Lowest", "Highest"].map(
+        (name) => screen.getByText(name).nextElementSibling!.textContent,
+      );
 
-    expect(average()).toHaveTextContent("80.0 kg");
+    expect(figures()).toEqual(["79.5 kg", "79.0 kg", "80.0 kg"]);
     await userEvent.click(screen.getByRole("button", { name: "YTD" }));
-    expect(average()).toHaveTextContent("85.0 kg");
+    expect(figures()).toEqual(["79.8 kg", "70.0 kg", "90.0 kg"]);
   });
 
   it("puts the chart straight after its date ranges, and what it's given last", () => {
