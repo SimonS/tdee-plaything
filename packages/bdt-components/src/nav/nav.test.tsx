@@ -1,4 +1,6 @@
 import { render } from "@testing-library/react";
+import { columnCount } from "../test-support/columns";
+import { renderOnPhone } from "../test-support/phone";
 import Nav, { sectionFor } from "./nav";
 
 describe("Nav", () => {
@@ -45,6 +47,16 @@ describe("Nav", () => {
     expect(
       getByRole("link", { name: label }).style.getPropertyValue("--nav-spot"),
     ).toBe(colour);
+  });
+
+  it.each([
+    [320, 2],
+    [353, 2],
+    [354, 3],
+    [390, 3],
+  ])("on a %ipx screen, sets %i links to a row", (width, columns) => {
+    const list = renderOnPhone(<Nav />, width).getByRole("list");
+    expect(columnCount(list)).toBe(columns);
   });
 });
 

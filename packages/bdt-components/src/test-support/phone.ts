@@ -1,9 +1,9 @@
 import { render, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 
-export const phoneBody = (ui: ReactElement): HTMLElement => {
+export const phoneBody = (ui: ReactElement, width = 390): HTMLElement => {
   const frame = document.createElement("iframe");
-  frame.width = "390";
+  frame.width = String(width);
   frame.height = "844";
   document.body.append(frame);
   const { body, head } = frame.contentDocument!;
@@ -17,4 +17,5 @@ export const phoneBody = (ui: ReactElement): HTMLElement => {
   return body;
 };
 
-export const renderOnPhone = (ui: ReactElement) => within(phoneBody(ui));
+export const renderOnPhone = (ui: ReactElement, width?: number) =>
+  within(phoneBody(ui, width));
