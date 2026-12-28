@@ -16,7 +16,9 @@ import {
   monthAndYear,
 } from "../dates/format-date";
 import { colours } from "../tokens/tokens";
-import { graph } from "./weight-graph.module.css";
+import { LineWithGaps } from "./line-with-gaps";
+import { credits } from "../typography/credits.module.css";
+import { graph, tooltip } from "./weight-graph.module.css";
 
 export type SeriesVisibility = {
   weighIns: boolean;
@@ -117,6 +119,15 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
             />
           )}
           <Tooltip
+            // Stryker disable next-line StringLiteral: visual only
+            wrapperClassName={`${credits} ${tooltip}`}
+            // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+            contentStyle={{ border: `2px solid ${colours.ink}`, padding: 8 }}
+            // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+            itemStyle={{ color: colours.ink, display: "flex", padding: 0 }}
+            // Stryker disable next-line ObjectLiteral: visual only
+            cursor={{ stroke: colours.muted }}
+            separator=" "
             labelFormatter={(time) => formatDate(inUtc(time as number))}
             formatter={(value) => (value as number).toFixed(1)}
           />
@@ -127,6 +138,7 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
               yAxisId="bodyFat"
               unit="%"
               type="monotone"
+              shape={LineWithGaps}
               stroke={colours.muted}
               strokeWidth={2}
               strokeDasharray="1 6"
@@ -143,8 +155,10 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
               yAxisId="weight"
               unit=" kg"
               type="monotone"
+              shape={LineWithGaps}
               stroke={colours.spotWeighInsDeep}
               strokeWidth={4}
+              strokeLinecap="round"
               strokeLinejoin="round"
               dot={false}
               // Stryker disable next-line BooleanLiteral: visual only

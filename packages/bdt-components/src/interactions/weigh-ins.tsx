@@ -13,7 +13,6 @@ import WeightGraph, {
 import { touchTarget } from "./touch-target.module.css";
 import {
   control,
-  controls,
   dotKey,
   dottedKey,
   group,
@@ -68,33 +67,31 @@ const WeighIns = ({
     <>
       <WeighInsMasthead range={range} weighins={inRange} />
       <div className={weighIns}>
-        {children}
-        <div className={controls}>
-          <div className={group} role="group" aria-label="Date range">
-            {ranges.map((option) => (
-              <Control
-                key={option}
-                pressed={option === range}
-                onPress={() => setRange(option)}
-              >
-                {option}
-              </Control>
-            ))}
-          </div>
-          <div className={group} role="group" aria-label="Series">
-            {allSeries.map(({ key, label, mark }) => (
-              <Control
-                key={key}
-                pressed={series[key]}
-                onPress={() => setSeries({ ...series, [key]: !series[key] })}
-              >
-                <span className={mark} aria-hidden="true" />
-                {label}
-              </Control>
-            ))}
-          </div>
+        <div className={group} role="group" aria-label="Date range">
+          {ranges.map((option) => (
+            <Control
+              key={option}
+              pressed={option === range}
+              onPress={() => setRange(option)}
+            >
+              {option}
+            </Control>
+          ))}
         </div>
         <WeightGraph weighins={inRange} series={series} />
+        <div className={group} role="group" aria-label="Series">
+          {allSeries.map(({ key, label, mark }) => (
+            <Control
+              key={key}
+              pressed={series[key]}
+              onPress={() => setSeries({ ...series, [key]: !series[key] })}
+            >
+              <span className={mark} aria-hidden="true" />
+              {label}
+            </Control>
+          ))}
+        </div>
+        {children}
       </div>
     </>
   );

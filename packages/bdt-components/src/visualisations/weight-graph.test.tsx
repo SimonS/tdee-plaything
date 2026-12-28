@@ -29,6 +29,14 @@ const dots = (container: HTMLElement) =>
 const curves = (container: HTMLElement) =>
   Array.from(container.querySelectorAll("path.recharts-line-curve"));
 
+const onDays = (...days: number[]) =>
+  days.map((day) => daily(1, new Date(Date.UTC(2020, 0, 1 + day, 8)))[0]!);
+
+const pieces = (container: HTMLElement) =>
+  curves(container)
+    .filter((curve) => curve.getAttribute("stroke") !== "none")
+    .map((curve) => curve.getAttribute("d")!.match(/M/g)!.length);
+
 const labels = (container: HTMLElement, axis: "xAxis" | "yAxis") =>
   Array.from(
     container.querySelectorAll(
@@ -76,6 +84,39 @@ describe("WeightGraph", () => {
     );
 
     expect(dots(container)[0]).toHaveAttribute("r", String(radius));
+  });
+
+  it.each([
+    ["rollingAverage", "joins", [0, 1, 31, 32], 1],
+    ["rollingAverage", "breaks", [0, 1, 32, 33], 2],
+    ["bodyFat", "joins", [0, 1, 31, 32], 1],
+    ["bodyFat", "breaks", [0, 1, 32, 33], 2],
+  ])(
+    "draws the %s line so that it %s for weigh-ins on days %j",
+    (line, _, days, expected) => {
+      const { container } = render(
+        <WeightGraph
+          weighins={onDays(...days)}
+          series={{
+            weighIns: true,
+            rollingAverage: line === "rollingAverage",
+            bodyFat: line === "bodyFat",
+          }}
+        />,
+      );
+
+      expect(pieces(container)).toEqual([expected]);
+      expect(dots(container)).toHaveLength(4);
+    },
+  );
+
+  it("still shows a weigh-in with a long gap on both sides", () => {
+    const { container } = render(
+      <WeightGraph weighins={onDays(0, 100, 200)} series={both} />,
+    );
+
+    expect(dots(container)).toHaveLength(3);
+    expect(pieces(container)).toEqual([3]);
   });
 
   it("leaves out the average when it's off", () => {
@@ -335,9 +376,9 @@ describe("WeightGraph", () => {
 
     const tooltip = container.querySelector(".recharts-tooltip-wrapper");
     await waitFor(() => expect(tooltip).toHaveTextContent("Tue 21 Jul 2026"));
-    expect(tooltip).toHaveTextContent("Weigh-in : 80.0 kg");
-    expect(tooltip).toHaveTextContent("Rolling average : 81.2 kg");
-    expect(tooltip).toHaveTextContent("Body fat : 25.0%");
+    expect(tooltip).toHaveTextContent("Weigh-in 80.0 kg");
+    expect(tooltip).toHaveTextContent("Rolling average 81.2 kg");
+    expect(tooltip).toHaveTextContent("Body fat 25.0%");
   });
 
   it("says so when there are no weigh-ins", () => {
