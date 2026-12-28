@@ -5,7 +5,7 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(3, auto);
   padding: var(--s1);
-  width: 25rem;
+  width: 31rem;
 }
 
 .block .label {
@@ -18,8 +18,20 @@
   line-height: 1.4;
 }
 
+.block dd {
+  margin-left: 1.75rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 599px) {
   .block {
     width: auto;
+  }
+}
+
+@media (max-width: 353px) {
+  .block {
+    column-gap: 0.5rem;
+    padding: var(--s-1);
   }
 }
