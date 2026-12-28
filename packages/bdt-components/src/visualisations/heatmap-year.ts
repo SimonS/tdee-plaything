@@ -1,4 +1,5 @@
 import type { DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
+import { dayLength } from "../dates/day-length";
 
 export type Step = { from: number; desktop: number; phone: number };
 
@@ -8,8 +9,6 @@ export type YearDay = DayCount & {
   week: number;
   weekday: number;
 };
-
-const dayLength = 24 * 60 * 60 * 1000;
 
 const mondayFirst = (date: Date): number => (date.getUTCDay() + 6) % 7;
 

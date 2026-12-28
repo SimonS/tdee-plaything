@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { dayLength } from "../dates/day-length";
 import {
   dayAndMonth,
   formatDate,
@@ -16,7 +17,9 @@ import {
   monthAndYear,
 } from "../dates/format-date";
 import { colours } from "../tokens/tokens";
-import { graph } from "./weight-graph.module.css";
+import { LineWithGaps, LoneReading } from "./line-with-gaps";
+import { credits } from "../typography/credits.module.css";
+import { graph, tooltip } from "./weight-graph.module.css";
 
 export type SeriesVisibility = {
   weighIns: boolean;
@@ -29,8 +32,16 @@ type WeightGraphProps = {
   series: SeriesVisibility;
 };
 
-const longestSpanLabelledByDay = 184 * 24 * 60 * 60 * 1000;
+const longestSpanLabelledByDay = 184 * dayLength;
 const mostLargeDots = 150;
+
+const drawnLine = {
+  type: "monotone",
+  shape: LineWithGaps,
+  dot: LoneReading,
+  // Stryker disable next-line BooleanLiteral: visual only
+  isAnimationActive: false,
+} as const;
 
 const evenlySpread = (
   first: number,
@@ -117,38 +128,41 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
             />
           )}
           <Tooltip
+            // Stryker disable next-line StringLiteral: visual only
+            wrapperClassName={`${credits} ${tooltip}`}
+            // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+            contentStyle={{ border: `2px solid ${colours.ink}`, padding: 8 }}
+            // Stryker disable next-line ObjectLiteral,StringLiteral: visual only
+            itemStyle={{ color: colours.ink, display: "flex", padding: 0 }}
+            // Stryker disable next-line ObjectLiteral: visual only
+            cursor={{ stroke: colours.muted }}
+            separator=" "
             labelFormatter={(time) => formatDate(inUtc(time as number))}
             formatter={(value) => (value as number).toFixed(1)}
           />
           {series.bodyFat && (
             <Line
+              {...drawnLine}
               name="Body fat"
               dataKey="bodyFatPercentage"
               yAxisId="bodyFat"
               unit="%"
-              type="monotone"
               stroke={colours.muted}
               strokeWidth={2}
               strokeDasharray="1 6"
               strokeLinecap="round"
-              dot={false}
-              // Stryker disable next-line BooleanLiteral: visual only
-              isAnimationActive={false}
             />
           )}
           {series.rollingAverage && (
             <Line
+              {...drawnLine}
               name="Rolling average"
               dataKey="rollingAverage"
               yAxisId="weight"
               unit=" kg"
-              type="monotone"
               stroke={colours.spotWeighInsDeep}
               strokeWidth={4}
               strokeLinejoin="round"
-              dot={false}
-              // Stryker disable next-line BooleanLiteral: visual only
-              isAnimationActive={false}
             />
           )}
           {series.weighIns && (

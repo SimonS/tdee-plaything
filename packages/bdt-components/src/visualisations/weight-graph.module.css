@@ -3,3 +3,17 @@
   font-size: var(--credits-size);
   font-weight: 700;
 }
+
+.tooltip :global(.recharts-tooltip-item) {
+  margin: 0;
+}
+
+.tooltip :global(.recharts-tooltip-item-value) {
+  margin-left: auto;
+  padding-left: 1rem;
+}
+
+.tooltip :global(.recharts-tooltip-item-unit) {
+  text-transform: none;
+  white-space: pre;
+}

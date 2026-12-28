@@ -119,18 +119,23 @@ describe("WeighIns", () => {
     expect(average("YTD")).toHaveTextContent("85.0 kg");
   });
 
-  it("puts what it's given between the title and the controls", () => {
+  it("puts the chart straight after its date ranges, and what it's given last", () => {
     render(
       <WeighIns weighins={weighins}>
-        <p>An introduction</p>
+        <p>Where the data is from</p>
       </WeighIns>,
     );
-    const introduction = screen.getByText("An introduction");
-
-    expect(screen.getByRole("heading")).toAppearBefore(introduction);
-    expect(introduction).toAppearBefore(
+    const inOrder = [
+      screen.getByRole("heading"),
       screen.getByRole("group", { name: "Date range" }),
-    );
+      screen.getByRole("application"),
+      screen.getByRole("group", { name: "Series" }),
+      screen.getByText("Where the data is from"),
+    ];
+
+    for (const [i, element] of inOrder.slice(1).entries()) {
+      expect(inOrder[i]).toAppearBefore(element);
+    }
   });
 
   it("underlines a pressed control in the deep shade, and no other", () => {
@@ -158,10 +163,13 @@ describe("WeighIns", () => {
       "1 year",
       "YTD",
       "Max",
-      "Weigh-ins",
-      "Rolling average",
-      "Body fat",
     ]) {
+      await userEvent.tab();
+      expect(screen.getByRole("button", { name })).toHaveFocus();
+    }
+    await userEvent.tab();
+    expect(screen.getByRole("application")).toHaveFocus();
+    for (const name of ["Weigh-ins", "Rolling average", "Body fat"]) {
       await userEvent.tab();
       expect(screen.getByRole("button", { name })).toHaveFocus();
     }

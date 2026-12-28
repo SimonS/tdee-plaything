@@ -13,7 +13,6 @@ import WeightGraph, {
 import { touchTarget } from "./touch-target.module.css";
 import {
   control,
-  controls,
   dotKey,
   dottedKey,
   group,
@@ -36,6 +35,18 @@ const Control = ({ pressed, onPress, children }: ControlProps) => (
   >
     {children}
   </button>
+);
+
+const ControlGroup = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) => (
+  <div className={group} role="group" aria-label={label}>
+    {children}
+  </div>
 );
 
 const allSeries: {
@@ -68,33 +79,31 @@ const WeighIns = ({
     <>
       <WeighInsMasthead range={range} weighins={inRange} />
       <div className={weighIns}>
-        {children}
-        <div className={controls}>
-          <div className={group} role="group" aria-label="Date range">
-            {ranges.map((option) => (
-              <Control
-                key={option}
-                pressed={option === range}
-                onPress={() => setRange(option)}
-              >
-                {option}
-              </Control>
-            ))}
-          </div>
-          <div className={group} role="group" aria-label="Series">
-            {allSeries.map(({ key, label, mark }) => (
-              <Control
-                key={key}
-                pressed={series[key]}
-                onPress={() => setSeries({ ...series, [key]: !series[key] })}
-              >
-                <span className={mark} aria-hidden="true" />
-                {label}
-              </Control>
-            ))}
-          </div>
-        </div>
+        <ControlGroup label="Date range">
+          {ranges.map((option) => (
+            <Control
+              key={option}
+              pressed={option === range}
+              onPress={() => setRange(option)}
+            >
+              {option}
+            </Control>
+          ))}
+        </ControlGroup>
         <WeightGraph weighins={inRange} series={series} />
+        <ControlGroup label="Series">
+          {allSeries.map(({ key, label, mark }) => (
+            <Control
+              key={key}
+              pressed={series[key]}
+              onPress={() => setSeries({ ...series, [key]: !series[key] })}
+            >
+              <span className={mark} aria-hidden="true" />
+              {label}
+            </Control>
+          ))}
+        </ControlGroup>
+        {children}
       </div>
     </>
   );

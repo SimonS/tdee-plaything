@@ -4,13 +4,6 @@
   gap: var(--s1);
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s3);
-  justify-content: space-between;
-}
-
 .group {
   column-gap: 1.5rem;
   display: flex;
