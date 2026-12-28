@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { dayLength } from "../dates/day-length";
 import {
   dayAndMonth,
   formatDate,
@@ -16,7 +17,7 @@ import {
   monthAndYear,
 } from "../dates/format-date";
 import { colours } from "../tokens/tokens";
-import { LineWithGaps } from "./line-with-gaps";
+import { LineWithGaps, LoneReading } from "./line-with-gaps";
 import { credits } from "../typography/credits.module.css";
 import { graph, tooltip } from "./weight-graph.module.css";
 
@@ -31,7 +32,7 @@ type WeightGraphProps = {
   series: SeriesVisibility;
 };
 
-const longestSpanLabelledByDay = 184 * 24 * 60 * 60 * 1000;
+const longestSpanLabelledByDay = 184 * dayLength;
 const mostLargeDots = 150;
 
 const evenlySpread = (
@@ -143,7 +144,7 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
               strokeWidth={2}
               strokeDasharray="1 6"
               strokeLinecap="round"
-              dot={false}
+              dot={LoneReading}
               // Stryker disable next-line BooleanLiteral: visual only
               isAnimationActive={false}
             />
@@ -158,9 +159,8 @@ const WeightGraph = ({ weighins, series }: WeightGraphProps): JSX.Element => {
               shape={LineWithGaps}
               stroke={colours.spotWeighInsDeep}
               strokeWidth={4}
-              strokeLinecap="round"
               strokeLinejoin="round"
-              dot={false}
+              dot={LoneReading}
               // Stryker disable next-line BooleanLiteral: visual only
               isAnimationActive={false}
             />

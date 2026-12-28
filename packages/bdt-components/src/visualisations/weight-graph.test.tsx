@@ -110,14 +110,55 @@ describe("WeightGraph", () => {
     },
   );
 
-  it("still shows a weigh-in with a long gap on both sides", () => {
-    const { container } = render(
-      <WeightGraph weighins={onDays(0, 100, 200)} series={both} />,
-    );
+  it.each([
+    ["rollingAverage", colours.spotWeighInsDeep],
+    ["bodyFat", colours.muted],
+  ])(
+    "marks a %s reading that has no neighbour within 30 days, and no other",
+    (line, colour) => {
+      const loneMarks = (...days: number[]) => {
+        const { container } = render(
+          <WeightGraph
+            weighins={onDays(...days)}
+            series={{
+              weighIns: false,
+              rollingAverage: line === "rollingAverage",
+              bodyFat: line === "bodyFat",
+            }}
+          />,
+        );
+        return Array.from(container.querySelectorAll("circle")).map((mark) =>
+          mark.getAttribute("fill"),
+        );
+      };
 
-    expect(dots(container)).toHaveLength(3);
-    expect(pieces(container)).toEqual([3]);
-  });
+      expect(loneMarks(0, 1, 100, 200, 201)).toEqual([colour]);
+      expect(loneMarks(0, 100, 200)).toEqual([colour, colour, colour]);
+      expect(loneMarks(0)).toEqual([colour]);
+      expect(loneMarks(0, 30)).toEqual([]);
+    },
+  );
+
+  it.each([
+    [150, "Wed 1 Jan 2020"],
+    [260, "Fri 10 Apr 2020"],
+  ])(
+    "names the nearest weigh-in when hovering %ipx across, in a gap",
+    async (clientX, day) => {
+      const { container } = render(
+        <WeightGraph weighins={onDays(0, 100)} series={both} />,
+      );
+
+      fireEvent.mouseMove(container.querySelector(".recharts-wrapper")!, {
+        clientX,
+        clientY: 100,
+      });
+
+      const tooltip = container.querySelector(".recharts-tooltip-wrapper");
+      await waitFor(() => expect(tooltip).toHaveTextContent(day));
+      expect(tooltip).toHaveTextContent("Weigh-in 80.0 kg");
+    },
+  );
 
   it("leaves out the average when it's off", () => {
     const { container } = render(
