@@ -9,8 +9,13 @@ const weighin = (day: string, weight: number): CalculatedWeighin => ({
   rollingAverage: 60,
 });
 
-const shown = (term: string) =>
-  screen.getByText(term).closest("div")!.querySelector("dd")!.textContent;
+const shown = () => {
+  const terms = screen.getAllByRole("term");
+  const definitions = screen.getAllByRole("definition");
+  return terms.map(
+    (term, i) => `${term.textContent} ${definitions[i]!.textContent}`,
+  );
+};
 
 describe("WeightExtremes", () => {
   it("shows the lowest and highest recorded weights, each with its date", () => {
@@ -25,8 +30,10 @@ describe("WeightExtremes", () => {
       />,
     );
 
-    expect(shown("Lowest")).toBe("70.1 kg · Tue 5 Mar 2024");
-    expect(shown("Highest")).toBe("74.3 kg · Fri 12 Jan 2024");
+    expect(shown()).toEqual([
+      "Lowest 70.1 kg · Tue 5 Mar 2024",
+      "Highest 74.3 kg · Fri 12 Jan 2024",
+    ]);
   });
 
   it("dates a tie by its most recent weigh-in", () => {
@@ -42,15 +49,32 @@ describe("WeightExtremes", () => {
       />,
     );
 
-    expect(shown("Lowest")).toBe("70.0 kg · Wed 3 Jan 2024");
-    expect(shown("Highest")).toBe("74.0 kg · Thu 4 Jan 2024");
+    expect(shown()).toEqual([
+      "Lowest 70.0 kg · Wed 3 Jan 2024",
+      "Highest 74.0 kg · Thu 4 Jan 2024",
+    ]);
+  });
+
+  it("goes by the recorded weights when they round to the same figure", () => {
+    render(
+      <WeightExtremes
+        weighins={[weighin("2024-01-01", 70.11), weighin("2024-01-02", 70.14)]}
+      />,
+    );
+
+    expect(shown()).toEqual([
+      "Lowest 70.1 kg · Mon 1 Jan 2024",
+      "Highest 70.1 kg · Tue 2 Jan 2024",
+    ]);
   });
 
   it("gives a single weigh-in as both", () => {
     render(<WeightExtremes weighins={[weighin("2024-01-05", 72)]} />);
 
-    expect(shown("Lowest")).toBe("72.0 kg · Fri 5 Jan 2024");
-    expect(shown("Highest")).toBe("72.0 kg · Fri 5 Jan 2024");
+    expect(shown()).toEqual([
+      "Lowest 72.0 kg · Fri 5 Jan 2024",
+      "Highest 72.0 kg · Fri 5 Jan 2024",
+    ]);
   });
 
   it("dates a late weigh-in in summer as it was written", () => {
@@ -62,7 +86,7 @@ describe("WeightExtremes", () => {
       />,
     );
 
-    expect(shown("Lowest")).toBe("72.0 kg · Tue 21 Jul 2026");
+    expect(shown()[0]).toBe("Lowest 72.0 kg · Tue 21 Jul 2026");
   });
 
   it("shows nothing without weigh-ins", () => {

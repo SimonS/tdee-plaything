@@ -4,6 +4,7 @@ import { formatDate, inUtc } from "../dates/format-date";
 import { spacedRow } from "../layouts/spaced-row.module.css";
 import { credits } from "../typography/credits.module.css";
 import { Kilograms } from "../typography/kilograms";
+import { lowestAndHighest } from "./lowest-and-highest";
 import { extremes, reading } from "./weight-extremes.module.css";
 
 const Extreme = ({
@@ -22,27 +23,20 @@ const Extreme = ({
 );
 
 export const WeightExtremes = ({
-  weighins: [first, ...later],
+  weighins,
 }: {
   weighins: CalculatedWeighin[];
 }): JSX.Element | null => {
-  if (!first) return null;
-  const lowest = later.reduce(
-    (low, weighin) => (weighin.weight <= low.weight ? weighin : low),
-    first,
-  );
-  const highest = later.reduce(
-    (high, weighin) => (weighin.weight >= high.weight ? weighin : high),
-    first,
-  );
+  const found = lowestAndHighest(weighins);
+  if (!found) return null;
 
   return (
     <dl
       // Stryker disable next-line StringLiteral: visual only
       className={`${credits} ${spacedRow} ${extremes}`}
     >
-      <Extreme name="Lowest" weighin={lowest} />
-      <Extreme name="Highest" weighin={highest} />
+      <Extreme name="Lowest" weighin={found.lowest} />
+      <Extreme name="Highest" weighin={found.highest} />
     </dl>
   );
 };
