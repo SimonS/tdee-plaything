@@ -12,6 +12,7 @@
 //   --element <selector> picture only the first match, at three times the size
 //   --still <selector>   report the first match moving when each button is clicked
 // Prints the path of each picture it saves, full-page unless --element is given.
+// The toolbar Netlify adds to a deploy preview is left out.
 // Known limits: --still misses a move that starts more than a second after the click, and --compare
 // misses content that arrives after the page's requests end, appears on scrolling, or is out of sight
 // in a scrolling box.
@@ -230,6 +231,9 @@ const openPage = async (browser, { width, element }) => {
     deviceScaleFactor: element ? 3 : 1,
   });
   page.setDefaultTimeout(5000);
+  await page.route("**/.netlify/scripts/cdp", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: "" }),
+  );
   return page;
 };
 
