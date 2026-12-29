@@ -31,6 +31,10 @@ An example film query might look like:
 }
 ```
 
+## GraphQL limits
+
+One request can ask for up to 1,000 nodes, and holds one query. A query over the limit gets an error in place of its data. Each connection counts its `first` or `last`, or 10 without either, and a connection inside another counts again for each node around it: `posts(first: 40)` with each post's `tags` and `categories` is 40 + 40 × 20 = 840 nodes.
+
 ## Podcast feed names and artwork
 
 A listen's feed name and artwork come from its feed when the listen arrives. If the feed can't be fetched or has no title, each comes from the most recent listen to the same feed that has one.
