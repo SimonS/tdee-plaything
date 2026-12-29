@@ -18,8 +18,9 @@ pnpm deploy-all           # Build Astro site
 pnpm typecheck            # tsc in every package (bdt-astro runs astro sync first)
 pnpm verify               # Tests, lint, and build then typecheck, side by side
 
-# After a build: screenshot and check a page at desktop and phone widths, clicking any named buttons first
-pnpm check-page /films/ "Week 11: 1 film"
+# After a build: picture and check pages in Chrome. Use it instead of writing a browser script: it can also
+# compare builds, check a URL and watch for movement (options in packages/bdt-astro/scripts/check-page.mjs)
+pnpm check-page /films/ --click "Week 11: 1 film"
 
 # Run tests or the type check for a single package
 pnpm --filter @tdee/bdt-components test
