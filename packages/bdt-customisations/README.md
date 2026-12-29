@@ -73,3 +73,26 @@ bin/test-docker.sh --filter test_weighin_filter_rejects_nulls
 Arguments go to `phpunit`. The script reads the PHP version and MySQL image from the `php-test` job in `.github/workflows/test.yml`, so it runs the same versions as CI. It installs Composer dependencies into `vendor/` here, and keeps WordPress and its test library in the `bdt-phpunit-wp` Docker volume, so runs after the first take seconds; `docker volume rm bdt-phpunit-wp` makes the next run fetch the latest. Its MySQL container and network are removed when it exits.
 
 The package folder is bind-mounted into the container, so with Colima the repo must be under `$HOME`.
+
+## Mutation tests
+
+```
+bin/mutate-docker.sh <mutants-dir>
+bin/mutate-docker.sh <mutants-dir> --filter Weighin
+```
+
+Each file in `<mutants-dir>` is a patch holding one mutant, with paths from this folder:
+
+```diff
+--- a/lib/register-weighins.php
++++ b/lib/register-weighins.php
+@@ -71,3 +71,3 @@
+             $date = get_post_meta($post->ID, 'weighin_time', true);
+-            if ($date) {
++            if (!$date) {
+                 $parsedDate = new DateTime($date);
+```
+
+The script runs the tests without a mutant first, and stops if they fail or none run. It then prints `killed`, `survived` or `invalid` for each mutant; an invalid one doesn't apply, or isn't valid PHP. It exits 0 when every mutant was killed, 1 when any survived or was invalid, and 2 when it stopped early.
+
+It works on a copy taken at the start, so you can keep editing while it runs. Everything runs in one set of containers, with the same versions as `bin/test-docker.sh`, and they're removed when it exits. One run at a time: a second stops the first.

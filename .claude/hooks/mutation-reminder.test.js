@@ -145,7 +145,7 @@ describe("mutation-reminder.sh", () => {
         "packages/bdt-customisations/lib/register-films.php",
       );
       expect(reminder).not.toContain("test-films.php");
-      expect(reminder).toContain("by hand");
+      expect(reminder).toContain("bin/mutate-docker.sh");
       expect(reminder).not.toContain("pnpm mutate");
     },
   );
@@ -158,7 +158,7 @@ describe("mutation-reminder.sh", () => {
 
     const output = runHook("pnpm test");
 
-    expect(reminderFrom(output)).toContain("by hand");
+    expect(reminderFrom(output)).toContain("bin/mutate-docker.sh");
     expect(mutateCommandFrom(output)).toBe(
       "pnpm mutate --mutate packages/wp-fetcher/src/getPosts.ts",
     );
@@ -167,7 +167,9 @@ describe("mutation-reminder.sh", () => {
   it("asks for no hand-made mutants when no plugin source changed", () => {
     change("packages/wp-fetcher/src/getPosts.ts");
 
-    expect(reminderFrom(runHook("pnpm test"))).not.toContain("by hand");
+    expect(reminderFrom(runHook("pnpm test"))).not.toContain(
+      "bin/mutate-docker.sh",
+    );
   });
 
   it("names a file with brackets by a pattern Stryker matches", () => {
@@ -301,7 +303,7 @@ describe("mutation-reminder.sh", () => {
       runHook("pnpm test; pnpm mutate --mutate scripts/netlify-ignore.js"),
     );
 
-    expect(reminder).toContain("by hand");
+    expect(reminder).toContain("bin/mutate-docker.sh");
     expect(reminder).not.toContain("netlify-ignore.js");
   });
 

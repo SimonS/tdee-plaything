@@ -1,6 +1,6 @@
 ---
 name: mutation-testing
-description: Mutation-test changed source after its tests pass. Use when running `pnpm mutate`, killing or accepting a surviving mutant, or mutating the plugin's PHP by hand.
+description: Mutation-test changed source after its tests pass. Use when running `pnpm mutate`, killing or accepting a surviving mutant, or mutating the plugin's PHP.
 ---
 
 <!-- Adapted from Paul Hammond's dotfiles with thanks.
@@ -14,7 +14,7 @@ The MUTATE and KILL MUTANTS steps of the cycle in `CLAUDE.md`. They come before 
 
 **Files the `mutate` command covers** (`CLAUDE.md` has it and its path format): run it on the changed files, narrowed to `<file>:<start>-<end>` when only part of a file changed. Leave the working tree alone until it ends.
 
-**The plugin's PHP**: apply mutants by hand, one at a time. Change the code, run `packages/bdt-customisations/bin/test-docker.sh`, and restore the code before the next. Cover each changed line's:
+**The plugin's PHP**: pick the mutants yourself. Write each as a patch in a folder outside the repo, and run them all with `packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir>`. The plugin's `README.md` has the patch format and what the script prints. Cover each changed line's:
 
 - conditions: move each boundary (`<` to `<=`), negate, and swap `&&` with `||`
 - values: arithmetic operators, booleans, strings to empty, arrays to empty
@@ -22,11 +22,13 @@ The MUTATE and KILL MUTANTS steps of the cycle in `CLAUDE.md`. They come before 
 - return values: return something else of the same type
 - null handling: drop `??` and `?->`
 
+An `invalid` patch hasn't been tested: fix it and run it again.
+
 Done when every mutant is killed, timed out, or on the list of survivors.
 
 ## 2. Clear the survivors
 
-Each surviving mutant, Stryker's `Survived` and `NoCoverage` or one applied by hand, ends one of three ways:
+Each surviving mutant, Stryker's `Survived` and `NoCoverage` or a patch that `mutate-docker.sh` reports `survived`, ends one of three ways:
 
 1. **A test**, when a realistic bug would look like the mutant. See it fail against the mutant and pass against the original.
 2. **Simpler code**, when the mutant shows that a condition, fallback or string isn't needed.
