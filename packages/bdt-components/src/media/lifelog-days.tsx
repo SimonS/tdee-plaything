@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import type { Day, LifelogEntry } from "@tdee/types/src/bdt";
 import { formatDate } from "../dates/format-date";
 import { credits } from "../typography/credits.module.css";
+import { display } from "../typography/display.module.css";
 import { LifeLogEntry } from "./lifelog-entry";
 import {
   day as daySection,
@@ -17,7 +18,10 @@ const DayDate = ({ day }: { day: string }): JSX.Element => {
   const [weekday, date, month, year] = formatDate(day).split(" ");
   return (
     <time dateTime={day}>
-      <span className={dayName}>
+      <span
+        // Stryker disable next-line StringLiteral: visual only
+        className={`${display} ${dayName}`}
+      >
         {weekday} {date}
       </span>{" "}
       <span className={credits}>

@@ -10,6 +10,9 @@
   width: 112px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
+}
+
+img.picture {
   background-color: var(--wash);
 }
 
@@ -24,15 +27,9 @@
 
 .picture.tile {
   align-items: center;
-  background-color: var(--spot-weigh-ins);
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-.tile > * {
-  background-color: transparent;
-  color: var(--spot-weigh-ins-on);
 }
 
 .tileFigure {

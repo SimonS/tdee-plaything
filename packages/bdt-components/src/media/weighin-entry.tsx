@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { Weighin } from "@tdee/types/src/bdt";
+import { SpotBlock } from "../spot-block/spot-block";
 import { credits } from "../typography/credits.module.css";
 import { EntryText } from "./entry-text";
 import {
@@ -17,10 +18,15 @@ interface WeighinProps {
 
 export const WeighinEntry = ({ weighin }: WeighinProps): JSX.Element => (
   <article className={entry}>
-    <div className={`${picture} ${squarePicture} ${tile}`} aria-hidden="true">
+    <SpotBlock
+      as="div"
+      spot="weigh-ins"
+      className={`${picture} ${squarePicture} ${tile}`}
+      aria-hidden="true"
+    >
       <span className={tileFigure}>{weighin.weight}</span>
       <span className={credits}>KG</span>
-    </div>
+    </SpotBlock>
     <EntryText
       title={`Weighed in at ${weighin.weight} kg`}
       titleStyle={textTitle}
