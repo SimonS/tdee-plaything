@@ -6,7 +6,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
     use \bdt\FakesTmdb;
     use \bdt\ServesLetterboxdFeed;
 
-    private const FEED_FILMS = ['nina-conti-her-masters-voice', 'over-the-moon-2020', 'finding-nemo', 'despicable-me'];
+    private const FEED_FILMS = ['nina-conti-her-masters-voice', 'over-the-moon-2020', 'finding-nemo', 'despicable-me', 'the-mortician-2025'];
 
     private function import_from_feed($film)
     {
@@ -66,6 +66,37 @@ class FilmDetailsTest extends \WP_UnitTestCase
         $this->assertSame(['search/movie', 'movie/560050'], $this->tmdb_requests);
     }
 
+    public function test_importing_a_tv_programme_stores_the_details_of_its_tv_entry()
+    {
+        $programme = $this->import_from_feed('the-mortician-2025');
+
+        $this->assertSame('tv', get_post_meta($programme, 'tmdb_type', true));
+        $this->assert_details([
+            'tmdb_id' => 291926,
+            'poster' => 'https://image.tmdb.org/t/p/w154/the-mortician.jpg',
+            'runtime' => 0,
+            'original_language' => 'en',
+        ], $programme);
+        $this->assertSame(['tv/291926'], $this->tmdb_requests);
+    }
+
+    public function test_filling_in_one_film_replaces_its_details_from_a_tv_entry()
+    {
+        $programme = $this->film(['film_title' => 'Jaws', 'year' => 1975]);
+        bdt_fill_in_film_details($programme);
+        update_post_meta($programme, 'tmdb_type', 'tv');
+        update_post_meta($programme, 'tmdb_id', 291926);
+
+        bdt_fill_in_film_details($programme);
+
+        $this->assert_details([
+            'tmdb_id' => 291926,
+            'poster' => 'https://image.tmdb.org/t/p/w154/the-mortician.jpg',
+            'runtime' => 0,
+            'original_language' => 'en',
+        ], $programme);
+    }
+
     public static function tmdb_failures()
     {
         return [
@@ -103,8 +134,8 @@ class FilmDetailsTest extends \WP_UnitTestCase
 
         [, $logged] = $this->capture_error_log(fn() => do_action('bdt_add_new_films'));
 
-        $this->assertCount(4, get_posts(['post_type' => 'bdt_film', 'numberposts' => -1]));
-        $this->assertSame(4, substr_count($logged, 'could not fetch its TMDB details'));
+        $this->assertCount(5, get_posts(['post_type' => 'bdt_film', 'numberposts' => -1]));
+        $this->assertSame(5, substr_count($logged, 'could not fetch its TMDB details'));
     }
 
     public function test_a_film_without_an_id_is_not_searched_for_again_on_the_next_run()
@@ -300,10 +331,11 @@ class FilmDetailsTest extends \WP_UnitTestCase
         wp_set_current_user(self::factory()->user->create(['role' => 'editor']));
 
         $request = new WP_REST_Request('POST', "/wp/v2/bdt_film_watch/$film");
-        $request->set_param('meta', ['tmdb_id' => 597]);
+        $request->set_param('meta', ['tmdb_id' => 597, 'tmdb_type' => 'tv']);
         $meta = rest_do_request($request)->get_data()['meta'];
 
         $this->assertSame(597, $meta['tmdb_id']);
+        $this->assertSame('tv', $meta['tmdb_type']);
         $this->assertSame('https://image.tmdb.org/t/p/w154/s2xcqSFfT6F7ZXHxowjxfG0yisT.jpg', $meta['poster']);
         $this->assertSame(124, $meta['runtime']);
         $this->assertSame('en', $meta['original_language']);

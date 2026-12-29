@@ -28,7 +28,8 @@ function bdt_find_and_save_tmdb_id($post_id)
 function bdt_save_film_details($post_id)
 {
     $tmdb_id = get_post_meta($post_id, 'tmdb_id', true) ?: bdt_find_and_save_tmdb_id($post_id);
-    $details = $tmdb_id && !is_wp_error($tmdb_id) ? get_film_details($tmdb_id) : $tmdb_id;
+    $tmdb_type = get_post_meta($post_id, 'tmdb_type', true) ?: 'movie';
+    $details = $tmdb_id && !is_wp_error($tmdb_id) ? get_film_details($tmdb_type, $tmdb_id) : $tmdb_id;
 
     if (!$details) {
         return 'not_found';

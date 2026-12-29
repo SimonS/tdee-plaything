@@ -33,6 +33,18 @@ function extract_review($html)
     return trim(substr($dom->saveXML($dom->getElementsByTagName('div')->item(0)), 5, -6));
 }
 
+function extract_tmdb_meta($film)
+{
+    foreach (['movie', 'tv'] as $type) {
+        $id = $film->get_item_tags("https://themoviedb.org", "{$type}Id")[0]["data"] ?? null;
+        if ($id) {
+            return ['tmdb_type' => $type, 'tmdb_id' => $id];
+        }
+    }
+
+    return [];
+}
+
 function get_updated_feeds()
 {
     $feed_url = "https://letterboxd.com/simonscarfe/rss/";
@@ -60,7 +72,7 @@ function get_updated_feeds()
             "rating" => $film->get_item_tags("https://letterboxd.com", "memberRating")[0]["data"],
             "link" => $film->get_link(),
             "filmYear" => $film->get_item_tags("https://letterboxd.com", "filmYear")[0]["data"],
-            "tmdbId" => $film->get_item_tags("https://themoviedb.org", "movieId")[0]["data"] ?? null,
+            "tmdbMeta" => extract_tmdb_meta($film),
             "image" => extract_image($film->get_description()),
             "review" => extract_review($film->get_description())
         ];

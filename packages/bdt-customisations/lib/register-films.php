@@ -37,6 +37,7 @@ function bdt_register_film_watch()
         'rating' => 'number',
         'watched_date' => 'string',
         'review_link' => 'string',
+        'tmdb_type' => 'string',
         'tmdb_id' => 'integer',
         'poster' => 'string',
         'runtime' => 'integer',
@@ -113,13 +114,10 @@ function add_new_films()
                 "rating" => $film['rating'],
                 "watched_date" => $film['watchedDate'],
                 "review_link" => $film['link']
-            ]
+            ] + $film['tmdbMeta']
         ];
         if ($film['review']) {
             $post["post_content"] = $film['review'];
-        }
-        if ($film['tmdbId']) {
-            $post["meta_input"]["tmdb_id"] = $film['tmdbId'];
         }
         bdt_save_film_details(wp_insert_post($post));
     }

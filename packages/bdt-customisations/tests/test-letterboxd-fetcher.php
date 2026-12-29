@@ -28,7 +28,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
 
     public function test_excludes_non_watches()
     {
-        $this->assertEquals(4, count(get_updated_feeds()));
+        $this->assertEquals(5, count(get_updated_feeds()));
     }
 
     public function test_excludes_previous_watches()
@@ -36,7 +36,7 @@ class LetterboxdFetcherTest extends \WP_UnitTestCase
         $this->factory->post->create(array('post_type' => 'bdt_film', 'meta_input' => [
             'review_link' => 'https://letterboxd.com/simonscarfe/film/nina-conti-her-masters-voice/'
         ]));
-        $this->assertEquals(3, count(get_updated_feeds()));
+        $this->assertEquals(4, count(get_updated_feeds()));
     }
 
     public function test_maps_to_correct_fields()

@@ -67,9 +67,9 @@ function find_tmdb_id($title, $year)
     return is_wp_error($found) ? $found : ($found->results[0]->id ?? null);
 }
 
-function get_film_details($tmdb_id)
+function get_film_details($tmdb_type, $tmdb_id)
 {
-    $film = get_from_tmdb("movie/{$tmdb_id}");
+    $film = get_from_tmdb("{$tmdb_type}/{$tmdb_id}");
 
     if (!$film || is_wp_error($film)) {
         return $film;
@@ -77,7 +77,7 @@ function get_film_details($tmdb_id)
 
     return [
         'poster' => $film->poster_path ? "https://image.tmdb.org/t/p/w154{$film->poster_path}" : '',
-        'runtime' => $film->runtime,
+        'runtime' => $film->runtime ?? 0,
         'original_language' => $film->original_language,
     ];
 }
