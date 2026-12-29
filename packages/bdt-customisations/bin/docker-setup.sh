@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Sourced by test-docker.sh and mutate-docker.sh: the PHP image, MySQL and WordPress their tests
-# run on, with the versions CI's php-test job uses.
-# The caller sets NET and DB, the names of its network and MySQL container.
+# Sourced by the other Docker scripts here: the PHP image, MySQL and WordPress the tests run on,
+# with the versions CI's php-test job uses.
+# Callers that start MySQL set NET and DB, the names of its network and container. INSTALL_SCRIPT is
+# for bash in the PHP container, in the plugin's folder, with DB_HOST set.
 
 PKG=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WORKFLOW=$PKG/../../.github/workflows/test.yml
@@ -55,9 +56,8 @@ start_mysql() {
   done
 }
 
-# Run by bash in the PHP container, from the plugin's folder, with DB_HOST set.
 # shellcheck disable=SC2016,SC2034
-INSTALL='
+INSTALL_SCRIPT='
   set -euo pipefail
   composer install --no-interaction --prefer-dist -q
   if ! out=$(bash bin/install-wp-tests.sh wordpress_test root root "$DB_HOST" latest 2>&1); then

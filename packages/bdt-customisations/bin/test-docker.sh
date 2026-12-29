@@ -16,6 +16,6 @@ build_image
 start_mysql
 
 docker run --rm --init --network "$NET" -e DB_HOST="$DB" \
-  -v "$PKG:/pkg" -v "$WP_VOLUME:/tmp" -w /pkg "$IMAGE" bash -c "$INSTALL"'
+  -v "$PKG:/pkg" -v "$WP_VOLUME:/tmp" -w /pkg "$IMAGE" bash -c "$INSTALL_SCRIPT"'
     ./vendor/bin/phpunit "$@"
   ' phpunit "$@"

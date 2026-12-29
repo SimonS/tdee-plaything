@@ -93,6 +93,6 @@ Each file in `<mutants-dir>` is a patch holding one mutant, with paths from this
                  $parsedDate = new DateTime($date);
 ```
 
-The script runs the tests without a mutant first, and stops if they fail or none run. It then prints `killed`, `survived` or `invalid` for each mutant; an invalid one doesn't apply, or isn't valid PHP. It exits 0 when every mutant was killed, 1 when any survived or was invalid, and 2 when it stopped early.
+The script runs the tests without a mutant first, and stops if they fail or none run. It then prints `killed`, `survived` or `invalid` for each mutant. An invalid one doesn't apply, isn't valid PHP, or ends the tests early.
 
-It works on a copy taken at the start, so you can keep editing while it runs. Everything runs in one set of containers, with the same versions as `bin/test-docker.sh`, and they're removed when it exits. One run at a time: a second stops the first.
+It works on a copy taken at the start, so you can keep editing while it runs. Everything runs in one set of containers, with the same versions as `bin/test-docker.sh`, and they're removed when it exits.
