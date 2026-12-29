@@ -2,7 +2,7 @@
 # After a test run, remind Claude to apply the mutation-testing skill
 # to any changed source files — ensuring tests would catch real bugs, not just execute code.
 # The mutate command takes the files the push gate would (scripts/mutated-files.sh). Stryker can't
-# mutate the plugin's PHP, so the reminder asks for mutants made by hand. It leaves out files the
+# mutate the plugin's PHP, so the reminder asks for mutants picked by hand. It leaves out files the
 # command itself mutated whole, and stays quiet while the changed source is the same as when it last
 # looked (kept in .git/mutation-reminder-last). Known limits: it reads the command's text, so it
 # can't tell that the mutants never ran, or that a file was edited after they did; it only knows the
@@ -37,7 +37,7 @@ $remaining"
 
 if [ -n "$plugin" ]; then
   reminder="$reminder
-Stryker doesn't cover the PHP: mutate its changed lines by hand, running packages/bdt-customisations/bin/test-docker.sh on each mutant."
+Stryker doesn't cover the PHP: write a patch for each mutant of its changed lines, and run them with packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir>."
 fi
 
 if [ -n "$unmutated" ]; then

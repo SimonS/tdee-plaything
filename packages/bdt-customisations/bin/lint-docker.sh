@@ -3,7 +3,7 @@
 # Usage: bin/lint-docker.sh [phpcs args...]
 set -euo pipefail
 
-PKG=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-PHP_VERSION=$(sed -n "s/^ *php-version: *'\(.*\)' *$/\1/p" "$PKG/../../.github/workflows/test.yml")
+# shellcheck source-path=SCRIPTDIR source=docker-setup.sh
+. "$(dirname "${BASH_SOURCE[0]}")/docker-setup.sh"
 
-docker run --rm -v "$PKG:/pkg:ro" -w /pkg "bdt-phpunit:php$PHP_VERSION" vendor/bin/phpcs -q "$@"
+docker run --rm -v "$PKG:/pkg:ro" -w /pkg "$IMAGE" vendor/bin/phpcs -q "$@"
