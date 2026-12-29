@@ -195,6 +195,17 @@ class FilmDetailsTest extends \WP_UnitTestCase
         $this->assertSame('', get_post_meta($unknown, 'tmdb_id', true));
     }
 
+    public function test_filling_in_reports_a_film_whose_id_tmdb_does_not_have()
+    {
+        $unknown = $this->film(['film_title' => 'Jaws', 'year' => 1975, 'tmdb_id' => 999]);
+        $this->tmdb_failure = ['response' => ['code' => 404], 'body' => '{"status_code":34}'];
+
+        $this->assertSame(
+            ['filled' => [], 'not_found' => [$unknown => 'Jaws'], 'failed' => [], 'changed' => []],
+            bdt_fill_in_film_details()
+        );
+    }
+
     public function test_filling_in_carries_on_after_an_http_error()
     {
         $rejected = $this->film(['film_title' => 'invalid-api-key', 'year' => 2020]);
@@ -254,6 +265,19 @@ class FilmDetailsTest extends \WP_UnitTestCase
                 'image' => 'https://image.tmdb.org/t/p/w154/s2xcqSFfT6F7ZXHxowjxfG0yisT.jpg',
             ],
         ]], bdt_fill_in_film_details()['changed']);
+    }
+
+    public function test_filling_in_again_reports_the_same_differences()
+    {
+        $this->film(['film_title' => 'Titanic', 'year' => 1997, 'tmdb_id' => 578]);
+        \bdt\fetchMovieMetaData('Titanic', 1997);
+        $first = bdt_fill_in_film_details();
+
+        $second = bdt_fill_in_film_details();
+
+        $this->assertCount(1, $first['changed']);
+        $this->assertSame($first['changed'], $second['changed']);
+        $this->assertSame([], $second['filled']);
     }
 
     public function test_filling_in_does_not_report_a_failed_film_as_changed()

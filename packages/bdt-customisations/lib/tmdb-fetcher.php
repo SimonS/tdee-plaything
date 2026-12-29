@@ -50,6 +50,9 @@ function get_from_tmdb($path, $params = [])
     }
 
     $status = wp_remote_retrieve_response_code($response);
+    if ($status === 404) {
+        return null;
+    }
     if ($status !== 200) {
         return new \WP_Error('tmdb_error', "TMDB answered {$status}");
     }
@@ -68,7 +71,7 @@ function get_film_details($tmdb_id)
 {
     $film = get_from_tmdb("movie/{$tmdb_id}");
 
-    if (is_wp_error($film)) {
+    if (!$film || is_wp_error($film)) {
         return $film;
     }
 

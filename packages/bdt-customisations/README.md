@@ -35,13 +35,13 @@ An example film query might look like:
 
 A film's poster, runtime and original language are stored on it as post meta when it's imported, along with its TMDB ID. The ID comes from the Letterboxd feed. An item without one is searched for by title and year. Each hourly import also tries again for the films that have an ID and no details.
 
-To fill in every film without details, run this with WP-CLI. It returns the films it filled in, those TMDB couldn't find, those whose lookup failed, and those whose details differ from the ones cached for GraphQL. Running it again tries only the films still without details.
+To fill in every film without details, run this with WP-CLI. It returns the films it filled in, those TMDB couldn't find, those whose lookup failed, and those whose details differ from the ones cached for GraphQL. Running it again looks up only the films still without details, and lists every difference again.
 
 ```
 wp eval 'echo wp_json_encode(bdt_fill_in_film_details(), JSON_PRETTY_PRINT), PHP_EOL;'
 ```
 
-To correct a film matched to the wrong one, change its `tmdb_id`, then run `bdt_fill_in_film_details(<post ID>)` the same way, which replaces that film's details.
+To correct a film matched to the wrong one, change its `tmdb_id`, then run `bdt_fill_in_film_details(<post ID>)` the same way, which replaces that film's stored details. GraphQL's `meta` still reads the cache, so the correction doesn't show there.
 
 ## GraphQL limits
 
