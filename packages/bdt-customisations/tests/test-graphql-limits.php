@@ -103,8 +103,16 @@ class GraphQLLimitsTest extends \WP_UnitTestCase
                 "{ posts(first: 500) { nodes { author { node { name } } } } podcasts(first: 1) $ids }",
             ],
             'a connection inside one that holds one node' => [
-                '{ posts(first: 100) { nodes { author { node { posts(first: 8) { nodes { id } } } } } } }',
+                "{ posts(first: 100) { nodes { author { node { posts(first: 8) $ids } } } } }",
                 "{ posts(first: 100) { nodes { author { node { posts(first: 8) $ids } } } } podcasts(first: 1) $ids }",
+            ],
+            'nodes looked up one at a time' => [
+                '{ ' . $this->pages(10, 'nodeByUri(uri: "/") { id }') . " podcasts(first: 990) $ids }",
+                '{ ' . $this->pages(10, 'nodeByUri(uri: "/") { id }') . " podcasts(first: 991) $ids }",
+            ],
+            'a connection inside a node looked up on its own' => [
+                "{ nodeByUri(uri: \"/\") { ... on User { posts(first: 999) $ids } } }",
+                "{ nodeByUri(uri: \"/\") { ... on User { posts(first: 1000) $ids } } }",
             ],
             'fragments' => [
                 "{ one: podcasts(first: 500) { ...Page } two: podcasts(first: 500) { ...Page } } $page",
