@@ -1,6 +1,5 @@
 <?php
 
-use function bdt\fetchMovieMetaData;
 use function bdt\get_updated_feeds;
 
 require dirname(__FILE__) . '/tmdb-fetcher.php';
@@ -210,7 +209,7 @@ add_action('graphql_register_types', function () {
         'type' => 'FilmMeta',
         'description' => __('Information about the film'),
         'resolve' => function ($post) {
-            return fetchMovieMetaData(get_post_meta($post->ID, 'film_title', true), get_post_meta($post->ID, 'year', true));
+            return bdt_stored_film_meta($post->ID);
         },
     ]);
 
