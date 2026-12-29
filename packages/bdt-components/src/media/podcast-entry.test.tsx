@@ -109,6 +109,15 @@ describe("PodcastEntry", () => {
     },
   );
 
+  it("ends the credits at the date when the feed has no name", () => {
+    render(<PodcastEntry podcast={{ ...podcast, feedTitle: "" }} />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByRole("paragraph")).toHaveTextContent(
+      /^Listened · Mon 15 Jan 2024$/,
+    );
+  });
+
   it("credits when it was heard, with the podcasts square", () => {
     render(<PodcastEntry podcast={podcast} />);
     const line = screen.getByRole("paragraph");
