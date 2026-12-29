@@ -18,8 +18,17 @@ pnpm deploy-all           # Build Astro site
 pnpm typecheck            # tsc in every package (bdt-astro runs astro sync first)
 pnpm verify               # Tests, lint, and build then typecheck, side by side
 
-# After a build: screenshot and check a page at desktop and phone widths, clicking any named buttons first
-pnpm check-page /films/ "Week 11: 1 film"
+# After a build: picture and check pages in Chrome at 320px, 390px and 1280px, clicking any named buttons
+# first. Use it instead of writing a browser script; the header of packages/bdt-astro/scripts/check-page.mjs
+# lists every option
+pnpm check-page /films/ /podcasts/ /weight/
+pnpm check-page /films/ --click "Week 11: 1 film"
+# Does anything look different? Copy packages/bdt-astro/dist to a folder before the change, then:
+pnpm check-page /films/ /weight/ --compare <folder or URL>
+# Check a deploy preview or the live site, a missing address, and other widths
+pnpm check-page /nope/ --missing --site <URL> --widths 600,1024
+# Picture one element, enlarged, and report it moving as each button is clicked
+pnpm check-page /weight/ --element .recharts-wrapper --still .recharts-wrapper --click "1 month" --click Max
 
 # Run tests or the type check for a single package
 pnpm --filter @tdee/bdt-components test
