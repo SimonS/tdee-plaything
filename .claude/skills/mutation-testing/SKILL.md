@@ -14,7 +14,7 @@ The MUTATE and KILL MUTANTS steps of the cycle in `CLAUDE.md`. They come before 
 
 **Files the `mutate` command covers** (`CLAUDE.md` has it and its path format): run it on the changed files, narrowed to `<file>:<start>-<end>` when only part of a file changed. Leave the working tree alone until it ends.
 
-**The plugin's PHP**: pick the mutants yourself. Write each as a patch in a folder outside the repo, and run them all with `packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir>`. The plugin's `README.md` has the patch format and what the script prints. Cover each changed line's:
+**The plugin's PHP**: pick the mutants yourself. List them as replacements, write the patches to a folder outside the repo with `packages/bdt-customisations/bin/write-mutants.mjs <mutants-dir>`, and run them all with `packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir>`. The plugin's `README.md` has the list's format and what `mutate-docker.sh` prints. Cover each changed line's:
 
 - conditions: move each boundary (`<` to `<=`), negate, and swap `&&` with `||`
 - values: arithmetic operators, booleans, strings to empty, arrays to empty

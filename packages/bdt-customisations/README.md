@@ -93,22 +93,24 @@ The package folder is bind-mounted into the container, so with Colima the repo m
 ## Mutation tests
 
 ```
+bin/write-mutants.mjs <mutants-dir> < replacements.txt
 bin/mutate-docker.sh <mutants-dir>
 bin/mutate-docker.sh <mutants-dir> --filter Weighin
 ```
 
-Each file in `<mutants-dir>` is a patch holding one mutant, with paths from this folder:
+Each file in `<mutants-dir>` is a patch holding one mutant, with paths from this folder. `write-mutants.mjs` makes them from a list of replacements:
 
-```diff
---- a/lib/register-weighins.php
-+++ b/lib/register-weighins.php
-@@ -71,3 +71,3 @@
-             $date = get_post_meta($post->ID, 'weighin_time', true);
--            if ($date) {
-+            if (!$date) {
-                 $parsedDate = new DateTime($date);
+```
+lib/register-weighins.php
+<<<<
+            if ($date) {
+====
+            if (!$date) {
+>>>>
 ```
 
-The script runs the tests without a mutant first, and stops if they fail or none run. It then prints `killed`, `survived` or `invalid` for each mutant. An invalid one doesn't apply, isn't valid PHP, or ends the tests early.
+Each replacement makes one mutant. The text above `====` must be in the file exactly once. Leaving nothing below `====` deletes it. A replacement without a file name uses the one before it.
+
+`mutate-docker.sh` runs the tests without a mutant first, and stops if they fail or none run. It then prints `killed`, `survived` or `invalid` for each mutant. An invalid one doesn't apply, isn't valid PHP, or ends the tests early.
 
 It works on a copy taken at the start, so you can keep editing while it runs. Everything runs in one set of containers, with the same versions as `bin/test-docker.sh`, and they're removed when it exits.
