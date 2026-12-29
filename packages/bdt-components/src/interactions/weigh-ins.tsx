@@ -54,7 +54,7 @@ const allSeries: {
   label: string;
   mark: string;
 }[] = [
-  { key: "weighIns", label: "Weigh-ins", mark: dotKey },
+  { key: "weighIns", label: "Weigh ins", mark: dotKey },
   { key: "rollingAverage", label: "Rolling average", mark: lineKey },
   { key: "bodyFat", label: "Body fat", mark: dottedKey },
 ];
