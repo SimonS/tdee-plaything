@@ -4,11 +4,13 @@ class FilmDetailsTest extends \WP_UnitTestCase
 {
     use \bdt\CapturesErrorLog;
     use \bdt\FakesTmdb;
+    use \bdt\ServesLetterboxdFeed;
 
     private const FEED_FILMS = ['nina-conti-her-masters-voice', 'over-the-moon-2020', 'finding-nemo', 'despicable-me'];
 
     private function import_from_feed($film)
     {
+        $this->serve_letterboxd_feed();
         foreach (array_diff(self::FEED_FILMS, [$film]) as $already_imported) {
             $this->film(['review_link' => "https://letterboxd.com/simonscarfe/film/$already_imported/"]);
         }
@@ -96,6 +98,8 @@ class FilmDetailsTest extends \WP_UnitTestCase
     public function test_the_import_carries_on_after_a_failed_search()
     {
         $this->tmdb_failure = new WP_Error('http_request_failed', 'cURL error 28: Operation timed out');
+
+        $this->serve_letterboxd_feed();
 
         [, $logged] = $this->capture_error_log(fn() => do_action('bdt_add_new_films'));
 

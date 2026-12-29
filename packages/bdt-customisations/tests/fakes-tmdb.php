@@ -15,6 +15,10 @@ trait FakesTmdb
 
     public function answer_as_tmdb($response, $args, $url)
     {
+        if (wp_parse_url($url, PHP_URL_HOST) !== 'api.themoviedb.org') {
+            return $response;
+        }
+
         $path = str_replace('/3/', '', wp_parse_url($url, PHP_URL_PATH));
         parse_str(wp_parse_url($url, PHP_URL_QUERY), $params);
         $this->tmdb_requests[] = $path;

@@ -4,38 +4,20 @@ namespace bdt;
 
 use DMS\PHPUnitExtensions\ArraySubset\Assert;
 
-if (! class_exists('SimplePie', false)) {
-    require_once ABSPATH . WPINC . '/class-simplepie.php';
-}
-
-function fetch_feed()
-{
-    if (LetterboxdFetcherTest::$fetch_error) {
-        return LetterboxdFetcherTest::$fetch_error;
-    }
-    $file = new \SimplePie_File(dirname(__FILE__) . '/fixtures/letterboxd.rss');
-    $feed = new \SimplePie();
-    $feed->set_file($file);
-    $feed->init();
-    return $feed;
-}
-
-require_once dirname(dirname(__FILE__)) . '/lib/letterboxd-fetcher.php';
 class LetterboxdFetcherTest extends \WP_UnitTestCase
 {
     use CapturesErrorLog;
+    use ServesLetterboxdFeed;
 
-    public static $fetch_error = null;
-
-    public function tear_down()
+    public function set_up()
     {
-        self::$fetch_error = null;
-        parent::tear_down();
+        parent::set_up();
+        $this->serve_letterboxd_feed();
     }
 
     public function test_returns_no_films_when_the_feed_cannot_be_fetched()
     {
-        self::$fetch_error = new \WP_Error('http_request_failed', 'cURL error 28: Operation timed out');
+        $this->serve_letterboxd_feed(new \WP_Error('http_request_failed', 'cURL error 28: Operation timed out'));
 
         [$films, $logged] = $this->capture_error_log(fn() => get_updated_feeds());
 
