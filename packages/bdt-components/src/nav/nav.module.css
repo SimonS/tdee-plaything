@@ -15,6 +15,13 @@
   text-decoration: none;
 }
 
+.mainMenu a:hover span,
+.mainMenu a:focus-visible span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
 .mainMenu a[aria-current="page"]::after {
   background-color: var(--nav-spot);
   bottom: 0;
