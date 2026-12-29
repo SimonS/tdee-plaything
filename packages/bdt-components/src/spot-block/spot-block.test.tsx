@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { colours } from "../tokens/tokens";
 import { SpotBlock } from "./spot-block";
 import "../tokens/tokens.css";
+import "../../../bdt-astro/public/style/global.scss";
 
 describe("SpotBlock", () => {
   it("is on the spot, with its text in that spot's text colour", () => {

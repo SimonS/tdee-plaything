@@ -7,8 +7,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-support/vitest-setup.ts"],
     css: {
-      include: /\.module\.css$|tokens\.css/,
-      modules: { classNameStrategy: "non-scoped" },
+      include: /\.module\.css$|tokens\.css|global\.scss/,
     },
   },
 });
