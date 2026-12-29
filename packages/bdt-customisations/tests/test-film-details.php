@@ -110,7 +110,8 @@ class FilmDetailsTest extends \WP_UnitTestCase
     public function test_a_film_without_an_id_is_not_searched_for_again_on_the_next_run()
     {
         $this->tmdb_failure = new WP_Error('http_request_failed', 'cURL error 28: Operation timed out');
-        $this->capture_error_log(fn() => $this->import_from_feed('over-the-moon-2020'));
+        [$film] = $this->capture_error_log(fn() => $this->import_from_feed('over-the-moon-2020'));
+        $this->assertFalse(metadata_exists('post', $film, 'tmdb_id'));
         $this->tmdb_requests = [];
 
         do_action('bdt_add_new_films');
@@ -192,7 +193,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
             ['filled' => [], 'not_found' => [$unknown => 'fdssfdsf'], 'failed' => [], 'changed' => []],
             bdt_fill_in_film_details()
         );
-        $this->assertSame('', get_post_meta($unknown, 'tmdb_id', true));
+        $this->assertFalse(metadata_exists('post', $unknown, 'tmdb_id'));
     }
 
     public function test_filling_in_reports_a_film_whose_id_tmdb_does_not_have()
