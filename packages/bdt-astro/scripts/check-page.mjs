@@ -29,6 +29,8 @@ import { preview } from "astro";
 import { chromium } from "playwright-core";
 import { comparePictures } from "./compare-pictures.mjs";
 
+const netlifyToolbar = "**/.netlify/scripts/cdp";
+
 const usage =
   "Usage: pnpm check-page <path>... [--click <button name>]... [--widths <px,px>] [--site <url or folder>]\n" +
   "         [--missing] [--compare <url or folder>] [--element <selector>] [--still <selector>]";
@@ -231,7 +233,7 @@ const openPage = async (browser, { width, element }) => {
     deviceScaleFactor: element ? 3 : 1,
   });
   page.setDefaultTimeout(5000);
-  await page.route("**/.netlify/scripts/cdp", (route) =>
+  await page.route(netlifyToolbar, (route) =>
     route.fulfill({ contentType: "text/javascript", body: "" }),
   );
   return page;
