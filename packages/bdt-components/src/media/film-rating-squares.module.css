@@ -17,7 +17,3 @@
 .square[data-fill="half"] {
   background: linear-gradient(90deg, var(--spot-films) 50%, var(--ground) 50%);
 }
-
-.square[data-fill="empty"] {
-  border-color: color-mix(in srgb, var(--spot-films-deep) 40%, transparent);
-}

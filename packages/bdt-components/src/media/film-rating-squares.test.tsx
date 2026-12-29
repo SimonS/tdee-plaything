@@ -1,10 +1,20 @@
 import { render, screen } from "@testing-library/react";
+import Color from "colorjs.io";
+import { colours } from "../tokens/tokens";
 import { FilmRatingSquares } from "./film-rating-squares";
+import "../tokens/tokens.css";
 
 const fills = (container: HTMLElement) =>
   [...container.querySelectorAll("[data-fill]")].map((square) =>
     square.getAttribute("data-fill"),
   );
+
+const asSeenOnTheGround = (colour: string): Color => {
+  const seen = new Color(colour);
+  const opacity = seen.alpha.valueOf();
+  seen.alpha = 1;
+  return new Color(colours.ground).mix(seen, opacity, { space: "srgb" });
+};
 
 describe("FilmRatingSquares", () => {
   it("fills one square per star, out of five", () => {
@@ -42,6 +52,24 @@ describe("FilmRatingSquares", () => {
       "filled",
     ]);
   });
+
+  it.each(["filled", "half", "empty"])(
+    "outlines the %s square at 3:1 or better against the ground",
+    (fill) => {
+      const { container } = render(<FilmRatingSquares rating={3.5} />);
+      const { borderColor } = getComputedStyle(
+        container.querySelector(`[data-fill=${fill}]`)!,
+      );
+
+      expect(
+        Color.contrast(
+          asSeenOnTheGround(borderColor),
+          colours.ground,
+          "WCAG21",
+        ),
+      ).toBeGreaterThanOrEqual(3);
+    },
+  );
 
   it("names the rating for assistive technology", () => {
     render(<FilmRatingSquares rating={4} />);
