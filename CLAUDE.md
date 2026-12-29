@@ -34,7 +34,8 @@ pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
 packages/bdt-customisations/bin/test-docker.sh --filter test_feed_title_is_decoded
 packages/bdt-customisations/bin/lint-docker.sh
 
-# Mutation-test the plugin's PHP: one patch per mutant in a folder; other arguments go to phpunit
+# Mutation-test the plugin's PHP: write one patch per mutant from a list, then run them; other arguments go to phpunit
+packages/bdt-customisations/bin/write-mutants.mjs <mutants-dir> < replacements.txt
 packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir> --filter Weighin
 
 # Mutation-test source files in packages/ and scripts/**/*.js with Stryker, running their Vitest tests:

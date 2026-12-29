@@ -37,7 +37,7 @@ $remaining"
 
 if [ -n "$plugin" ]; then
   reminder="$reminder
-Stryker doesn't cover the PHP: write a patch for each mutant of its changed lines, and run them with packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir>."
+Stryker doesn't cover the PHP: list mutants of its changed lines as replacements, write their patches with packages/bdt-customisations/bin/write-mutants.mjs <mutants-dir>, and run them with packages/bdt-customisations/bin/mutate-docker.sh <mutants-dir>."
 fi
 
 if [ -n "$unmutated" ]; then

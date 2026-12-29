@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Writes the patches bin/mutate-docker.sh runs, one for each replacement listed on stdin.
 // Usage: bin/write-mutants.mjs <mutants-dir> < replacements.txt
-// README.md has the list's format. The folder is created, or must be empty. Exits 1, writing
-// no patches, when text to replace isn't in its file exactly once.
+// README.md has the list's format, which holds PHP unescaped. diff makes the patches, but needs
+// an edited copy of the file for each. The folder is created, or must be empty. Exits 1, writing
+// no patches, when a replacement changes nothing or its text isn't in its file exactly once.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -30,6 +31,7 @@ const readReplacements = (list) => {
 };
 
 const patch = ({ file, from, to }) => {
+  if (from === to) stop(`Changes nothing in ${file}:\n${from}`);
   const parts = readFileSync(join(plugin, file), "utf8").split(from);
   if (parts.length !== 2)
     stop(`In ${file} ${parts.length - 1} times, not once:\n${from}`);
