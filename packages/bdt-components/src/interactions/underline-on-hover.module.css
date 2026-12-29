@@ -1,0 +1,6 @@
+a:hover .underlineOnHover,
+a:focus-visible .underlineOnHover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--underline-thickness, 2px);
+  text-underline-offset: 4px;
+}
