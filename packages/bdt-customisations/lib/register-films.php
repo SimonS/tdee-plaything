@@ -30,15 +30,21 @@ function bdt_register_film_watch()
         'graphql_plural_name' => 'films',
     );
     register_post_type('bdt_film', $args);
-    register_post_meta('bdt_film', 'film_title', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'year', array('type' => 'number', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'rating', array('type' => 'number', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'watched_date', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'review_link', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'tmdb_id', array('type' => 'integer', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'poster', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'runtime', array('type' => 'integer', 'show_in_rest' => true, 'single' => true));
-    register_post_meta('bdt_film', 'original_language', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
+
+    $meta_types = array(
+        'film_title' => 'string',
+        'year' => 'number',
+        'rating' => 'number',
+        'watched_date' => 'string',
+        'review_link' => 'string',
+        'tmdb_id' => 'integer',
+        'poster' => 'string',
+        'runtime' => 'integer',
+        'original_language' => 'string',
+    );
+    foreach ($meta_types as $meta_key => $type) {
+        register_post_meta('bdt_film', $meta_key, array('type' => $type, 'show_in_rest' => true, 'single' => true));
+    }
 }
 add_action('init', 'bdt_register_film_watch', 0, 9);
 
@@ -96,9 +102,8 @@ function add_new_films()
 {
     bdt_retry_film_details();
 
-    $new_films = get_updated_feeds();
-    foreach ($new_films as $film) {
-        $newFilm = [
+    foreach (get_updated_feeds() as $film) {
+        $post = [
             "post_title" => "Watch of {$film['filmTitle']}",
             "post_type" => "bdt_film",
             "post_status" => "publish",
@@ -111,12 +116,12 @@ function add_new_films()
             ]
         ];
         if ($film['review']) {
-            $newFilm["post_content"] = $film['review'];
+            $post["post_content"] = $film['review'];
         }
         if ($film['tmdbId']) {
-            $newFilm["meta_input"]["tmdb_id"] = $film['tmdbId'];
+            $post["meta_input"]["tmdb_id"] = $film['tmdbId'];
         }
-        bdt_save_film_details(wp_insert_post($newFilm));
+        bdt_save_film_details(wp_insert_post($post));
     }
 }
 
