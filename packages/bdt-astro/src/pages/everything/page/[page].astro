@@ -16,7 +16,7 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<ListLayout title={`LifeLog: Page ${page.currentPage}`} urlRoot="/lifelog/page" page={page}>
+<ListLayout title={`Everything: Page ${page.currentPage}`} urlRoot="/everything/page" page={page}>
   <LifelogIntro />
 
   <LifelogDays days={byDay(page.data)} />

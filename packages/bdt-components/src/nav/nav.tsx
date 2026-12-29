@@ -14,7 +14,7 @@ const markColour = (mark: Mark): string =>
   mark === "ink" || mark === "muted" ? `var(--${mark})` : spotColour(mark);
 
 const paths: Record<Section, string> = {
-  everything: "lifelog",
+  everything: "everything",
   films: "films",
   podcasts: "podcasts",
   activities: "activities",

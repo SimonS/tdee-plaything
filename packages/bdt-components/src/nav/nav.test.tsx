@@ -12,7 +12,7 @@ describe("Nav", () => {
         link.getAttribute("href"),
       ]),
     ).toEqual([
-      ["Everything", "/lifelog/"],
+      ["Everything", "/everything/"],
       ["Films", "/films/"],
       ["Podcasts", "/podcasts/"],
       ["Activities", "/activities/"],
@@ -62,8 +62,8 @@ describe("Nav", () => {
 
 describe("sectionFor", () => {
   it.each([
-    ["/lifelog/", "everything"],
-    ["/lifelog/page/3/", "everything"],
+    ["/everything/", "everything"],
+    ["/everything/page/3/", "everything"],
     ["/films/", "films"],
     ["/films/page/2/", "films"],
     ["/podcasts/", "podcasts"],
