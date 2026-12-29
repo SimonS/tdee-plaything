@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import pixelmatch from "pixelmatch";
 import sharp from "sharp";
 
-const maxGap = 20;
+const maxUnchangedRows = 20;
 
 const pixels = (picture, { width, height }) =>
   sharp({
@@ -18,7 +18,7 @@ const changedBands = (before, after, { width, height }) => {
     const row = [y * width * 4, (y + 1) * width * 4];
     if (before.subarray(...row).equals(after.subarray(...row))) continue;
     const last = bands.at(-1);
-    if (last && y - last.bottom <= maxGap) last.bottom = y + 1;
+    if (last && y - last.bottom <= maxUnchangedRows) last.bottom = y + 1;
     else bands.push({ top: y, bottom: y + 1 });
   }
   return bands;

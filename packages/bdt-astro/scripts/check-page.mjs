@@ -11,7 +11,10 @@
 //                        each build fetches its content, so new content is a difference too
 //   --element <selector> picture only the first match, at three times the size
 //   --still <selector>   report the first match moving when each button is clicked
-// Prints a picture's path per page and width, full-page unless --element is given.
+// Prints the path of each picture it saves, full-page unless --element is given.
+// Known limits: --still misses a move that starts more than a second after the click, and --compare
+// misses content that arrives after the page's requests end, appears on scrolling, or is out of sight
+// in a scrolling box.
 // Exits 1 on sideways scroll, an uncaught error, a console error, a status other than the one
 // expected, a missing button or element, a picture whose SVG filter is missing or on the page twice,
 // a difference, or a move. Playwright's own `screenshot` command does no clicks or checks, and its
@@ -113,15 +116,27 @@ const statusProblem = (response, { url, missing }) => {
   return [`${url} returned ${response.status()}${wanted}`];
 };
 
-const position = async (page, selector) => {
+const restingPosition = async (page, selector) => {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  const box = await page
-    .locator(selector)
-    .first()
-    .boundingBox()
-    .catch(() => null);
-  if (!box) throw new Error(`couldn't find "${selector}" on the page`);
-  return box;
+  const deadline = Date.now() + 5000;
+  let resting;
+  let since;
+  do {
+    const box = await page
+      .locator(selector)
+      .first()
+      .boundingBox()
+      .catch(() => null);
+    if (!box) throw new Error(`couldn't find "${selector}" on the page`);
+    if (box.x !== resting?.x || box.y !== resting?.y) {
+      resting = box;
+      since = Date.now();
+    }
+    if (Date.now() > deadline)
+      throw new Error(`"${selector}" is still moving after 5s`);
+    await page.waitForTimeout(50);
+  } while (Date.now() - since < 500);
+  return resting;
 };
 
 const moveBetween = (before, after) =>
@@ -144,7 +159,7 @@ const visit = async (page, { url, missing, click, still }) => {
     problems.push(...statusProblem(response, { url, missing }));
     await loadLazyPictures(page);
     await settled();
-    let before = still && (await position(page, still));
+    let before = still && (await restingPosition(page, still));
     for (const name of click) {
       await page
         .getByRole("button", { name, exact: true })
@@ -153,7 +168,7 @@ const visit = async (page, { url, missing, click, still }) => {
         .catch(() => problems.push(`couldn't click a button named "${name}"`));
       await settled();
       if (!still) continue;
-      const after = await position(page, still);
+      const after = await restingPosition(page, still);
       const move = moveBetween(before, after);
       if (move) problems.push(`"${name}" moves "${still}" ${move}`);
       before = after;
@@ -188,17 +203,25 @@ const overflowProblem = async (page) => {
   return overflow > 0 ? [`scrolls sideways by ${overflow}px`] : [];
 };
 
-const takePicture = async (page, element, problems) => {
+const takePicture = async (page, element) => {
   await page.mouse.move(-1, -1);
   if (!element)
-    return page.screenshot({ animations: "disabled", fullPage: true });
-  return page
-    .locator(element)
-    .first()
-    .screenshot({ animations: "disabled" })
-    .catch(() => {
-      problems.push(`couldn't take a picture of "${element}"`);
-    });
+    return {
+      picture: await page.screenshot({
+        animations: "disabled",
+        fullPage: true,
+      }),
+      problems: [],
+    };
+  try {
+    const picture = await page
+      .locator(element)
+      .first()
+      .screenshot({ animations: "disabled" });
+    return { picture, problems: [] };
+  } catch {
+    return { problems: [`couldn't take a picture of "${element}"`] };
+  }
 };
 
 const openPage = async (browser, { width, element }) => {
@@ -210,29 +233,20 @@ const openPage = async (browser, { width, element }) => {
   return page;
 };
 
-const pictureNow = async (browser, job) => {
-  const page = await openPage(browser, job);
-  const errors = watchErrors(page, job);
-  const problems = await visit(page, job);
-  problems.push(
-    ...errors,
-    ...(await filterProblems(page)),
-    ...(await overflowProblem(page)),
-  );
-  const picture = await takePicture(page, job.element, problems);
-  await page.close();
-  return { picture, problems };
-};
+const inspect = async (page) => [
+  ...(await filterProblems(page)),
+  ...(await overflowProblem(page)),
+];
 
-const pictureEarlier = async (browser, { still: _, ...job }) => {
+const picturePage = async (browser, { origin }, { path, ...job }) => {
+  const url = new URL(path, origin).href;
   const page = await openPage(browser, job);
-  const problems = await visit(page, job);
-  const picture = await takePicture(page, job.element, problems);
+  const errors = watchErrors(page, { ...job, url });
+  const visitProblems = await visit(page, { ...job, url });
+  const faults = [...errors, ...(await inspect(page))];
+  const { picture, problems } = await takePicture(page, job.element);
   await page.close();
-  return {
-    picture,
-    problems: problems.map((problem) => `earlier build: ${problem}`),
-  };
+  return { picture, problems: [...visitProblems, ...problems], faults };
 };
 
 const differences = async (before, after, file) => {
@@ -245,33 +259,35 @@ const differences = async (before, after, file) => {
   ];
 };
 
-const checkAt = async (browser, { site, earlier, path, file, ...job }) => {
+const checkAt = async (browser, { current, earlier, file, ...job }) => {
   const [now, before] = await Promise.all([
-    pictureNow(browser, { ...job, url: new URL(path, site.origin).href }),
-    earlier &&
-      pictureEarlier(browser, {
-        ...job,
-        url: new URL(path, earlier.origin).href,
-      }),
+    picturePage(browser, current, job),
+    earlier && picturePage(browser, earlier, { ...job, still: undefined }),
   ]);
-  const problems = [...now.problems, ...(before?.problems ?? [])];
-  if (now.picture) await writeFile(`${file}.png`, now.picture);
-  if (now.picture && before?.picture)
+  const problems = [
+    ...now.problems,
+    ...now.faults,
+    ...(before?.problems ?? []).map((problem) => `earlier build: ${problem}`),
+  ];
+  if (!now.picture) return { problems };
+  const saved = `${file}.png`;
+  await writeFile(saved, now.picture);
+  if (before?.picture)
     problems.push(...(await differences(before.picture, now.picture, file)));
-  return problems;
+  return { saved, problems };
 };
 
 const fileName = (path) =>
   path.replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "") || "home";
 
 const run = async ({ paths, widths, site, compare, ...job }) => {
-  const open = [];
+  const openSites = [];
   let browser;
   try {
     const current = await openSite(site);
-    open.push(current);
+    openSites.push(current);
     const earlier = compare && (await openSite(compare));
-    if (earlier) open.push(earlier);
+    if (earlier) openSites.push(earlier);
     browser = await chromium.launch({
       channel: "chrome",
       args: ["--disable-gpu"],
@@ -281,25 +297,25 @@ const run = async ({ paths, widths, site, compare, ...job }) => {
     for (const path of paths) {
       const checks = widths.map(async (width) => {
         const file = join(folder, `${fileName(path)}-${width}`);
-        const problems = await checkAt(browser, {
+        const result = await checkAt(browser, {
           ...job,
-          site: current,
+          current,
           earlier,
           path,
           width,
           file,
         });
-        return { width, file, problems };
+        return { width, ...result };
       });
-      for (const { width, file, problems } of await Promise.all(checks)) {
-        console.log(`${path} at ${width}px: ${file}.png`);
+      for (const { width, saved, problems } of await Promise.all(checks)) {
+        console.log(`${path} at ${width}px: ${saved ?? "no picture"}`);
         for (const problem of problems) console.log(`  ✗ ${problem}`);
         if (problems.length > 0) process.exitCode = 1;
       }
     }
   } finally {
     await browser?.close();
-    await Promise.all(open.map((site) => site.close()));
+    await Promise.all(openSites.map(({ close }) => close()));
   }
 };
 
