@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { SpotBlock } from "../spot-block/spot-block";
 import * as styles from "./ink-block.module.css";
 import type { Point } from "./point";
 import { type Route, SKETCH_HEIGHT, SKETCH_WIDTH } from "./sketch-route";
@@ -84,7 +85,9 @@ export const InkBlock = ({
   name,
   children,
 }: InkBlockProps): JSX.Element => (
-  <div
+  <SpotBlock
+    as="div"
+    spot="activities"
     // Stryker disable next-line StringLiteral: visual only
     className={`${styles.block} ${styles[size]}`}
   >
@@ -96,5 +99,5 @@ export const InkBlock = ({
     >
       <Inked>{children}</Inked>
     </svg>
-  </div>
+  </SpotBlock>
 );

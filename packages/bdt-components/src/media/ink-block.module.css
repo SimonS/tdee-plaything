@@ -5,11 +5,6 @@
   padding: var(--sketch-padding);
 }
 
-.block,
-.block * {
-  background-color: var(--spot-activities);
-}
-
 .block svg {
   display: block;
   height: 100%;
