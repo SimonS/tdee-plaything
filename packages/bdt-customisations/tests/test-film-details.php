@@ -183,7 +183,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
 
         $report = bdt_fill_in_film_details();
 
-        $this->assertSame(['filled' => [$jaws => 'Jaws'], 'not_found' => [], 'failed' => [], 'changed' => []], $report);
+        $this->assertSame(['filled' => [$jaws => 'Jaws'], 'not_found' => [], 'failed' => []], $report);
         $this->assert_details([
             'tmdb_id' => 578,
             'poster' => 'https://image.tmdb.org/t/p/w154/s2xcqSFfT6F7ZXHxowjxfG0yisT.jpg',
@@ -219,7 +219,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
         bdt_fill_in_film_details();
         $this->tmdb_requests = [];
 
-        $this->assertSame(['filled' => [], 'not_found' => [], 'failed' => [], 'changed' => []], bdt_fill_in_film_details());
+        $this->assertSame(['filled' => [], 'not_found' => [], 'failed' => []], bdt_fill_in_film_details());
         $this->assertSame([], $this->tmdb_requests);
     }
 
@@ -228,7 +228,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
         $unknown = $this->film(['film_title' => 'fdssfdsf', 'year' => 1982]);
 
         $this->assertSame(
-            ['filled' => [], 'not_found' => [$unknown => 'fdssfdsf'], 'failed' => [], 'changed' => []],
+            ['filled' => [], 'not_found' => [$unknown => 'fdssfdsf'], 'failed' => []],
             bdt_fill_in_film_details()
         );
         $this->assertFalse(metadata_exists('post', $unknown, 'tmdb_id'));
@@ -240,7 +240,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
         $this->tmdb_failure = ['response' => ['code' => 404], 'body' => '{"status_code":34}'];
 
         $this->assertSame(
-            ['filled' => [], 'not_found' => [$unknown => 'Jaws'], 'failed' => [], 'changed' => []],
+            ['filled' => [], 'not_found' => [$unknown => 'Jaws'], 'failed' => []],
             bdt_fill_in_film_details()
         );
     }
@@ -281,53 +281,6 @@ class FilmDetailsTest extends \WP_UnitTestCase
 
         $this->assertSame([], bdt_fill_in_film_details($post)['filled']);
         $this->assertSame([], $this->tmdb_requests);
-    }
-
-    public function test_filling_in_reports_the_films_whose_details_differ_from_the_cached_ones()
-    {
-        $this->film(['film_title' => 'Jaws', 'year' => 1975]);
-        $titanic = $this->film(['film_title' => 'Titanic', 'year' => 1997]);
-        \bdt\fetchMovieMetaData('Jaws', 1975);
-        \bdt\fetchMovieMetaData('Titanic', 1997);
-        update_post_meta($titanic, 'tmdb_id', 578);
-
-        $this->assertSame([$titanic => [
-            'title' => 'Titanic',
-            'cached' => [
-                'runtime' => 194,
-                'original_language' => 'en',
-                'image' => 'https://image.tmdb.org/t/p/w154/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg',
-            ],
-            'stored' => [
-                'runtime' => 124,
-                'original_language' => 'en',
-                'image' => 'https://image.tmdb.org/t/p/w154/s2xcqSFfT6F7ZXHxowjxfG0yisT.jpg',
-            ],
-        ]], bdt_fill_in_film_details()['changed']);
-    }
-
-    public function test_filling_in_again_reports_the_same_differences()
-    {
-        $this->film(['film_title' => 'Titanic', 'year' => 1997, 'tmdb_id' => 578]);
-        \bdt\fetchMovieMetaData('Titanic', 1997);
-        $first = bdt_fill_in_film_details();
-
-        $second = bdt_fill_in_film_details();
-
-        $this->assertCount(1, $first['changed']);
-        $this->assertSame($first['changed'], $second['changed']);
-        $this->assertSame([], $second['filled']);
-    }
-
-    public function test_filling_in_does_not_report_a_failed_film_as_changed()
-    {
-        $jaws = $this->film(['film_title' => 'Jaws', 'year' => 1975]);
-        \bdt\fetchMovieMetaData('Jaws', 1975);
-        $this->tmdb_failure = new WP_Error('http_request_failed', 'cURL error 28: Operation timed out');
-
-        [$report] = $this->capture_error_log(fn() => bdt_fill_in_film_details());
-
-        $this->assertSame(['filled' => [], 'not_found' => [], 'failed' => [$jaws => 'Jaws'], 'changed' => []], $report);
     }
 
     public function test_the_id_can_be_corrected_over_rest_and_the_details_read()

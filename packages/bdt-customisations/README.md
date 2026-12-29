@@ -33,15 +33,15 @@ An example film query might look like:
 
 ## Film details
 
-A film's poster, runtime and original language are stored on it as post meta when it's imported, along with its TMDB ID and whether that's the ID of a film or a TV programme (`tmdb_type`: `movie` or `tv`, and `movie` when it isn't set). Both come from the Letterboxd feed. An item without an ID is searched for among TMDB's films by title and year. A TV programme's runtime is stored as 0. Each hourly import also tries again for the films that have an ID and no details.
+A film's poster, runtime and original language are stored on it as post meta when it's imported, along with its TMDB ID and whether that's the ID of a film or a TV programme (`tmdb_type`: `movie` or `tv`, and `movie` when it isn't set). Both come from the Letterboxd feed. An item without an ID is searched for among TMDB's films by title and year. A TV programme's runtime is stored as 0. Each hourly import also tries again for the films that have an ID and no details. GraphQL's `meta` returns the stored details, and is empty for a film without any.
 
-To fill in every film without details, run this with WP-CLI. It returns the films it filled in, those TMDB couldn't find, those whose lookup failed, and those whose details differ from the ones cached for GraphQL. Running it again looks up only the films still without details, and lists every difference again.
+To fill in every film without details, run this with WP-CLI. It returns the films it filled in, those TMDB couldn't find, and those whose lookup failed. Running it again looks up only the films still without details.
 
 ```
 wp eval 'echo wp_json_encode(bdt_fill_in_film_details(), JSON_PRETTY_PRINT), PHP_EOL;'
 ```
 
-To correct a film matched to the wrong one, change its `tmdb_id`, and its `tmdb_type` when that differs, then run `bdt_fill_in_film_details(<post ID>)` the same way, which replaces that film's stored details. GraphQL's `meta` still reads the cache, so the correction doesn't show there.
+To correct a film matched to the wrong one, change its `tmdb_id`, and its `tmdb_type` when that differs, then run `bdt_fill_in_film_details(<post ID>)` the same way, which replaces that film's stored details.
 
 ## GraphQL limits
 

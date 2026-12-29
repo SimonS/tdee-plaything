@@ -1,6 +1,5 @@
 <?php
 
-use function bdt\film_transient_key;
 use function bdt\find_tmdb_id;
 use function bdt\get_film_details;
 
@@ -60,8 +59,12 @@ function bdt_retry_film_details()
 
 function bdt_stored_film_meta($post_id)
 {
+    if (!bdt_has_film_details($post_id)) {
+        return [];
+    }
+
     return [
-        'runtime' => (int) get_post_meta($post_id, 'runtime', true),
+        'runtime' => get_post_meta($post_id, 'runtime', true),
         'original_language' => get_post_meta($post_id, 'original_language', true),
         'image' => get_post_meta($post_id, 'poster', true),
     ];
@@ -70,22 +73,6 @@ function bdt_stored_film_meta($post_id)
 function bdt_has_film_details($post_id)
 {
     return metadata_exists('post', $post_id, 'original_language');
-}
-
-function bdt_differences_from_cached_details($films)
-{
-    $differences = [];
-
-    foreach (array_filter($films, 'bdt_has_film_details') as $film) {
-        $title = get_post_meta($film, 'film_title', true);
-        $cached = get_transient(film_transient_key($title, get_post_meta($film, 'year', true)));
-        $stored = bdt_stored_film_meta($film);
-        if ($cached && $cached != $stored) {
-            $differences[$film] = ['title' => $title, 'cached' => $cached, 'stored' => $stored];
-        }
-    }
-
-    return $differences;
 }
 
 function bdt_fill_in_film_details($post_id = null)
@@ -99,5 +86,5 @@ function bdt_fill_in_film_details($post_id = null)
         }
     }
 
-    return $report + ['changed' => bdt_differences_from_cached_details($films)];
+    return $report;
 }
