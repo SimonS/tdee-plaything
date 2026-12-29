@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { columnCount } from "../test-support/columns";
 import { renderOnPhone } from "../test-support/phone";
 import Nav, { sectionFor } from "./nav";
@@ -47,6 +48,17 @@ describe("Nav", () => {
     expect(
       getByRole("link", { name: label }).style.getPropertyValue("--nav-spot"),
     ).toBe(colour);
+  });
+
+  it("underlines only the label of the link the keyboard is on", async () => {
+    const { getByText } = render(<Nav />);
+    await userEvent.tab();
+    expect(getByText("Everything")).toHaveStyle({
+      textDecorationLine: "underline",
+    });
+    expect(getByText("Films")).not.toHaveStyle({
+      textDecorationLine: "underline",
+    });
   });
 
   it.each([
