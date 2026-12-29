@@ -1,4 +1,6 @@
 .tile {
+  --underline-thickness: 3px;
+
   display: flex;
   text-decoration: none;
 }
@@ -41,13 +43,6 @@
   justify-content: flex-end;
   min-width: 0;
   padding: 2rem;
-}
-
-.tile:hover h2,
-.tile:focus-visible h2 {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
 }
 
 @media (max-width: 599px) {

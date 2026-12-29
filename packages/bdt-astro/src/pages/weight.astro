@@ -6,7 +6,7 @@ import WeighIns from "@components/interactions/weigh-ins.tsx";
 const { weighins } = await siteData();
 ---
 
-<BaseLayout title="Weighins">
+<BaseLayout title="Weigh ins">
   <WeighIns client:load weighins={weighins}>
     <p>Data from Withings, tracking my weight.</p>
   </WeighIns>

@@ -3,5 +3,10 @@
     publish = "packages/bdt-astro/dist"
     ignore = "node ./scripts/netlify-ignore.js"
 
+[[redirects]]
+    from = "/lifelog/*"
+    to = "/everything/:splat"
+    status = 301
+
 [[plugins]]
     package = "/scripts/keep-artwork"

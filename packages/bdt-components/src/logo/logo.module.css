@@ -13,11 +13,15 @@
   text-transform: uppercase;
   transition:
     color 300ms ease-in,
-    -webkit-text-stroke-color 0s 300ms;
+    -webkit-text-stroke-color 0s var(--outline-delay, 0s);
   -webkit-text-stroke: 1px var(--ink);
 }
 
-.logo .solid {
+.logo .solid,
+.logo:hover *,
+.logo:focus-visible * {
+  --outline-delay: 300ms;
+
   color: var(--ink);
   -webkit-text-stroke-color: transparent;
 }

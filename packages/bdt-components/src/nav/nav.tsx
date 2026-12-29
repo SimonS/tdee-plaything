@@ -1,5 +1,6 @@
 import type { CSSProperties, JSX } from "react";
 import { touchTarget } from "../interactions/touch-target.module.css";
+import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
 import { Square } from "../square/square";
 import { spotColour, type Spot } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
@@ -14,7 +15,7 @@ const markColour = (mark: Mark): string =>
   mark === "ink" || mark === "muted" ? `var(--${mark})` : spotColour(mark);
 
 const paths: Record<Section, string> = {
-  everything: "lifelog",
+  everything: "everything",
   films: "films",
   podcasts: "podcasts",
   activities: "activities",
@@ -50,7 +51,7 @@ export const Nav = ({ current }: { current?: Section }): JSX.Element => (
             style={{ "--nav-spot": markColour(mark) } as CSSProperties}
           >
             <Square colour="var(--nav-spot)" />
-            <span className={credits}>{label}</span>
+            <span className={`${credits} ${underlineOnHover}`}>{label}</span>
           </a>
         </li>
       ))}

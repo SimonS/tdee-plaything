@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { columnCount } from "../test-support/columns";
 import { renderOnPhone } from "../test-support/phone";
 import Nav, { sectionFor } from "./nav";
@@ -12,7 +13,7 @@ describe("Nav", () => {
         link.getAttribute("href"),
       ]),
     ).toEqual([
-      ["Everything", "/lifelog/"],
+      ["Everything", "/everything/"],
       ["Films", "/films/"],
       ["Podcasts", "/podcasts/"],
       ["Activities", "/activities/"],
@@ -49,6 +50,17 @@ describe("Nav", () => {
     ).toBe(colour);
   });
 
+  it("underlines only the label of the link the keyboard is on", async () => {
+    const { getByText } = render(<Nav />);
+    await userEvent.tab();
+    expect(getByText("Everything")).toHaveStyle({
+      textDecorationLine: "underline",
+    });
+    expect(getByText("Films")).not.toHaveStyle({
+      textDecorationLine: "underline",
+    });
+  });
+
   it.each([
     [320, 2],
     [353, 2],
@@ -62,8 +74,8 @@ describe("Nav", () => {
 
 describe("sectionFor", () => {
   it.each([
-    ["/lifelog/", "everything"],
-    ["/lifelog/page/3/", "everything"],
+    ["/everything/", "everything"],
+    ["/everything/page/3/", "everything"],
     ["/films/", "films"],
     ["/films/page/2/", "films"],
     ["/podcasts/", "podcasts"],

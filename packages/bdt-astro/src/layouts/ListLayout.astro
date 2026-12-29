@@ -6,16 +6,15 @@ import Pagination from "@components/pagination/pagination.tsx";
 
 interface Props {
   title: string;
-  masthead?: string;
   urlRoot: string;
   page: Pick<Page, "currentPage" | "lastPage">;
 }
 
-const { title, masthead = title, urlRoot, page } = Astro.props;
+const { title, urlRoot, page } = Astro.props;
 ---
 
 <BaseLayout title={title}>
-  <Masthead title={masthead} />
+  <Masthead title={title} />
   <div class="stack listing">
     <slot />
 

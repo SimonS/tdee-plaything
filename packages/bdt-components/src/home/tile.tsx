@@ -1,6 +1,7 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
+import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
 import { sectionHref, type Section } from "../nav/nav";
 import { SpotBlock } from "../spot-block/spot-block";
 import type { Spot } from "../tokens/tokens";
@@ -44,7 +45,7 @@ export const Tile = ({
     <div className={styles.frame}>{picture}</div>
     <div className={styles.text}>
       <Credits items={[type, dateCredit(day)]} />
-      <h2 className={titleStyle}>{title}</h2>
+      <h2 className={`${titleStyle} ${underlineOnHover}`}>{title}</h2>
       {detail && <Credits items={[detail]} />}
     </div>
   </SpotBlock>

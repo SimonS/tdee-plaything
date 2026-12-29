@@ -51,7 +51,7 @@ describe("WeighIns", () => {
     render(<WeighIns weighins={weighins} />);
 
     expect(pressed("Date range")).toEqual(["3 months"]);
-    expect(pressed("Series")).toEqual(["Weigh-ins", "Rolling average"]);
+    expect(pressed("Series")).toEqual(["Weigh ins", "Rolling average"]);
     expect(dots()).toBe(6);
     expect(lines()).toEqual(["Rolling average"]);
   });
@@ -76,11 +76,11 @@ describe("WeighIns", () => {
   );
 
   it.each([
-    ["Weigh-ins", ["Rolling average"], { dots: 0, lines: ["Rolling average"] }],
-    ["Rolling average", ["Weigh-ins"], { dots: 6, lines: [] }],
+    ["Weigh ins", ["Rolling average"], { dots: 0, lines: ["Rolling average"] }],
+    ["Rolling average", ["Weigh ins"], { dots: 6, lines: [] }],
     [
       "Body fat",
-      ["Weigh-ins", "Rolling average", "Body fat"],
+      ["Weigh ins", "Rolling average", "Body fat"],
       { dots: 6, lines: ["Body fat", "Rolling average"] },
     ],
   ])("%s switches alone, and back", async (name, nowPressed, nowDrawn) => {
@@ -92,7 +92,7 @@ describe("WeighIns", () => {
     expect({ dots: dots(), lines: lines().sort() }).toEqual(nowDrawn);
 
     await userEvent.click(toggle);
-    expect(pressed("Series")).toEqual(["Weigh-ins", "Rolling average"]);
+    expect(pressed("Series")).toEqual(["Weigh ins", "Rolling average"]);
     expect({ dots: dots(), lines: lines() }).toEqual({
       dots: 6,
       lines: ["Rolling average"],
@@ -170,13 +170,13 @@ describe("WeighIns", () => {
     }
     await userEvent.tab();
     expect(screen.getByRole("application")).toHaveFocus();
-    for (const name of ["Weigh-ins", "Rolling average", "Body fat"]) {
+    for (const name of ["Weigh ins", "Rolling average", "Body fat"]) {
       await userEvent.tab();
       expect(screen.getByRole("button", { name })).toHaveFocus();
     }
     await userEvent.keyboard(" ");
     expect(pressed("Series")).toEqual([
-      "Weigh-ins",
+      "Weigh ins",
       "Rolling average",
       "Body fat",
     ]);
