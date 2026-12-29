@@ -4,10 +4,14 @@ namespace bdt;
 
 const TRANSIENT_NS = 'bdt_meta';
 
+function film_transient_key($title, $year)
+{
+    return TRANSIENT_NS . '_' . sanitize_title_with_dashes($title) . "_{$year}";
+}
+
 function fetchMovieMetaData($title, $year = 2012)
 {
-    $slugifiedTitle = sanitize_title_with_dashes($title);
-    $transientKey = TRANSIENT_NS . "_{$slugifiedTitle}_{$year}";
+    $transientKey = film_transient_key($title, $year);
 
     $cached = get_transient($transientKey);
     if ($cached) {
@@ -34,4 +38,43 @@ function fetchMovieMetaData($title, $year = 2012)
     set_transient($transientKey, $result, YEAR_IN_SECONDS);
 
     return $result;
+}
+
+function get_from_tmdb($path, $params = [])
+{
+    $query = http_build_query($params + ['api_key' => TMDB_API_KEY]);
+    $response = wp_remote_get("https://api.themoviedb.org/3/{$path}?{$query}");
+
+    if (is_wp_error($response)) {
+        return $response;
+    }
+
+    $status = wp_remote_retrieve_response_code($response);
+    if ($status !== 200) {
+        return new \WP_Error('tmdb_error', "TMDB answered {$status}");
+    }
+
+    return json_decode(wp_remote_retrieve_body($response)) ?? new \WP_Error('tmdb_error', 'TMDB answered 200 without JSON');
+}
+
+function find_tmdb_id($title, $year)
+{
+    $found = get_from_tmdb('search/movie', ['year' => $year, 'query' => $title]);
+
+    return is_wp_error($found) ? $found : ($found->results[0]->id ?? null);
+}
+
+function get_film_details($tmdb_id)
+{
+    $film = get_from_tmdb("movie/{$tmdb_id}");
+
+    if (is_wp_error($film)) {
+        return $film;
+    }
+
+    return [
+        'poster' => $film->poster_path ? "https://image.tmdb.org/t/p/w154{$film->poster_path}" : '',
+        'runtime' => $film->runtime,
+        'original_language' => $film->original_language,
+    ];
 }

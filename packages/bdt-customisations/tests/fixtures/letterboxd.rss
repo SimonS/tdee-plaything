@@ -2,7 +2,8 @@
 <rss version="2.0"
     xmlns:atom="http://www.w3.org/2005/Atom"
     xmlns:dc="http://purl.org/dc/elements/1.1/"
-    xmlns:letterboxd="https://letterboxd.com">
+    xmlns:letterboxd="https://letterboxd.com"
+    xmlns:tmdb="https://themoviedb.org">
     <channel>
         <title>Letterboxd - Simon Scarfe</title>
         <link>https://letterboxd.com/simonscarfe/</link>
@@ -48,6 +49,7 @@
             <letterboxd:filmTitle>Finding Nemo</letterboxd:filmTitle>
             <letterboxd:filmYear>2003</letterboxd:filmYear>
             <letterboxd:memberRating>4.0</letterboxd:memberRating>
+            <tmdb:movieId>12</tmdb:movieId>
             <description><![CDATA[ <p><img src="https://a.ltrbxd.com/resized/film-poster/2/7/0/5/2705-finding-nemo-0-500-0-750-crop.jpg?k=d15676352e"/></p> <p>Separate</p><p>P</p><p>tags.</p> ]]></description>
             <dc:creator>Simon Scarfe</dc:creator>
         </item>
@@ -62,6 +64,7 @@
             <letterboxd:filmTitle>Despicable Me</letterboxd:filmTitle>
             <letterboxd:filmYear>2010</letterboxd:filmYear>
             <letterboxd:memberRating>3.0</letterboxd:memberRating>
+            <tmdb:movieId>20352</tmdb:movieId>
             <description><![CDATA[ <p><img src="https://a.ltrbxd.com/resized/film-poster/3/9/0/6/7/39067-despicable-me-0-500-0-750-crop.jpg?k=eacb02e4df"/></p> <p>Watched on Wednesday December 23, 2020.</p> ]]></description>
             <dc:creator>Simon Scarfe</dc:creator>
         </item>

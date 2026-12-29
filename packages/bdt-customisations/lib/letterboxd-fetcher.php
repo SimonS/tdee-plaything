@@ -60,6 +60,7 @@ function get_updated_feeds()
             "rating" => $film->get_item_tags("https://letterboxd.com", "memberRating")[0]["data"],
             "link" => $film->get_link(),
             "filmYear" => $film->get_item_tags("https://letterboxd.com", "filmYear")[0]["data"],
+            "tmdbId" => $film->get_item_tags("https://themoviedb.org", "movieId")[0]["data"] ?? null,
             "image" => extract_image($film->get_description()),
             "review" => extract_review($film->get_description())
         ];

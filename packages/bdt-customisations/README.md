@@ -6,7 +6,7 @@ A little self-rolled WP plugin to customise my rubbish blog in a non-themey way.
 
 - defines custom types for Weight, Film Watches, and Podcast Listens.
   - an IFTTT hook pushes weight data in from Withings API
-  - Pulls in Film watches are using letterboxd's RSS feed, before furnishing it with extra metadata using TMDB
+  - an hourly import pulls in film watches from Letterboxd's RSS feed, and stores each film's details from TMDB
   - a Lambda function in bdt-cdk sends in the most recent podcast listens. The plugin downloads data about the podcast feed using its feed URL.
 
 An example film query might look like:
@@ -30,6 +30,18 @@ An example film query might look like:
   }
 }
 ```
+
+## Film details
+
+A film's poster, runtime and original language are stored on it as post meta when it's imported, along with its TMDB ID. The ID comes from the Letterboxd feed. An item without one is searched for by title and year. Each hourly import also tries again for the films that have an ID and no details.
+
+To fill in every film without details, run this with WP-CLI. It returns the films it filled in, those TMDB couldn't find, those whose lookup failed, and those whose details differ from the ones cached for GraphQL. Running it again tries only the films still without details.
+
+```
+wp eval 'echo wp_json_encode(bdt_fill_in_film_details(), JSON_PRETTY_PRINT), PHP_EOL;'
+```
+
+To correct a film matched to the wrong one, change its `tmdb_id`, then run `bdt_fill_in_film_details(<post ID>)` the same way, which replaces that film's details.
 
 ## GraphQL limits
 

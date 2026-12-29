@@ -5,6 +5,7 @@ use function bdt\get_updated_feeds;
 
 require dirname(__FILE__) . '/tmdb-fetcher.php';
 require dirname(__FILE__) . '/letterboxd-fetcher.php';
+require dirname(__FILE__) . '/film-details.php';
 
 function bdt_register_film_watch()
 {
@@ -34,6 +35,10 @@ function bdt_register_film_watch()
     register_post_meta('bdt_film', 'rating', array('type' => 'number', 'show_in_rest' => true, 'single' => true));
     register_post_meta('bdt_film', 'watched_date', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
     register_post_meta('bdt_film', 'review_link', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
+    register_post_meta('bdt_film', 'tmdb_id', array('type' => 'integer', 'show_in_rest' => true, 'single' => true));
+    register_post_meta('bdt_film', 'poster', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
+    register_post_meta('bdt_film', 'runtime', array('type' => 'integer', 'show_in_rest' => true, 'single' => true));
+    register_post_meta('bdt_film', 'original_language', array('type' => 'string', 'show_in_rest' => true, 'single' => true));
 }
 add_action('init', 'bdt_register_film_watch', 0, 9);
 
@@ -89,6 +94,8 @@ function bdt_orderby_watch_date($query)
 // ---- Consume Letterboxd feed
 function add_new_films()
 {
+    bdt_retry_film_details();
+
     $new_films = get_updated_feeds();
     foreach ($new_films as $film) {
         $newFilm = [
@@ -106,7 +113,10 @@ function add_new_films()
         if ($film['review']) {
             $newFilm["post_content"] = $film['review'];
         }
-        wp_insert_post($newFilm);
+        if ($film['tmdbId']) {
+            $newFilm["meta_input"]["tmdb_id"] = $film['tmdbId'];
+        }
+        bdt_save_film_details(wp_insert_post($newFilm));
     }
 }
 

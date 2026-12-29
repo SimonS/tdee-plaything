@@ -41,4 +41,5 @@ require $_tests_dir . '/includes/bootstrap.php';
 define('TMDB_API_KEY', 'ABCDEFG');
 
 require_once __DIR__ . '/captures-error-log.php';
+require_once __DIR__ . '/fakes-tmdb.php';
 require_once __DIR__ . '/uses-fresh-graphql-schema.php';
