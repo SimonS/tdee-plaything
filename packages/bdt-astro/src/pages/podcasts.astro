@@ -7,12 +7,13 @@ import { countsOf } from "@data-wranglers/collections.ts";
 import { podcastDays } from "@podcast-fetcher/getAllPodcasts.ts";
 import siteData from "../data/siteData";
 
+const title = "Podcasts";
 const { podcasts } = await siteData();
 const days = podcastDays(podcasts);
 ---
 
-<BaseLayout title="Podcasts">
-  <Masthead title="Podcasts" />
+<BaseLayout title={title}>
+  <Masthead title={title} />
   <div class="stack listing">
     <p>
       These are the podcasts I've recently heard, it's all aggregated from <a

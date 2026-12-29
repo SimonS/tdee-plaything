@@ -4,12 +4,13 @@ import Masthead from "@components/masthead/masthead";
 import siteData from "../data/siteData";
 import Activities from "@components/media/activities";
 
+const title = "Activities";
 const { activities } = await siteData();
 const recent = [...activities].reverse().slice(0, 10);
 ---
 
-<BaseLayout title="Activities">
-  <Masthead title="Activities" />
+<BaseLayout title={title}>
+  <Masthead title={title} />
   <div class="stack listing">
     <p>
       These are activities I've completed recently, as logged in <a
