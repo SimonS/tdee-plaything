@@ -6,6 +6,12 @@ import { TintFilters } from "@components/media/tint-filters";
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
 
+interface Props {
+  title?: string;
+}
+
+const siteName = "Breakfast, Dinner, Tea";
+
 const { title } = Astro.props;
 const section = sectionFor(Astro.url.pathname);
 ---
@@ -14,7 +20,7 @@ const section = sectionFor(Astro.url.pathname);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>{title}</title>
+    <title>{title ? `${title} · ${siteName}` : siteName}</title>
     <ClientRouter />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

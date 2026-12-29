@@ -8,7 +8,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const { lifelog, weighins } = await siteData();
 ---
 
-<BaseLayout title="playground.bdt">
+<BaseLayout>
   <h1 class={visuallyHidden}>Breakfast, Dinner, Tea</h1>
   <LatestLogs latest={latestOfEach(lifelog)} weighins={weighins} />
 </BaseLayout>
