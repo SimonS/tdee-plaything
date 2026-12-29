@@ -37,7 +37,7 @@ export const PodcastEntry = ({
       date={podcast.listenDate}
       underDay={underDay}
       credits={[
-        podcast.episodeURL ? (
+        podcast.feedTitle && podcast.episodeURL ? (
           <a key="feed" href={podcast.episodeURL}>
             {podcast.feedTitle}
           </a>
