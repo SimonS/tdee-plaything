@@ -3,7 +3,7 @@
 # container, so the working files are only read. Infection, the standard tool, hasn't been tried
 # with PHPUnit 9 and the WordPress test suite.
 # Usage: bin/mutate-docker.sh <mutants-dir> [phpunit args...]
-# Each file in <mutants-dir> is a patch holding one mutant (README.md has an example).
+# Each file in <mutants-dir> is a patch holding one mutant, as bin/write-mutants.mjs writes them.
 # Exits 0 when every mutant was killed, 1 when any survived or was invalid, and 2 when it couldn't
 # judge them all.
 set -euo pipefail
