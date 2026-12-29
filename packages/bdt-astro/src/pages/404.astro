@@ -2,9 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { NotFoundRoute } from "@components/media/not-found-route";
+
+const title = "Page not found";
 ---
 
-<BaseLayout title="Page not found">
-  <Masthead title="Page not found" />
+<BaseLayout title={title}>
+  <Masthead title={title} />
   <NotFoundRoute />
 </BaseLayout>

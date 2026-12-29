@@ -7,12 +7,13 @@ import { countsOf } from "@data-wranglers/collections.ts";
 import { filmDays } from "@film-fetcher/getAllFilms.ts";
 import siteData from "../data/siteData";
 
+const title = "Films";
 const { films } = await siteData();
 const days = filmDays(films);
 ---
 
-<BaseLayout title="Films I've seen recently">
-  <Masthead title="Films" />
+<BaseLayout title={title}>
+  <Masthead title={title} />
   <div class="stack listing">
     <p>
       These are films I've watched recently, as logged in <a
