@@ -2,6 +2,9 @@
 
 namespace bdt;
 
+const LETTERBOXD_NS = 'https://letterboxd.com';
+const TMDB_NS = 'https://themoviedb.org';
+
 function extract_image($html)
 {
     $dom = new \DOMDocument();
@@ -33,10 +36,15 @@ function extract_review($html)
     return trim(substr($dom->saveXML($dom->getElementsByTagName('div')->item(0)), 5, -6));
 }
 
+function feed_value($item, $namespace, $tag)
+{
+    return $item->get_item_tags($namespace, $tag)[0]["data"] ?? null;
+}
+
 function extract_tmdb_meta($film)
 {
     foreach (['movie', 'tv'] as $type) {
-        $id = $film->get_item_tags("https://themoviedb.org", "{$type}Id")[0]["data"] ?? null;
+        $id = feed_value($film, TMDB_NS, "{$type}Id");
         if ($id) {
             return ['tmdb_type' => $type, 'tmdb_id' => $id];
         }
@@ -57,7 +65,7 @@ function get_updated_feeds()
 
     $films = $feed->get_items();
     $updated = array_filter($films, function ($film) {
-        return !(empty($film->get_item_tags("https://letterboxd.com", "filmTitle")) ||
+        return !(empty(feed_value($film, LETTERBOXD_NS, "filmTitle")) ||
             (new \WP_Query([
                 'post_type' => 'bdt_film',
                 'meta_key' => 'review_link',
@@ -67,11 +75,11 @@ function get_updated_feeds()
 
     return array_map(function ($film) {
         return [
-            "filmTitle" => $film->get_item_tags("https://letterboxd.com", "filmTitle")[0]["data"],
-            "watchedDate" => $film->get_item_tags("https://letterboxd.com", "watchedDate")[0]["data"],
-            "rating" => $film->get_item_tags("https://letterboxd.com", "memberRating")[0]["data"],
+            "filmTitle" => feed_value($film, LETTERBOXD_NS, "filmTitle"),
+            "watchedDate" => feed_value($film, LETTERBOXD_NS, "watchedDate"),
+            "rating" => feed_value($film, LETTERBOXD_NS, "memberRating"),
             "link" => $film->get_link(),
-            "filmYear" => $film->get_item_tags("https://letterboxd.com", "filmYear")[0]["data"],
+            "filmYear" => feed_value($film, LETTERBOXD_NS, "filmYear"),
             "tmdbMeta" => extract_tmdb_meta($film),
             "image" => extract_image($film->get_description()),
             "review" => extract_review($film->get_description())

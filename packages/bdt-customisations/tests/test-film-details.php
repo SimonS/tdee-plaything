@@ -6,6 +6,13 @@ class FilmDetailsTest extends \WP_UnitTestCase
     use \bdt\FakesTmdb;
     use \bdt\ServesLetterboxdFeed;
 
+    private const TV_DETAILS = [
+        'tmdb_id' => 291926,
+        'poster' => 'https://image.tmdb.org/t/p/w154/the-mortician.jpg',
+        'runtime' => 0,
+        'original_language' => 'en',
+    ];
+
     private const FEED_FILMS = ['nina-conti-her-masters-voice', 'over-the-moon-2020', 'finding-nemo', 'despicable-me', 'the-mortician-2025'];
 
     private function import_from_feed($film)
@@ -71,12 +78,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
         $programme = $this->import_from_feed('the-mortician-2025');
 
         $this->assertSame('tv', get_post_meta($programme, 'tmdb_type', true));
-        $this->assert_details([
-            'tmdb_id' => 291926,
-            'poster' => 'https://image.tmdb.org/t/p/w154/the-mortician.jpg',
-            'runtime' => 0,
-            'original_language' => 'en',
-        ], $programme);
+        $this->assert_details(self::TV_DETAILS, $programme);
         $this->assertSame(['tv/291926'], $this->tmdb_requests);
     }
 
@@ -89,12 +91,7 @@ class FilmDetailsTest extends \WP_UnitTestCase
 
         bdt_fill_in_film_details($programme);
 
-        $this->assert_details([
-            'tmdb_id' => 291926,
-            'poster' => 'https://image.tmdb.org/t/p/w154/the-mortician.jpg',
-            'runtime' => 0,
-            'original_language' => 'en',
-        ], $programme);
+        $this->assert_details(self::TV_DETAILS, $programme);
     }
 
     public static function tmdb_failures()
@@ -193,6 +190,16 @@ class FilmDetailsTest extends \WP_UnitTestCase
             'runtime' => 124,
             'original_language' => 'en',
         ], $jaws);
+    }
+
+    public function test_an_id_found_by_searching_is_a_movies()
+    {
+        $jaws = $this->film(['film_title' => 'Jaws', 'year' => 1975, 'tmdb_type' => 'tv']);
+
+        bdt_fill_in_film_details($jaws);
+
+        $this->assertSame('movie', get_post_meta($jaws, 'tmdb_type', true));
+        $this->assertSame(['search/movie', 'movie/578'], $this->tmdb_requests);
     }
 
     public function test_filling_in_covers_every_film_drafts_included()
