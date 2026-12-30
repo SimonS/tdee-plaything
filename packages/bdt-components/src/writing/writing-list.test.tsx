@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import type { Article, Link, Note } from "@tdee/data-wranglers/src/writing";
+import { columnCount } from "../test-support/columns";
 import { renderOnPhone } from "../test-support/phone";
 import { WritingList } from "./writing-list";
 
@@ -122,14 +123,22 @@ describe("WritingList", () => {
   });
 
   it("puts the date beside the Post, and above it on a phone", () => {
-    const columnsOf = ([row]: HTMLElement[]) =>
-      getComputedStyle(row!).gridTemplateColumns;
     render(<WritingList years={years} />);
     const phone = renderOnPhone(<WritingList years={years} />);
 
-    expect(columnsOf(screen.getAllByRole("listitem"))).toBe(
-      "128px minmax(0px, 1fr)",
-    );
-    expect(columnsOf(phone.getAllByRole("listitem"))).toBe("minmax(0px, 1fr)");
+    expect(columnCount(screen.getAllByRole("listitem")[0]!)).toBe(2);
+    expect(columnCount(phone.getAllByRole("listitem")[0]!)).toBe(1);
+  });
+
+  it("sets an Article's title smaller on a phone", () => {
+    const sizeOf = (title: HTMLElement) =>
+      parseFloat(getComputedStyle(title).fontSize);
+    const name = "A walk by the canal";
+    render(<WritingList years={years} />);
+    const phone = renderOnPhone(<WritingList years={years} />);
+
+    const onPhone = sizeOf(phone.getByRole("heading", { name }));
+    expect(onPhone).toBeGreaterThan(0);
+    expect(onPhone).toBeLessThan(sizeOf(screen.getByRole("heading", { name })));
   });
 });

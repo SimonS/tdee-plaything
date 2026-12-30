@@ -30,10 +30,15 @@ describe("AwayTitle", () => {
         <AwayTitle address="https://example.com/sheds">{title}</AwayTitle>,
       );
 
-      const together = screen.getByText("(on another site)").parentElement!;
-      expect(together.querySelector("svg")).not.toBeNull();
-      expect(together.firstChild).toHaveTextContent(new RegExp(`^${last}$`));
-      expect(together).toHaveStyle({ whiteSpace: "nowrap" });
+      const link = screen.getByRole("link");
+      const together = [...link.querySelectorAll("*")].find(
+        (part) => getComputedStyle(part).whiteSpace === "nowrap",
+      );
+      expect(together).toHaveTextContent(`${last} (on another site)`, {
+        normalizeWhitespace: true,
+      });
+      expect(together?.querySelector("svg")).toBeInTheDocument();
+      expect(together).not.toHaveTextContent("tidy");
     },
   );
 });
