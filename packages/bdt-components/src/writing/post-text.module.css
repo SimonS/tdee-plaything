@@ -1,16 +1,16 @@
 .text * {
-  font-family: var(--face-prose);
-  font-size: var(--post-size);
-  line-height: var(--post-line);
+  font-size: var(--type-prose);
+  line-height: var(--line-prose);
   overflow-wrap: anywhere;
 }
 
-.text :is(p, ul, ol, pre, blockquote, figure) {
-  margin-top: calc(0.75 * var(--post-line));
+.text :is(p, ul, ol, pre, blockquote, figure),
+.text > :is(div, address) {
+  margin-top: calc(0.75 * var(--line-prose));
 }
 
 .text li {
-  margin-top: calc(0.25 * var(--post-line));
+  margin-top: calc(0.25 * var(--line-prose));
 }
 
 .text :is(ul, ol) {
@@ -19,21 +19,21 @@
 
 .text :is(h2, h3, h4) {
   font-weight: 700;
-  margin-top: calc(1.5 * var(--post-line));
+  margin-top: calc(1.5 * var(--line-prose));
   text-wrap: balance;
 }
 
 .text h2 {
-  margin-top: calc(2 * var(--post-line));
+  margin-top: calc(2 * var(--line-prose));
 }
 
 .text h2,
 .text h2 * {
-  font-size: calc(1.25 * var(--post-size));
+  font-size: calc(1.25 * var(--type-prose));
 }
 
 .text :is(h2, h3, h4) + * {
-  margin-top: calc(0.25 * var(--post-line));
+  margin-top: calc(0.25 * var(--line-prose));
 }
 
 .text a {
@@ -41,8 +41,8 @@
   text-underline-offset: 3px;
 }
 
-.text :is(p:has(> img, > a > img, > iframe), :global(.gallery)) {
-  margin-block: calc(1.25 * var(--post-line));
+.text :is(img, iframe, :global(.gallery)) {
+  margin-block: calc(1.25 * var(--line-prose));
 }
 
 .text img {
@@ -75,7 +75,7 @@
   display: none;
 }
 
-.text :global(.gallery) figure {
+.text :global(.gallery) :is(figure, img) {
   margin: 0;
 }
 

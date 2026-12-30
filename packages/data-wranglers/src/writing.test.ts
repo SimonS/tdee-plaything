@@ -125,6 +125,7 @@ describe("writingOf", () => {
     "https://gatsby.breakfastdinnertea.co.uk/2020/08/how-i-pack/",
     "https://breakfastdinnertea.co.uk/wp-json/wp/v2/posts",
     "https://breakfastdinnertea.co.uk/2020/08/never-published/",
+    "https://breakfastdinnertea.co.uk/2020/08/up-by-100%/",
     "https://example.com/?from=https://breakfastdinnertea.co.uk/2020/08/how-i-pack/",
     "#bags",
   ])("leaves a link to %s as it is", (href) => {

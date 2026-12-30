@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import type { Post } from "@tdee/data-wranglers/src/writing";
+import { renderOnPhone } from "../test-support/phone";
 import { PostPage } from "./post-page";
 
 const post: Post = {
@@ -72,6 +73,19 @@ describe("PostPage", () => {
     expect(sizeOf(69)).toBe(sizeOf(1));
     expect(sizeOf(70)).toBeLessThan(sizeOf(69));
     expect(sizeOf(70)).toBe(sizeOf(130));
+  });
+
+  it("sets the text smaller on a phone", () => {
+    const sizeOf = (text: HTMLElement) =>
+      parseFloat(getComputedStyle(text).fontSize);
+    render(<PostPage post={post} />);
+    const wide = sizeOf(screen.getByText(/^We walked for/));
+    const phone = sizeOf(
+      renderOnPhone(<PostPage post={post} />).getByText(/^We walked for/),
+    );
+
+    expect(phone).toBeGreaterThan(0);
+    expect(phone).toBeLessThan(wide);
   });
 
   it("scrolls wide code inside its own block", () => {

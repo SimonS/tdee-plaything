@@ -3,6 +3,7 @@ import type { Post } from "@tdee/data-wranglers/src/writing";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import { display } from "../typography/display.module.css";
+import { prose } from "../typography/prose.module.css";
 import { Neighbours } from "./neighbours";
 import * as styles from "./post-page.module.css";
 import { text } from "./post-text.module.css";
@@ -24,7 +25,11 @@ export const PostPage = ({ post }: { post: Post }): JSX.Element => (
         {post.title && <Title>{post.title}</Title>}
         <Credits items={[dateCredit(post.date)]} />
       </header>
-      <div className={text} dangerouslySetInnerHTML={{ __html: post.html }} />
+      <div
+        // Stryker disable next-line StringLiteral: visual only
+        className={`${prose} ${text}`}
+        dangerouslySetInnerHTML={{ __html: post.html }}
+      />
     </article>
     <Neighbours older={post.older} newer={post.newer} />
   </div>
