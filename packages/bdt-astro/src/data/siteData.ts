@@ -1,6 +1,7 @@
 import getAllActivities from "@activity-fetcher/getAllActivities.ts";
 import getAllFilms from "@film-fetcher/getAllFilms.ts";
 import lifelogOf from "@data-wranglers/lifelog.ts";
+import writingOf from "@data-wranglers/writing.ts";
 import getAllPodcasts from "@podcast-fetcher/getAllPodcasts.ts";
 import chartWeighins from "@weight-fetcher/chartWeighins.ts";
 import getAllWeighins from "@weight-fetcher/getAllWeighins.ts";
@@ -28,6 +29,7 @@ const fetchSiteData = async () => {
     artworkFiles,
     activities,
     posts,
+    writing: writingOf(posts),
     wordPressPages,
     lifelog: lifelogOf(weighins, films, podcasts, activities),
   };

@@ -20,12 +20,11 @@ const mockPost: WPPost = {
 
 test("renders the post title as a link", () => {
   render(<PostEntry post={mockPost} />);
-  const link = screen.getByRole("link", { name: mockPost.title });
+  const link = screen.getByRole("link", {
+    name: "Jinteki.net Plugin: Jankteki",
+  });
   expect(link).toBeInTheDocument();
-  expect(link).toHaveAttribute(
-    "href",
-    "/blog/2016/02/jinteki-net-plugin-jankteki/",
-  );
+  expect(link).toHaveAttribute("href", "/writing/jinteki-net-plugin-jankteki/");
 });
 
 test("renders the post date", () => {

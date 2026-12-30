@@ -1,0 +1,32 @@
+.neighbours {
+  border-top: 2px solid var(--ink);
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 1rem;
+}
+
+.neighbour {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-decoration: none;
+}
+
+.newer {
+  grid-column: 2;
+  text-align: right;
+}
+
+.name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 599px) {
+  .neighbours {
+    gap: 1rem;
+  }
+}

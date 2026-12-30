@@ -77,7 +77,18 @@ const nodesByDataset: Record<string, object[]> = {
   films: [{ ...film, date: "2022-03-10T09:00:00", databaseId: 1 }],
   podcasts: [{ ...podcast, date: "2022-03-08T21:00:00", databaseId: 2 }],
   exercises: [{ ...activity, date: "2022-03-09T13:00:00", databaseId: 4 }],
-  posts: [],
+  posts: [
+    {
+      id: "post-5",
+      title: null,
+      slug: "a-short-walk",
+      date: "2022-03-07T09:00:00",
+      excerpt: "",
+      content: "<p>A short walk.</p>",
+      tags: { nodes: [] },
+      categories: { nodes: [] },
+    },
+  ],
   pages: [],
 };
 
@@ -224,4 +235,15 @@ test("gives the weight chart its weigh-ins with their average", async () => {
   const { weighins } = await siteData();
 
   expect(weighins).toEqual([{ ...weighin, rollingAverage: 70 }]);
+});
+
+test("gives the Posts ready to show", async () => {
+  serveSite();
+  const siteData = await loadSiteData();
+
+  const { writing } = await siteData();
+
+  expect(writing).toMatchObject([
+    { name: "A short walk.", address: "/writing/a-short-walk/" },
+  ]);
 });

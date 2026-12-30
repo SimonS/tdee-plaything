@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { PostPage } from "@components/writing/post-page";
+import siteData from "../../data/siteData";
+
+export async function getStaticPaths() {
+  const { writing } = await siteData();
+  return writing.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+
+<BaseLayout title={post.name}>
+  <PostPage post={post} />
+</BaseLayout>
