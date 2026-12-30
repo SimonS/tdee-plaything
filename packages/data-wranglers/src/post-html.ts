@@ -69,7 +69,7 @@ export const awayIn = (
     .filter(
       ({ domain, words }) =>
         domain &&
-        !domain.endsWith("breakfastdinnertea.co.uk") &&
+        !`.${domain}`.endsWith(".breakfastdinnertea.co.uk") &&
         words !== PINBOARD,
     );
   const away =

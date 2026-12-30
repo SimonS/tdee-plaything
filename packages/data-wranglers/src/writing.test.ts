@@ -283,6 +283,14 @@ describe("writingOf", () => {
     ).toMatchObject({ remark: "ありがとう" });
   });
 
+  it("takes a link to a site whose name only ends like ours", () => {
+    const address = "https://notbreakfastdinnertea.co.uk/sheds/";
+    expect(link(`<p><a href="${address}">Link</a></p>`)).toMatchObject({
+      kind: "link",
+      away: { address, domain: "notbreakfastdinnertea.co.uk" },
+    });
+  });
+
   it("gives a Link that's only a link no remark", () => {
     expect(link(`<p><a href="${sheds}">Link</a>.</p>`)).toMatchObject({
       remark: "",
