@@ -345,15 +345,21 @@ describe("writingOf", () => {
     ).toBe("We walked for an hour along the canal. It rained.");
   });
 
-  it("leaves an update notice at the top out of an Article's summary", () => {
-    const rest = "<p>We walked for an hour along the canal. It rained.</p>";
+  it.each([
+    ["", ""],
+    [" with spaces around it", " "],
+  ])(
+    "leaves an update notice%s at the top out of an Article's summary",
+    (_, space) => {
+      const rest = "We walked for an hour along the canal. It rained.";
 
-    expect(
-      summaryOf(
-        `<p><em>Update &#8211; 1/2/2021: I've since <a href="https://example.com/">moved away</a>.</em></p>\n<h2>The plan</h2>\n${rest}`,
-      ),
-    ).toBe("We walked for an hour along the canal. It rained.");
-  });
+      expect(
+        summaryOf(
+          `<p>${space}<em>Update &#8211; 1/2/2021: I've since <a href="https://example.com/">moved away</a>.</em>${space}</p>\n<h2>The plan</h2>\n<p>${rest}</p>`,
+        ),
+      ).toBe(rest);
+    },
+  );
 
   it.each([
     ["in roman type", "<p>Update: we moved.</p>", "Update: we moved."],
