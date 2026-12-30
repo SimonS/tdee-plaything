@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import PodcastsByDay from "@components/interactions/podcasts.tsx";
+import { prose } from "@components/typography/prose.module.css";
 
 import { countsOf } from "@data-wranglers/collections.ts";
 import { podcastDays } from "@podcast-fetcher/getAllPodcasts.ts";
@@ -15,12 +16,14 @@ const days = podcastDays(podcasts);
 <BaseLayout title={title}>
   <Masthead title={title} />
   <div class="stack listing">
-    <p>
-      These are the podcasts I've recently heard, it's all aggregated from <a
-        href="https://overcast.fm"
-        >Overcast
-      </a>.
-    </p>
+    <div class={prose}>
+      <p>
+        These are the podcasts I've recently heard, it's all aggregated from <a
+          href="https://overcast.fm"
+          >Overcast
+        </a>.
+      </p>
+    </div>
     <PodcastsByDay
       client:load
       latest={days.at(-1)}
@@ -28,10 +31,12 @@ const days = podcastDays(podcasts);
       currentYear={new Date().getFullYear()}
     />
 
-    <p>
-      If you'd rather have a list, here's <a href="/podcasts/page/1/"
-        >my entire podcast stream</a
-      >.
-    </p>
+    <div class={prose}>
+      <p>
+        If you'd rather have a list, here's <a href="/podcasts/page/1/"
+          >my entire podcast stream</a
+        >.
+      </p>
+    </div>
   </div>
 </BaseLayout>

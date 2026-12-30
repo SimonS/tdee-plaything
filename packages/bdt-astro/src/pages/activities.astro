@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
+import { prose } from "@components/typography/prose.module.css";
 import siteData from "../data/siteData";
 import Activities from "@components/media/activities";
 
@@ -12,14 +13,18 @@ const recent = [...activities].reverse().slice(0, 10);
 <BaseLayout title={title}>
   <Masthead title={title} />
   <div class="stack listing">
-    <p>
-      These are activities I've completed recently, as logged in <a
-        href="https://www.strava.com/athletes/2764169">Strava</a
-      >.
-    </p>
+    <div class={prose}>
+      <p>
+        These are activities I've completed recently, as logged in <a
+          href="https://www.strava.com/athletes/2764169">Strava</a
+        >.
+      </p>
+    </div>
     <Activities activities={recent} withHero />
-    <p>
-      See my <a href="/activities/page/1/">full activities stream</a> for the complete list.
-    </p>
+    <div class={prose}>
+      <p>
+        See my <a href="/activities/page/1/">full activities stream</a> for the complete list.
+      </p>
+    </div>
   </div>
 </BaseLayout>

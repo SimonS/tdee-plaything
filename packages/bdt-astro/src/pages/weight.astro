@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { prose } from "@components/typography/prose.module.css";
 import siteData from "../data/siteData";
 import WeighIns from "@components/interactions/weigh-ins.tsx";
 
@@ -8,6 +9,8 @@ const { weighins } = await siteData();
 
 <BaseLayout title="Weigh ins">
   <WeighIns client:load weighins={weighins}>
-    <p>Data from Withings, tracking my weight.</p>
+    <div class={prose}>
+      <p>Data from Withings, tracking my weight.</p>
+    </div>
   </WeighIns>
 </BaseLayout>
