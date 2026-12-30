@@ -5,6 +5,7 @@ import type {
   Note,
   Post,
 } from "@tdee/data-wranglers/src/writing";
+import { titleLink } from "../interactions/title-link.module.css";
 import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
 import { credits } from "../typography/credits.module.css";
 import { display } from "../typography/display.module.css";
@@ -24,7 +25,7 @@ const ListedArticle = ({ post }: { post: Article }) => (
       // Stryker disable next-line StringLiteral: visual only
       className={`${display} ${styles.articleTitle}`}
     >
-      <a href={post.address}>
+      <a className={titleLink} href={post.address}>
         <span className={underlineOnHover}>{post.name}</span>
       </a>
     </h3>

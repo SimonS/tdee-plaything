@@ -4,13 +4,6 @@
   gap: var(--section-gap);
 }
 
-.year {
-  border-bottom: 2px solid var(--ink);
-  font-size: var(--type-headline);
-  line-height: 0.95;
-  padding-bottom: 0.5rem;
-}
-
 .posts {
   list-style: none;
 }
@@ -28,10 +21,6 @@
 .date {
   justify-self: start;
   text-decoration: none;
-}
-
-.date:is(:hover, :focus-visible) * {
-  text-decoration: underline;
 }
 
 @media (max-width: 599px) {

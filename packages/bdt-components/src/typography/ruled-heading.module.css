@@ -1,0 +1,9 @@
+.ruledHeading {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.5rem;
+}
+
+.headline {
+  font-size: var(--type-headline);
+  line-height: 0.95;
+}

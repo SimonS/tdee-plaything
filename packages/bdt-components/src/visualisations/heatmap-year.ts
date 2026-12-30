@@ -1,3 +1,4 @@
+import { groupInOrder } from "@tdee/data-wranglers/src/collections";
 import type { DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
 import { dayLength } from "../dates/day-length";
 
@@ -42,6 +43,4 @@ export const totalOf = (days: DayCount[]): number =>
   days.reduce((total, { value }) => total + value, 0);
 
 export const weeksOf = (days: YearDay[]): YearDay[][] =>
-  [...new Set(days.map(({ week }) => week))].map((week) =>
-    days.filter((day) => day.week === week),
-  );
+  groupInOrder(days, ({ week }) => week).map(({ items }) => items);

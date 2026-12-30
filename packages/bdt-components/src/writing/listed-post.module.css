@@ -11,12 +11,6 @@
   line-height: 0.95;
 }
 
-.articleTitle * {
-  background: none;
-  font: inherit;
-  text-decoration: none;
-}
-
 .linkTitle {
   font-size: var(--type-lede);
   font-weight: 700;

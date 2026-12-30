@@ -1,4 +1,4 @@
-import { countsOf, groupBy } from "./collections";
+import { countsOf, groupBy, groupInOrder } from "./collections";
 
 test("groupBy groups by key", () => {
   const data = [
@@ -37,5 +37,15 @@ test("countsOf counts each day's entries", () => {
   ).toEqual([
     { day: "2020-01-01", value: 2 },
     { day: "2020-01-02", value: 1 },
+  ]);
+});
+
+test("groupInOrder groups by key, in the order each key first appears", () => {
+  const words = ["pea", "bean", "plum", "apple", "beet"];
+
+  expect(groupInOrder(words, (word) => word[0]!)).toEqual([
+    { key: "p", items: ["pea", "plum"] },
+    { key: "b", items: ["bean", "beet"] },
+    { key: "a", items: ["apple"] },
   ]);
 });

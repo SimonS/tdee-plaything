@@ -12,6 +12,15 @@ const groupBy = <T, K extends keyof T>(arr: T[], field: K) =>
     return acc;
   }, {});
 
+const groupInOrder = <T, K>(
+  items: T[],
+  keyOf: (item: T) => K,
+): { key: K; items: T[] }[] =>
+  [...new Set(items.map(keyOf))].map((key) => ({
+    key,
+    items: items.filter((item) => keyOf(item) === key),
+  }));
+
 const countsOf = (days: Day<unknown>[]): DayCount[] =>
   days.map(({ day, entries }) => ({ day, value: entries.length }));
 
@@ -24,4 +33,4 @@ const daysOf = <T, S>(
     entries: items.map(summarise),
   }));
 
-export { groupBy, countsOf, daysOf };
+export { groupBy, groupInOrder, countsOf, daysOf };

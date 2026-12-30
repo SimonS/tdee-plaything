@@ -8,13 +8,6 @@
   margin-top: 1.75rem;
 }
 
-.dayHeading {
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 0.5rem;
-}
-
 .dayName {
-  font-size: var(--type-headline);
-  line-height: 0.95;
   margin-right: 0.25rem;
 }

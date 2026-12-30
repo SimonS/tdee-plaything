@@ -1,5 +1,6 @@
 import { load } from "cheerio";
 import type { WPPost } from "@tdee/types/src/bdt";
+import { groupInOrder } from "./collections";
 import {
   awayIn,
   firstWords,
@@ -64,9 +65,9 @@ const postOf = (
   const formats = postFormats.nodes.map((format) => format.slug);
   const isLink = formats.includes(LINK);
   const text = textOf(html);
-  const named = (title: string | null) => ({
-    title,
-    name: title ?? firstWords(text, WORDS_IN_NAME),
+  const postTitled = (heading: string | null) => ({
+    title: heading,
+    name: heading ?? firstWords(text, WORDS_IN_NAME),
     slug,
     address: addressOf(slug),
     date,
@@ -77,14 +78,14 @@ const postOf = (
   if (away) {
     const { words, address, domain } = away;
     return {
-      ...named(title ?? (words || null)),
+      ...postTitled(title ?? (words || null)),
       kind: "link",
       away: { address, domain },
       remark: remarkOf(html, address),
     };
   }
 
-  const post = named(title);
+  const post = postTitled(title);
   return isLink || formats.some((format) => NOTES.includes(format))
     ? { ...post, kind: "note", text: text || post.name }
     : { ...post, kind: "article", summary: summaryOf(html) };
@@ -108,9 +109,9 @@ export interface Year {
 const yearOf = ({ date }: Post): string => date.slice(0, "yyyy".length);
 
 export const yearsOf = (writing: Post[]): Year[] =>
-  [...new Set(writing.map(yearOf))].map((year) => ({
-    year,
-    posts: writing.filter((post) => yearOf(post) === year),
+  groupInOrder(writing, yearOf).map(({ key, items }) => ({
+    year: key,
+    posts: items,
   }));
 
 export default writingOf;
