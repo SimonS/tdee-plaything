@@ -87,7 +87,7 @@ describe("sectionFor", () => {
     expect(sectionFor(pathname)).toBe(section);
   });
 
-  it.each(["/", "/blog/", "/blog/2026/12/a-post/", "/about/", "/filmsy/"])(
+  it.each(["/", "/blog/", "/writing/a-post/", "/about/", "/filmsy/"])(
     "puts %s in no section",
     (pathname) => {
       expect(sectionFor(pathname)).toBeUndefined();
