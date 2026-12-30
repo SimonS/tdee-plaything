@@ -7,7 +7,7 @@ const getAllPosts = async (): Promise<WPPost[]> => {
   let hasMore = true;
 
   while (hasMore) {
-    const { posts, meta } = await getPosts(cursor, "40");
+    const { posts, meta } = await getPosts(cursor, "20");
     allPosts.push(...posts);
     hasMore = meta.hasNextPage;
     cursor = meta.endCursor;

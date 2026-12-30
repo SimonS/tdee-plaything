@@ -68,13 +68,13 @@ test("asks for each page after the cursor the previous page ended on", async () 
   ]);
 });
 
-test("asks for posts forty at a time", async () => {
+test("asks for posts twenty at a time", async () => {
   const queries = recordQueries(emptyPage("posts"));
 
   await getAllPosts();
 
   expect(queries.map(requestedNode)).toMatchObject([
-    { arguments: { first: "40" } },
+    { arguments: { first: "20" } },
   ]);
 });
 

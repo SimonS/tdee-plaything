@@ -8,5 +8,10 @@
     to = "/everything/:splat"
     status = 301
 
+[[redirects]]
+    from = "/blog/:year/:month/:slug/"
+    to = "/writing/:slug/"
+    status = 301
+
 [[plugins]]
     package = "/scripts/keep-artwork"

@@ -2,8 +2,7 @@
   font-family: var(--face-prose);
 }
 
-.prose :is(p, li),
-.prose :is(p, li) * {
+.prose :where(p, li, p *, li *) {
   font-size: var(--type-prose);
   line-height: var(--line-prose);
 }
