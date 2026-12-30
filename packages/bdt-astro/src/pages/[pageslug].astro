@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Masthead from "@components/masthead/masthead";
 import {getPage} from "@wp-fetcher/getPages.ts";
+import { prose } from "@components/typography/prose.module.css";
 import siteData from "../data/siteData";
 
 export async function getStaticPaths() {
@@ -22,7 +23,7 @@ const {title, content} = await getPage(id);
     </style>
     
     <Masthead title={title} />
-    <div class="content">    
+    <div class={`content ${prose}`}>
         <Fragment set:html={content} />
     </div>
 </BaseLayout>
