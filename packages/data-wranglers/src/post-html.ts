@@ -9,9 +9,15 @@ const LONGEST_SUMMARY = 170;
 const SHORTEST_SUMMARY = 41;
 const WORDS_IN_SUMMARY = 26;
 
+const LINK_LABEL = /^Link\b[\s:.–—-]*/;
+const PINBOARD = "Pinboard";
+const PINBOARD_CREDIT = `federated from ${PINBOARD}`;
+
 const sentences = new Intl.Segmenter("en-GB", { granularity: "sentence" });
 
 const tidy = (text: string): string => text.trim().replace(/\s+/g, " ");
+
+const unlabelled = (text: string): string => text.replace(LINK_LABEL, "");
 
 const wordsIn = ($: CheerioAPI): string => {
   $("style, script").remove();
@@ -64,24 +70,28 @@ export const awayIn = (
       ({ domain, words }) =>
         domain &&
         !domain.endsWith("breakfastdinnertea.co.uk") &&
-        words !== "Pinboard",
+        words !== PINBOARD,
     );
-  const away = links.find(({ words }) => /^Link\b/.test(words)) ?? links.at(-1);
-  return away && { ...away, words: away.words.replace(/^Link\b\W*/, "") };
+  const away =
+    links.find(({ words }) => LINK_LABEL.test(words)) ?? links.at(-1);
+  return away && { ...away, words: unlabelled(away.words) };
 };
 
 export const remarkOf = (html: string, address: string): string => {
   const $ = load(html);
+  const linksAway = (within?: Parameters<typeof $>[1]) =>
+    $("a", within).filter((_, link) => $(link).attr("href") === address);
+
+  linksAway()
+    .filter((_, link) => !unlabelled(tidy($(link).text())))
+    .remove();
   $("p")
     .filter((_, line) => {
       const rest = $(line).clone();
-      rest
-        .find("a")
-        .filter((_, link) => $(link).attr("href") === address)
-        .remove();
-      return /^(Link:|federated from Pinboard)?\W*$/.test(tidy(rest.text()));
+      linksAway(rest).remove();
+      return ["", ".", PINBOARD_CREDIT].includes(unlabelled(tidy(rest.text())));
     })
     .remove();
 
-  return wordsIn($).replace(/ Link\.?$/, "");
+  return wordsIn($).replace(/ \.$/, "");
 };

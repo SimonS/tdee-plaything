@@ -255,6 +255,7 @@ describe("writingOf", () => {
   it.each([
     [`So tidy <a href="${sheds}">Link</a>.`, "So tidy"],
     [`So tidy <a href="${sheds}">Link</a>`, "So tidy"],
+    [`Best .NET sheds <a href="${sheds}">Link</a>.`, "Best .NET sheds"],
     [`The Link I needed. <a href="${sheds}">Link</a>.`, "The Link I needed."],
     [`So tidy. <a href="${sheds}">Link.</a>`, "So tidy."],
   ])(
@@ -267,6 +268,20 @@ describe("writingOf", () => {
       ).toMatchObject({ remark });
     },
   );
+
+  it("keeps the ordinary word Link at the end of a remark", () => {
+    expect(
+      link(
+        `<p>I always play as Link.</p>\n<p><a href="${sheds}">Link &#8211; Zelda</a></p>`,
+      ),
+    ).toMatchObject({ remark: "I always play as Link." });
+  });
+
+  it("keeps a line of a remark that has no Latin letters", () => {
+    expect(
+      link(`<p>ありがとう</p>\n<p><a href="${sheds}">Link</a></p>`),
+    ).toMatchObject({ remark: "ありがとう" });
+  });
 
   it("gives a Link that's only a link no remark", () => {
     expect(link(`<p><a href="${sheds}">Link</a>.</p>`)).toMatchObject({
