@@ -32,8 +32,16 @@ export const firstWords = (text: string, count: number): string => {
   return words.length > count ? `${start}…` : start;
 };
 
+const removeUpdateNotice = ($: CheerioAPI): void => {
+  const opening = $("body > p:first-child");
+  const inItalics = opening.children("em").text();
+  if (/^Update\b/.test(inItalics) && inItalics === opening.text())
+    opening.remove();
+};
+
 export const summaryOf = (html: string): string => {
   const $ = load(html);
+  removeUpdateNotice($);
   $("h1, h2, h3, h4, h5, h6").remove();
   const text = wordsIn($);
 
