@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
+import { WritingList } from "@components/writing/writing-list";
+import { yearsOf } from "@data-wranglers/writing.ts";
+import siteData from "../../data/siteData";
+
+const title = "Writing";
+const { writing } = await siteData();
+---
+
+<BaseLayout title={title}>
+  <Masthead title={title} />
+  <WritingList years={yearsOf(writing)} />
+</BaseLayout>

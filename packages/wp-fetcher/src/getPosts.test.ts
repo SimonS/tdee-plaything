@@ -15,10 +15,10 @@ const mockPost = {
   title: "Jinteki.net Plugin: Jankteki",
   slug: "jinteki-net-plugin-jankteki",
   date: "2016-02-15T10:00:00",
-  excerpt: "<p>A short excerpt.</p>",
   content: "<p>The full post content.</p>",
   tags: { nodes: [{ name: "Netrunner", slug: "netrunner" }] },
   categories: { nodes: [{ name: "Tech", slug: "tech" }] },
+  postFormats: { nodes: [{ slug: "post-format-link" }] },
 };
 
 test("returns posts and meta with expected fields", async () => {
@@ -46,16 +46,16 @@ test("returns posts and meta with expected fields", async () => {
     title: mockPost.title,
     slug: mockPost.slug,
     date: mockPost.date,
-    excerpt: mockPost.excerpt,
     content: mockPost.content,
     tags: mockPost.tags,
     categories: mockPost.categories,
+    postFormats: mockPost.postFormats,
   });
   expect(meta.hasNextPage).toBe(false);
   expect(meta.endCursor).toBe("cursor123");
 });
 
-test("asks for ten posts, newest first, with their content and taxonomies", async () => {
+test("asks for ten posts, newest first, with their content, taxonomies and formats", async () => {
   const queries = recordQueries(emptyPage("posts"));
 
   await getPosts();
@@ -73,10 +73,10 @@ test("asks for ten posts, newest first, with their content and taxonomies", asyn
         "title",
         "slug",
         "date",
-        "excerpt",
         "content",
         "tags { nodes { name slug } }",
         "categories { nodes { name slug } }",
+        "postFormats { nodes { slug } }",
       ],
     },
   ]);

@@ -15,7 +15,6 @@ const makePost = (suffix: string) => ({
   title: `Post ${suffix}`,
   slug: `post-${suffix}`,
   date: "2016-02-15T10:00:00",
-  excerpt: "<p>excerpt</p>",
   content: "<p>content</p>",
 });
 

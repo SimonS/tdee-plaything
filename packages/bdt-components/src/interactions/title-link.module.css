@@ -1,0 +1,9 @@
+.titleLink,
+.titleLink * {
+  background: none;
+  font: inherit;
+}
+
+.titleLink {
+  text-decoration: none;
+}

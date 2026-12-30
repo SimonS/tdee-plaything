@@ -28,7 +28,6 @@ const fetchSiteData = async () => {
     podcasts,
     artworkFiles,
     activities,
-    posts,
     writing: writingOf(posts),
     wordPressPages,
     lifelog: lifelogOf(weighins, films, podcasts, activities),

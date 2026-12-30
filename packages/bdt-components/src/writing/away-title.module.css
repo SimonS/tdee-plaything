@@ -1,0 +1,12 @@
+.together {
+  white-space: nowrap;
+}
+
+.arrow {
+  fill: none;
+  height: 0.62em;
+  margin-left: 0.3em;
+  stroke: currentColor;
+  stroke-width: 3;
+  width: 0.62em;
+}

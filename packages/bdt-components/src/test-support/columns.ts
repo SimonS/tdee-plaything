@@ -1,5 +1,8 @@
 export const columnCount = (grid: Element): number => {
   const { gridTemplateColumns } =
     grid.ownerDocument.defaultView!.getComputedStyle(grid);
-  return Number(/^repeat\((\d+),/.exec(gridTemplateColumns)?.[1]);
+  const repeated = /^repeat\((\d+),/.exec(gridTemplateColumns);
+  return repeated
+    ? Number(repeated[1])
+    : gridTemplateColumns.replace(/\([^)]*\)/g, "").split(" ").length;
 };

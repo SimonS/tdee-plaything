@@ -3,12 +3,9 @@ import type { Day, LifelogEntry } from "@tdee/types/src/bdt";
 import { formatDate } from "../dates/format-date";
 import { credits } from "../typography/credits.module.css";
 import { display } from "../typography/display.module.css";
+import { headline, ruledHeading } from "../typography/ruled-heading.module.css";
 import { LifeLogEntry } from "./lifelog-entry";
-import {
-  day as daySection,
-  dayHeading,
-  dayName,
-} from "./lifelog-days.module.css";
+import { day as daySection, dayName } from "./lifelog-days.module.css";
 
 interface LifelogDaysProps {
   days: Day<LifelogEntry>[];
@@ -20,7 +17,7 @@ const DayDate = ({ day }: { day: string }): JSX.Element => {
     <time dateTime={day}>
       <span
         // Stryker disable next-line StringLiteral: visual only
-        className={`${display} ${dayName}`}
+        className={`${display} ${headline} ${dayName}`}
       >
         {weekday} {date}
       </span>{" "}
@@ -35,7 +32,7 @@ export const LifelogDays = ({ days }: LifelogDaysProps): JSX.Element => (
   <>
     {days.map(({ day, entries }) => (
       <section key={day} className={daySection} aria-labelledby={`day-${day}`}>
-        <h2 id={`day-${day}`} className={dayHeading}>
+        <h2 id={`day-${day}`} className={ruledHeading}>
           <DayDate day={day} />
         </h2>
         {entries.map((entry, i) => (
