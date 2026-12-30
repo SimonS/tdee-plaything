@@ -1,0 +1,9 @@
+.prose * {
+  font-family: var(--face-prose);
+}
+
+.prose :is(p, li),
+.prose :is(p, li) * {
+  font-size: var(--type-prose);
+  line-height: var(--line-prose);
+}
