@@ -13,5 +13,15 @@
     to = "/writing/:slug/"
     status = 301
 
+[[redirects]]
+    from = "/blog/"
+    to = "/writing/"
+    status = 301
+
+[[redirects]]
+    from = "/blog/page/:page/"
+    to = "/writing/"
+    status = 301
+
 [[plugins]]
     package = "/scripts/keep-artwork"

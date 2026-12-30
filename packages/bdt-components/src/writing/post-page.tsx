@@ -4,17 +4,22 @@ import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import { display } from "../typography/display.module.css";
 import { prose } from "../typography/prose.module.css";
+import { AwayTitle } from "./away-title";
 import { Neighbours } from "./neighbours";
 import * as styles from "./post-page.module.css";
 import { text } from "./post-text.module.css";
 
 const LONG_TITLE = 70;
 
-const Title = ({ children }: { children: string }) => (
+const Title = ({ post, children }: { post: Post; children: string }) => (
   <h1
     className={`${display} ${children.length < LONG_TITLE ? styles.title : styles.longTitle}`}
   >
-    {children}
+    {post.kind === "link" ? (
+      <AwayTitle address={post.away.address}>{children}</AwayTitle>
+    ) : (
+      children
+    )}
   </h1>
 );
 
@@ -22,7 +27,7 @@ export const PostPage = ({ post }: { post: Post }): JSX.Element => (
   <div className={styles.page}>
     <article className={styles.column}>
       <header className={styles.header}>
-        {post.title && <Title>{post.title}</Title>}
+        {post.title && <Title post={post}>{post.title}</Title>}
         <Credits items={[dateCredit(post.date)]} />
       </header>
       <div

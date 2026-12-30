@@ -7,10 +7,10 @@ const fields = [
   "title",
   "slug",
   "date",
-  "excerpt",
   "content",
   "tags { nodes { name slug } }",
   "categories { nodes { name slug } }",
+  "postFormats { nodes { slug } }",
 ];
 
 const getPosts = async (

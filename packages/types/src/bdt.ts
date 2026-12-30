@@ -57,10 +57,10 @@ export interface WPPost {
   title: string | null;
   slug: string;
   date: string; // ISO string e.g. "2016-02-15T10:00:00"
-  excerpt: string;
   content: string | null;
   tags: { nodes: WPTaxonomyTerm[] };
   categories: { nodes: WPTaxonomyTerm[] };
+  postFormats: { nodes: Pick<WPTaxonomyTerm, "slug">[] };
 }
 
 export interface Film {

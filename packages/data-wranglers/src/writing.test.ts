@@ -1,17 +1,28 @@
 import type { WPPost } from "@tdee/types/src/bdt";
-import writingOf from "./writing";
+import writingOf, { yearsOf } from "./writing";
 
 const post = (changes: Partial<WPPost> = {}): WPPost => ({
   id: "post-1",
   title: "A walk by the canal",
   slug: "a-walk-by-the-canal",
   date: "2016-02-15T10:00:00",
-  excerpt: "<p>An excerpt.</p>",
   content: "<p>We walked for an hour.</p>",
   tags: { nodes: [] },
   categories: { nodes: [] },
+  postFormats: { nodes: [] },
   ...changes,
 });
+
+const inFormat = (format: string, changes: Partial<WPPost> = {}) =>
+  writingOf([
+    post({
+      postFormats: { nodes: [{ slug: `post-format-${format}` }] },
+      ...changes,
+    }),
+  ])[0]!;
+
+const link = (content: string, title: string | null = "Tidy sheds") =>
+  inFormat("link", { title, content });
 
 describe("writingOf", () => {
   it("gives each Post's title, name, address, date and HTML, in the order given", () => {
@@ -138,6 +149,206 @@ describe("writingOf", () => {
         slug: "news-★-from-home",
         address: "/writing/news-%E2%98%85-from-home/",
       },
+    ]);
+  });
+
+  it("makes a Post an Article when it has no format, or one that isn't for Links or Notes", () => {
+    expect(writingOf([post()])[0]!.kind).toBe("article");
+    expect(inFormat("gallery").kind).toBe("article");
+  });
+
+  it.each(["aside", "status"])(
+    "makes a Post in the %s format a Note, with its whole text",
+    (format) => {
+      expect(
+        inFormat(format, {
+          content:
+            "<style>p { color: red }</style><p>We&#8217;re   out of <em>milk</em>.</p>\n<p>Again.<br />\nTypical.</p>\n",
+        }),
+      ).toMatchObject({
+        kind: "note",
+        text: "We’re out of milk. Again. Typical.",
+      });
+    },
+  );
+
+  it("gives a Note with no words its title for its text", () => {
+    expect(
+      inFormat("aside", {
+        title: "At the seaside",
+        content: '<p><img src="https://example.com/sea.jpg" /></p>',
+      }),
+    ).toMatchObject({ text: "At the seaside" });
+  });
+
+  it("makes a Post in the link format a Link to the link that says so", () => {
+    expect(
+      link(
+        '<p>By <a href="https://ann.example.com">Ann</a>.</p>\n<p><a href="https://www.sheds.example.com/tidy/">Link &#8211; Tidy sheds</a></p>\n<p>Via <a href="https://example.org">Bob</a>.</p>',
+      ),
+    ).toMatchObject({
+      kind: "link",
+      away: {
+        address: "https://www.sheds.example.com/tidy/",
+        domain: "sheds.example.com",
+      },
+    });
+  });
+
+  it.each(["LinkedIn", "The Link"])(
+    "takes a Link's last link when none says it's the one, though one says %s",
+    (words) => {
+      expect(
+        link(
+          `<p><a href="https://example.com/a">${words}</a>, then <a href="https://my-www.example.org/b">sheds</a>.</p>`,
+        ),
+      ).toMatchObject({
+        away: {
+          address: "https://my-www.example.org/b",
+          domain: "my-www.example.org",
+        },
+      });
+    },
+  );
+
+  it.each([
+    ["Pinboard", "https://example.org/pins"],
+    ["my last one", "https://breakfastdinnertea.co.uk/2020/08/how-i-pack/"],
+    ["my last one", "https://playground.breakfastdinnertea.co.uk/weight/"],
+    ["my email", "mailto:someone@example.org"],
+    ["above", "#above"],
+  ])("doesn't take a link that says %s, to %s", (words, href) => {
+    expect(
+      link(
+        `<p><a href="https://example.com/a">Sheds</a> and <a href="${href}">${words}</a>.</p>`,
+      ),
+    ).toMatchObject({ away: { address: "https://example.com/a" } });
+  });
+
+  it("makes a Link with no link to anyone else's page a Note", () => {
+    expect(link("<p>What a good article.</p>")).toMatchObject({
+      kind: "note",
+      text: "What a good article.",
+    });
+  });
+
+  const sheds = "https://example.com/sheds";
+
+  it.each([
+    ["a line of its own", `<p><a href="${sheds}">Link &#8211; Sheds</a></p>`],
+    [
+      "a line that starts with Link",
+      `<p>Link: <a href="${sheds}">Sheds</a></p>`,
+    ],
+    [
+      "a line of two links to the same page",
+      `<p><a href="${sheds}">Link &#8211; </a><a href="${sheds}">Sheds</a></p>`,
+    ],
+  ])("leaves %s out of a Link's remark", (_, line) => {
+    expect(
+      link(
+        `<p>Ann on <a href="${sheds}">sheds</a>.</p>\n<p>So tidy.</p>\n${line}\n`,
+      ),
+    ).toMatchObject({ remark: "Ann on sheds. So tidy." });
+  });
+
+  it.each([
+    [`So tidy <a href="${sheds}">Link</a>.`, "So tidy"],
+    [`So tidy <a href="${sheds}">Link</a>`, "So tidy"],
+    [`The Link I needed. <a href="${sheds}">Link</a>.`, "The Link I needed."],
+    [`So tidy. <a href="${sheds}">Link.</a>`, "So tidy."],
+  ])(
+    "leaves the word Link and Pinboard's credit out of a remark",
+    (words, remark) => {
+      expect(
+        link(
+          `<p>${words}</p>\n<p><small><em>federated from <a href="https://example.org/pins">Pinboard</a></em></small></p>`,
+        ),
+      ).toMatchObject({ remark });
+    },
+  );
+
+  it("gives a Link that's only a link no remark", () => {
+    expect(link(`<p><a href="${sheds}">Link</a>.</p>`)).toMatchObject({
+      remark: "",
+    });
+  });
+
+  it("titles an untitled Link by its link's words", () => {
+    expect(
+      link(`<p>TIL: <a href="${sheds}">Sheds can be tidy</a></p>`, null),
+    ).toMatchObject({ title: "Sheds can be tidy", name: "Sheds can be tidy" });
+    expect(
+      link(
+        `<p>So good.</p>\n<p><a href="${sheds}">Link &#8211; Tidy sheds</a></p>`,
+        null,
+      ),
+    ).toMatchObject({ title: "Tidy sheds", name: "Tidy sheds" });
+    expect(
+      link(`<p>Play <a href="${sheds}">A Link to the Past</a>.</p>`, null),
+    ).toMatchObject({ title: "A Link to the Past" });
+  });
+
+  it("names an untitled Link by its first words when its link only says Link", () => {
+    expect(
+      link(`<p>So tidy. <a href="${sheds}">Link</a></p>`, null),
+    ).toMatchObject({ title: null, name: "So tidy. Link" });
+  });
+
+  const summaryOf = (content: string) => {
+    const [article] = writingOf([post({ content })]);
+    return article!.kind === "article" ? article!.summary : undefined;
+  };
+  const sentence = (length: number) => `X${"x".repeat(length - 2)}.`;
+
+  it("sums an Article up in as many whole sentences as fit in 170 characters", () => {
+    const first = `See example.com, ${sentence(63)}`;
+    expect(first).toHaveLength(80);
+
+    expect(summaryOf(`<p>${first} ${sentence(89)}</p>\n<p>And more.</p>`)).toBe(
+      `${first} ${sentence(89)}`,
+    );
+    expect(summaryOf(`<p>${first} ${sentence(90)}</p>`)).toBe(first);
+    expect(summaryOf(`<p>${first} ${sentence(200)} Then short.</p>`)).toBe(
+      first,
+    );
+  });
+
+  it("leaves headings and styles out of an Article's summary", () => {
+    expect(
+      summaryOf(
+        "<h2>The plan</h2>\n<style>p { color: red }</style><h3>Part 1</h3><h4>A</h4><p>We walked for an hour along the canal.  It rained.</p>",
+      ),
+    ).toBe("We walked for an hour along the canal. It rained.");
+  });
+
+  it("sums an Article up in its first 26 words when whole sentences give 40 characters or fewer", () => {
+    const words = (count: number) =>
+      Array.from({ length: count }, (_, i) => `Word${i + 1}`).join(" ");
+    const long = `${words(60)}.`;
+
+    expect(summaryOf(`<p>${sentence(40)} ${long}</p>`)).toBe(
+      `${sentence(40)} ${words(25)}…`,
+    );
+    expect(summaryOf(`<p>${sentence(41)} ${long}</p>`)).toBe(sentence(41));
+  });
+
+  it("sums a short Article up in all of it", () => {
+    expect(summaryOf("<p>Short and sweet</p>")).toBe("Short and sweet");
+  });
+});
+
+describe("yearsOf", () => {
+  it("groups Posts by the year they're from, in the order given", () => {
+    const writing = writingOf([
+      post({ slug: "c", date: "2016-01-01T00:00:00" }),
+      post({ slug: "b", date: "2015-12-31T23:59:59" }),
+      post({ slug: "a", date: "2015-01-01T00:00:00" }),
+    ]);
+
+    expect(yearsOf(writing)).toEqual([
+      { year: "2016", posts: [writing[0]] },
+      { year: "2015", posts: [writing[1], writing[2]] },
     ]);
   });
 });

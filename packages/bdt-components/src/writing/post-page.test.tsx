@@ -1,15 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import type { Post } from "@tdee/data-wranglers/src/writing";
+import type { Article, Link } from "@tdee/data-wranglers/src/writing";
 import { renderOnPhone } from "../test-support/phone";
 import { PostPage } from "./post-page";
 
-const post: Post = {
+const post: Article = {
+  kind: "article",
   title: "A walk by the canal",
   name: "A walk by the canal",
   slug: "a-walk-by-the-canal",
   address: "/writing/a-walk-by-the-canal/",
   date: "2016-02-15T10:00:00",
   html: "<p>We walked for <em>an hour</em>.</p>",
+  summary: "We walked for an hour.",
   newer: { name: "The newer one", address: "/writing/the-newer-one/" },
   older: { name: "The older one", address: "/writing/the-older-one/" },
 };
@@ -30,6 +32,33 @@ describe("PostPage", () => {
 
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByText("Mon 15 Feb 2016")).toBeInTheDocument();
+  });
+
+  it("links a Link's title to the other site", () => {
+    const link: Link = {
+      ...post,
+      kind: "link",
+      away: { address: "https://example.com/canals", domain: "example.com" },
+      remark: "We walked for an hour.",
+    };
+    render(<PostPage post={link} />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toContainElement(
+      screen.getByRole("link", {
+        name: "A walk by the canal (on another site)",
+      }),
+    );
+    expect(
+      screen.getByRole("link", { name: /^A walk by the canal/ }),
+    ).toHaveAttribute("href", "https://example.com/canals");
+  });
+
+  it("doesn't link the title of any other Post", () => {
+    render(<PostPage post={post} />);
+
+    expect(
+      screen.queryByRole("link", { name: /A walk by the canal/ }),
+    ).toBeNull();
   });
 
   it("links to the older and newer Posts by name", () => {

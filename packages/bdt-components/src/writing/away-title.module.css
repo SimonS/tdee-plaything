@@ -1,0 +1,28 @@
+.title,
+.title * {
+  background: none;
+  font: inherit;
+}
+
+.title {
+  text-decoration: none;
+}
+
+.title:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.together {
+  white-space: nowrap;
+}
+
+.arrow {
+  fill: none;
+  height: 0.62em;
+  margin-left: 0.3em;
+  stroke: currentColor;
+  stroke-width: 3;
+  width: 0.62em;
+}

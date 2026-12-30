@@ -1,0 +1,35 @@
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 40rem;
+  min-width: 0;
+}
+
+.articleTitle {
+  font-size: 2.75rem;
+  line-height: 0.95;
+}
+
+.articleTitle * {
+  background: none;
+  font: inherit;
+  text-decoration: none;
+}
+
+.linkTitle {
+  font-size: var(--type-lede);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.domain {
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 599px) {
+  .articleTitle {
+    font-size: 2.25rem;
+  }
+}
