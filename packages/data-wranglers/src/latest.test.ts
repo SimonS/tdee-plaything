@@ -3,6 +3,7 @@ import { latestOfEach } from "./latest";
 
 const film = (day: string): LifelogItem => ({
   day,
+  kind: "film",
   entry: {
     watchedDate: day,
     filmTitle: "A film",
@@ -16,6 +17,7 @@ const film = (day: string): LifelogItem => ({
 
 const podcast = (day: string): LifelogItem => ({
   day,
+  kind: "podcast",
   entry: {
     listenDate: `${day}T20:35:16.000Z`,
     podcastTitle: "An episode",
@@ -30,6 +32,7 @@ const podcast = (day: string): LifelogItem => ({
 
 const weighin = (day: string): LifelogItem => ({
   day,
+  kind: "weighin",
   entry: {
     weighinTime: `${day}T08:00:00+0000`,
     weight: 70,
@@ -39,6 +42,7 @@ const weighin = (day: string): LifelogItem => ({
 
 const activity = (day: string): LifelogItem => ({
   day,
+  kind: "activity",
   entry: {
     title: "A walk",
     activityType: "Walk",

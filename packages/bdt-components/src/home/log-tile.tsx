@@ -1,10 +1,5 @@
 import type { JSX } from "react";
 import type { LifelogItem, Weighin } from "@tdee/types/src/bdt";
-import {
-  isFilm,
-  isPodcast,
-  isWeighin,
-} from "@tdee/data-wranglers/src/entry-kinds";
 import { ActivityTile } from "./activity-tile";
 import { FilmTile } from "./film-tile";
 import { PodcastTile } from "./podcast-tile";
@@ -18,14 +13,21 @@ interface LogTileProps {
 }
 
 export const LogTile = ({
-  item: { day, entry },
+  item,
   weighins,
   place,
 }: LogTileProps): JSX.Element => {
-  const placed = { day, place };
-  if (isFilm(entry)) return <FilmTile film={entry} {...placed} />;
-  if (isPodcast(entry)) return <PodcastTile podcast={entry} {...placed} />;
-  if (isWeighin(entry))
-    return <WeighinTile weighin={entry} weighins={weighins} {...placed} />;
-  return <ActivityTile activity={entry} {...placed} />;
+  const placed = { day: item.day, place };
+  switch (item.kind) {
+    case "film":
+      return <FilmTile film={item.entry} {...placed} />;
+    case "podcast":
+      return <PodcastTile podcast={item.entry} {...placed} />;
+    case "weighin":
+      return (
+        <WeighinTile weighin={item.entry} weighins={weighins} {...placed} />
+      );
+    case "activity":
+      return <ActivityTile activity={item.entry} {...placed} />;
+  }
 };

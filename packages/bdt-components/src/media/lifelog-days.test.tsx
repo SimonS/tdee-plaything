@@ -1,16 +1,23 @@
 import { render, screen, within } from "@testing-library/react";
-import type { Day, LifelogEntry } from "@tdee/types/src/bdt";
+import type { Day, LifelogItem } from "@tdee/types/src/bdt";
 import { LifelogDays } from "./lifelog-days";
 
-const weighinOf = (weight: number): LifelogEntry => ({
-  weighinTime: "2026-12-13T08:00:00+0000",
-  weight,
-  bodyFatPercentage: 20,
+const weighinOf = (day: string, weight: number): LifelogItem => ({
+  day,
+  kind: "weighin",
+  entry: {
+    weighinTime: `${day}T08:00:00+0000`,
+    weight,
+    bodyFatPercentage: 20,
+  },
 });
 
-const days: Day<LifelogEntry>[] = [
-  { day: "2026-12-13", entries: [weighinOf(81), weighinOf(82)] },
-  { day: "2026-12-02", entries: [weighinOf(83)] },
+const days: Day<LifelogItem>[] = [
+  {
+    day: "2026-12-13",
+    entries: [weighinOf("2026-12-13", 81), weighinOf("2026-12-13", 82)],
+  },
+  { day: "2026-12-02", entries: [weighinOf("2026-12-02", 83)] },
 ];
 
 describe("LifelogDays", () => {

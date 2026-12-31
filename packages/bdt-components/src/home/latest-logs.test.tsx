@@ -45,10 +45,26 @@ const weighin: Weighin = {
   bodyFatPercentage: 20,
 };
 
-const film: LifelogItem = { day: "2024-01-15", entry: filmEntry };
-const podcast: LifelogItem = { day: "2024-01-14", entry: podcastEntry };
-const activity: LifelogItem = { day: "2024-01-13", entry: activityEntry };
-const weight: LifelogItem = { day: "2024-01-12", entry: weighin };
+const film = {
+  day: "2024-01-15",
+  kind: "film",
+  entry: filmEntry,
+} satisfies LifelogItem;
+const podcast = {
+  day: "2024-01-14",
+  kind: "podcast",
+  entry: podcastEntry,
+} satisfies LifelogItem;
+const activity = {
+  day: "2024-01-13",
+  kind: "activity",
+  entry: activityEntry,
+} satisfies LifelogItem;
+const weight = {
+  day: "2024-01-12",
+  kind: "weighin",
+  entry: weighin,
+} satisfies LifelogItem;
 
 const everyKind = [film, podcast, activity, weight];
 
@@ -177,6 +193,7 @@ describe("LatestLogs", () => {
       logs([
         {
           day: "2024-07-11",
+          kind: "podcast",
           entry: { ...podcastEntry, listenDate: "2024-07-10T23:30:00.000Z" },
         },
       ]),

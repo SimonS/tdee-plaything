@@ -1,4 +1,4 @@
-import type { PostDate } from "@tdee/types/src/bdt";
+import type { LifelogItem, PostDate } from "@tdee/types/src/bdt";
 import lifelogOf, { byDay } from "./lifelog";
 
 const weighin = {
@@ -49,8 +49,8 @@ describe("lifelogOf", () => {
     );
 
     expect(lifelog).toEqual([
-      { day: "2022-03-09", entry: weighin },
-      { day: "2022-03-06", entry: earlier },
+      { day: "2022-03-09", kind: "weighin", entry: weighin },
+      { day: "2022-03-06", kind: "film", entry: earlier },
     ]);
   });
 
@@ -130,9 +130,9 @@ describe("lifelogOf", () => {
     );
 
     expect(lifelog).toEqual([
-      { day: "2022-07-10", entry: after },
-      { day: "2022-07-10", entry: summerNight },
-      { day: "2022-07-10", entry: before },
+      { day: "2022-07-10", kind: "podcast", entry: after },
+      { day: "2022-07-10", kind: "weighin", entry: summerNight },
+      { day: "2022-07-10", kind: "podcast", entry: before },
     ]);
   });
 
@@ -155,9 +155,9 @@ describe("lifelogOf", () => {
     );
 
     expect(lifelog).toEqual([
-      { day: "2022-07-10", entry: after },
-      { day: "2022-07-10", entry: summerNight },
-      { day: "2022-07-10", entry: before },
+      { day: "2022-07-10", kind: "podcast", entry: after },
+      { day: "2022-07-10", kind: "activity", entry: summerNight },
+      { day: "2022-07-10", kind: "podcast", entry: before },
     ]);
   });
 
@@ -188,43 +188,40 @@ describe("lifelogOf", () => {
     );
 
     expect(lifelog).toEqual([
-      { day: "2022-03-09", entry: timeless },
-      { day: "2022-03-09", entry: weighin },
+      { day: "2022-03-09", kind: "weighin", entry: timeless },
+      { day: "2022-03-09", kind: "weighin", entry: weighin },
     ]);
   });
 });
 
 describe("byDay", () => {
-  it("groups neighbouring entries of every type under their day, in the order given", () => {
-    const nextDay = { ...film, watchedDate: "2022-03-10" };
+  const filmOn = (day: string): LifelogItem => ({
+    day,
+    kind: "film",
+    entry: { ...film, watchedDate: day },
+  });
+  const items: LifelogItem[] = [
+    filmOn("2022-03-09"),
+    { day: "2022-03-09", kind: "podcast", entry: podcast },
+    { day: "2022-03-09", kind: "weighin", entry: weighin },
+    { day: "2022-03-09", kind: "activity", entry: activity },
+  ];
 
-    expect(
-      byDay([
-        { day: "2022-03-10", entry: nextDay },
-        { day: "2022-03-09", entry: film },
-        { day: "2022-03-09", entry: podcast },
-        { day: "2022-03-09", entry: weighin },
-        { day: "2022-03-09", entry: activity },
-      ]),
-    ).toEqual([
-      { day: "2022-03-10", entries: [nextDay] },
-      { day: "2022-03-09", entries: [film, podcast, weighin, activity] },
+  it("groups neighbouring items of every kind under their day, in the order given", () => {
+    expect(byDay([filmOn("2022-03-10"), ...items])).toEqual([
+      { day: "2022-03-10", entries: [filmOn("2022-03-10")] },
+      { day: "2022-03-09", entries: items },
     ]);
   });
 
   it("repeats a day that a page break splits, on both pages", () => {
-    const items = [
-      { day: "2022-03-09", entry: film },
-      { day: "2022-03-09", entry: podcast },
-    ];
-
     expect([byDay(items.slice(0, 1)), byDay(items.slice(1))]).toEqual([
-      [{ day: "2022-03-09", entries: [film] }],
-      [{ day: "2022-03-09", entries: [podcast] }],
+      [{ day: "2022-03-09", entries: items.slice(0, 1) }],
+      [{ day: "2022-03-09", entries: items.slice(1) }],
     ]);
   });
 
-  it("gives no days for no entries", () => {
+  it("gives no days for no items", () => {
     expect(byDay([])).toEqual([]);
   });
 });

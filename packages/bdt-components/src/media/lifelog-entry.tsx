@@ -1,11 +1,5 @@
 import type { JSX } from "react";
-import type { LifelogEntry } from "@tdee/types/src/bdt";
-import {
-  isActivity,
-  isFilm,
-  isPodcast,
-  isWeighin,
-} from "@tdee/data-wranglers/src/entry-kinds";
+import type { LifelogItem } from "@tdee/types/src/bdt";
 import { summariseFilm } from "@tdee/data-wranglers/src/summaries";
 import { FilmEntry } from "./film-entry";
 import { LoggedActivity } from "./logged-activity";
@@ -13,13 +7,18 @@ import { PodcastEntry } from "./podcast-entry";
 import { WeighinEntry } from "./weighin-entry";
 
 interface LifeLogProps {
-  entry: LifelogEntry;
+  item: LifelogItem;
 }
 
-export const LifeLogEntry = ({ entry }: LifeLogProps): JSX.Element => {
-  if (isFilm(entry)) return <FilmEntry film={summariseFilm(entry)} underDay />;
-  if (isPodcast(entry)) return <PodcastEntry podcast={entry} underDay />;
-  if (isWeighin(entry)) return <WeighinEntry weighin={entry} />;
-  if (isActivity(entry)) return <LoggedActivity activity={entry} />;
-  throw new Error(`Unrecognised lifelog entry type`);
+export const LifeLogEntry = ({ item }: LifeLogProps): JSX.Element => {
+  switch (item.kind) {
+    case "film":
+      return <FilmEntry film={summariseFilm(item.entry)} underDay />;
+    case "podcast":
+      return <PodcastEntry podcast={item.entry} underDay />;
+    case "weighin":
+      return <WeighinEntry weighin={item.entry} />;
+    case "activity":
+      return <LoggedActivity activity={item.entry} />;
+  }
 };

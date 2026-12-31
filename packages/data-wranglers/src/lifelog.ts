@@ -2,7 +2,6 @@ import type {
   Activity,
   Day,
   Film,
-  LifelogEntry,
   LifelogItem,
   Podcast,
   Weighin,
@@ -25,9 +24,27 @@ const withoutZone = (time: string): string =>
 
 const endOf = (day: string): string => `${day}T24:00:00`;
 
-const withClockTime =
-  <T extends LifelogEntry>(clockTimeOf: (entry: WithPostOrder<T>) => string) =>
-  (entry: WithPostOrder<T>) => ({ entry, clockTime: clockTimeOf(entry) });
+type Kind = LifelogItem["kind"];
+
+type EntryOf<K extends Kind> = Extract<LifelogItem, { kind: K }>["entry"];
+
+const logged =
+  <K extends Kind>(
+    kind: K,
+    clockTimeOf: (entry: WithPostOrder<EntryOf<K>>) => string,
+  ) =>
+  (entry: WithPostOrder<EntryOf<K>>) => {
+    const clockTime = clockTimeOf(entry);
+    return {
+      clockTime,
+      posted: entry,
+      item: {
+        day: clockTime.slice(0, "yyyy-mm-dd".length),
+        kind,
+        entry: withoutPostOrder<EntryOf<K>>(entry),
+      },
+    };
+  };
 
 const lifelogOf = (
   weighins: WithPostOrder<Weighin>[],
@@ -37,27 +54,26 @@ const lifelogOf = (
 ): LifelogItem[] =>
   [
     ...weighins.map(
-      withClockTime<Weighin>((entry) => entry.weighinTime || entry.date),
+      logged("weighin", ({ weighinTime, date }) => weighinTime || date),
     ),
-    ...films.map(withClockTime<Film>((entry) => endOf(entry.watchedDate))),
+    ...films.map(logged("film", ({ watchedDate }) => endOf(watchedDate))),
     ...podcasts.map(
-      withClockTime<Podcast>((entry) => inLondon(entry.listenDate)),
+      logged("podcast", ({ listenDate }) => inLondon(listenDate)),
     ),
     ...activities.map(
-      withClockTime<Activity>((entry) => withoutZone(entry.startDateLocalIso)),
+      logged("activity", ({ startDateLocalIso }) =>
+        withoutZone(startDateLocalIso),
+      ),
     ),
   ]
     .sort(
       (a, b) =>
         b.clockTime.localeCompare(a.clockTime) ||
-        newestPostFirst(a.entry, b.entry),
+        newestPostFirst(a.posted, b.posted),
     )
-    .map(({ entry, clockTime }) => ({
-      day: clockTime.slice(0, 10),
-      entry: withoutPostOrder<LifelogEntry>(entry),
-    }));
+    .map(({ item }) => item);
 
-export const byDay = (items: LifelogItem[]): Day<LifelogEntry>[] =>
-  daysOf(groupBy(items, "day"), ({ entry }) => entry);
+export const byDay = (items: LifelogItem[]): Day<LifelogItem>[] =>
+  daysOf(groupBy(items, "day"), (item) => item);
 
 export default lifelogOf;
