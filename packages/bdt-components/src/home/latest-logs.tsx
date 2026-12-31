@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import type { LifelogItem, Weighin } from "@tdee/types/src/bdt";
-import { isActivity, isWeighin } from "@tdee/data-wranglers/src/entry-kinds";
 import { row } from "./latest-logs.module.css";
 import { LogTile } from "./log-tile";
 
@@ -16,7 +15,7 @@ export const LatestLogs = ({
   const [lead, ...rest] = latest;
   if (!lead) return null;
 
-  const isWide = isWeighin(lead.entry) ? isActivity : isWeighin;
+  const wideKind = lead.kind === "weighin" ? "activity" : "weighin";
   return (
     <div>
       <LogTile item={lead} weighins={weighins} place="lead" />
@@ -26,7 +25,7 @@ export const LatestLogs = ({
             key={i}
             item={item}
             weighins={weighins}
-            place={isWide(item.entry) ? "wideOnPhone" : "halfOnPhone"}
+            place={item.kind === wideKind ? "wideOnPhone" : "halfOnPhone"}
           />
         ))}
       </div>

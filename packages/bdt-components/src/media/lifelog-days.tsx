@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { Day, LifelogEntry } from "@tdee/types/src/bdt";
+import type { Day, LifelogItem } from "@tdee/types/src/bdt";
 import { formatDate } from "../dates/format-date";
 import { credits } from "../typography/credits.module.css";
 import { display } from "../typography/display.module.css";
@@ -8,7 +8,7 @@ import { LifeLogEntry } from "./lifelog-entry";
 import { day as daySection, dayName } from "./lifelog-days.module.css";
 
 interface LifelogDaysProps {
-  days: Day<LifelogEntry>[];
+  days: Day<LifelogItem>[];
 }
 
 const DayDate = ({ day }: { day: string }): JSX.Element => {
@@ -35,8 +35,8 @@ export const LifelogDays = ({ days }: LifelogDaysProps): JSX.Element => (
         <h2 id={`day-${day}`} className={ruledHeading}>
           <DayDate day={day} />
         </h2>
-        {entries.map((entry, i) => (
-          <LifeLogEntry key={i} entry={entry} />
+        {entries.map((item, i) => (
+          <LifeLogEntry key={i} item={item} />
         ))}
       </section>
     ))}

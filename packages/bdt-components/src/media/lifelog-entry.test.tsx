@@ -1,6 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { LifeLogEntry } from "./lifelog-entry";
-import type { Activity, Film, Podcast, Weighin } from "@tdee/types/src/bdt";
+import type {
+  Activity,
+  Film,
+  LifelogItem,
+  Podcast,
+  Weighin,
+} from "@tdee/types/src/bdt";
 import { colours } from "../tokens/tokens";
 import "../tokens/tokens.css";
 
@@ -40,19 +46,25 @@ const activity: Activity = {
   movingTimeSeconds: 3911,
 };
 
+const day = "2024-01-15";
+const loggedFilm: LifelogItem = { day, kind: "film", entry: film };
+const loggedPodcast: LifelogItem = { day, kind: "podcast", entry: podcast };
+const loggedWeighin: LifelogItem = { day, kind: "weighin", entry: weighin };
+const loggedActivity: LifelogItem = { day, kind: "activity", entry: activity };
+
 const square = () =>
   screen.getByRole("paragraph").querySelector("[aria-hidden=true]");
 
 describe("LifeLogEntry", () => {
   it("credits a film as watched, with the films square and no date", () => {
-    render(<LifeLogEntry entry={film} />);
+    render(<LifeLogEntry item={loggedFilm} />);
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(/^Watched$/);
     expect(square()).toHaveStyle({ backgroundColor: colours.spotFilms });
   });
 
   it("links to a film's review when it has one", () => {
-    render(<LifeLogEntry entry={film} />);
+    render(<LifeLogEntry item={loggedFilm} />);
 
     expect(
       screen.getByRole("link", { name: "I wrote some thoughts on Letterboxd" }),
@@ -60,7 +72,7 @@ describe("LifeLogEntry", () => {
   });
 
   it("credits a podcast as listened to, with the podcasts square and no date", () => {
-    render(<LifeLogEntry entry={podcast} />);
+    render(<LifeLogEntry item={loggedPodcast} />);
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Listened · Test Podcast$/,
@@ -69,7 +81,11 @@ describe("LifeLogEntry", () => {
   });
 
   it("credits a podcast without an episode URL as listened to", () => {
-    render(<LifeLogEntry entry={{ ...podcast, episodeURL: null }} />);
+    render(
+      <LifeLogEntry
+        item={{ day, kind: "podcast", entry: { ...podcast, episodeURL: null } }}
+      />,
+    );
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Listened · Test Podcast$/,
@@ -77,7 +93,7 @@ describe("LifeLogEntry", () => {
   });
 
   it("credits a weigh-in as weighed, with the weigh-ins square and no date", () => {
-    render(<LifeLogEntry entry={weighin} />);
+    render(<LifeLogEntry item={loggedWeighin} />);
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       /^Weighed · 20% body fat$/,
@@ -86,12 +102,12 @@ describe("LifeLogEntry", () => {
   });
 
   it.each([
-    ["Test Film 2024", film],
-    ["Test Episode", podcast],
-    ["Weighed in at 80 kg", weighin],
-    ["Lunch Walk, 3.11 mi", activity],
-  ])("titles %s one level below its day's heading", (title, entry) => {
-    render(<LifeLogEntry entry={entry} />);
+    ["Test Film 2024", loggedFilm],
+    ["Test Episode", loggedPodcast],
+    ["Weighed in at 80 kg", loggedWeighin],
+    ["Lunch Walk, 3.11 mi", loggedActivity],
+  ])("titles %s one level below its day's heading", (title, item) => {
+    render(<LifeLogEntry item={item} />);
 
     expect(
       screen.getByRole("heading", { level: 3, name: title }),
@@ -99,7 +115,7 @@ describe("LifeLogEntry", () => {
   });
 
   it("shows a weigh-in's weight on a decorative tile in the weigh-ins spot", () => {
-    render(<LifeLogEntry entry={weighin} />);
+    render(<LifeLogEntry item={loggedWeighin} />);
     const tile = screen.getByText("80").parentElement;
 
     expect(tile).toHaveTextContent(/^80KG$/);
@@ -112,7 +128,7 @@ describe("LifeLogEntry", () => {
   });
 
   it("credits an activity with its type and time, with the activities square and no date", () => {
-    render(<LifeLogEntry entry={activity} />);
+    render(<LifeLogEntry item={loggedActivity} />);
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(/^Walk · 1h 5m$/);
     expect(square()).toHaveStyle({ backgroundColor: colours.spotActivities });
@@ -121,11 +137,15 @@ describe("LifeLogEntry", () => {
   it("leaves out a distance and time an activity doesn't have", () => {
     render(
       <LifeLogEntry
-        entry={{
-          ...activity,
-          activityType: "WeightTraining",
-          distanceMeters: 0,
-          movingTimeSeconds: undefined,
+        item={{
+          day,
+          kind: "activity",
+          entry: {
+            ...activity,
+            activityType: "WeightTraining",
+            distanceMeters: 0,
+            movingTimeSeconds: undefined,
+          },
         }}
       />,
     );
@@ -137,7 +157,7 @@ describe("LifeLogEntry", () => {
   });
 
   it("links an activity to Strava", () => {
-    render(<LifeLogEntry entry={activity} />);
+    render(<LifeLogEntry item={loggedActivity} />);
 
     expect(
       screen.getByRole("link", { name: "View on Strava" }),
@@ -151,7 +171,13 @@ describe("LifeLogEntry", () => {
     "shows an activity's %s on a decorative 112px square",
     (_, mapSummaryPolyline) => {
       const { container } = render(
-        <LifeLogEntry entry={{ ...activity, mapSummaryPolyline }} />,
+        <LifeLogEntry
+          item={{
+            day,
+            kind: "activity",
+            entry: { ...activity, mapSummaryPolyline },
+          }}
+        />,
       );
       const sketch = container.querySelector("svg")!;
 
@@ -163,11 +189,4 @@ describe("LifeLogEntry", () => {
       });
     },
   );
-
-  it("throws error for unrecognised entry type", () => {
-    const invalidEntry = { unknown: "field" } as any;
-    expect(() => render(<LifeLogEntry entry={invalidEntry} />)).toThrow(
-      "Unrecognised lifelog entry type",
-    );
-  });
 });

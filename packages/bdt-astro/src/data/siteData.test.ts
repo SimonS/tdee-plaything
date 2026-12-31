@@ -47,12 +47,12 @@ const weighin = {
 
 const film = {
   watchedDate: "2022-03-06",
-  filmTitle: "Hello, My Name Is Doris",
+  filmTitle: "A film",
   year: 2015,
   rating: 4,
-  reviewLink: "https://letterboxd.com/simonscarfe/film/hello-my-name-is-doris/",
+  reviewLink: "https://example.com/review",
   content: "",
-  meta: { image: "doris.jpg", runtime: 95, original_language: "en" },
+  meta: { image: "poster.jpg", runtime: 95, original_language: "en" },
 };
 
 const podcast = {
@@ -128,10 +128,14 @@ test("builds the lifelog from the weigh-ins, films, podcasts and activities, wit
   const { lifelog } = await siteData();
 
   expect(lifelog).toEqual([
-    { day: "2022-03-09", entry: activity },
-    { day: "2022-03-09", entry: weighin },
-    { day: "2022-03-08", entry: { ...podcast, feedImage: "" } },
-    { day: "2022-03-06", entry: film },
+    { day: "2022-03-09", kind: "activity", entry: activity },
+    { day: "2022-03-09", kind: "weighin", entry: weighin },
+    {
+      day: "2022-03-08",
+      kind: "podcast",
+      entry: { ...podcast, feedImage: "" },
+    },
+    { day: "2022-03-06", kind: "film", entry: film },
   ]);
   expect(queries.map(datasetOf).sort()).toEqual(
     ["exercises", "films", "pages", "podcasts", "posts", "weighins"].sort(),

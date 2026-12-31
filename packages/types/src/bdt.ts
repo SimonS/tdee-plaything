@@ -83,9 +83,13 @@ export interface Weighin {
   bodyFatPercentage: number;
 }
 
-export type LifelogEntry = Weighin | Film | Podcast | Activity;
+type Logged<K extends string, T> = { day: IsoDate; kind: K; entry: T };
 
-export type LifelogItem = { day: IsoDate; entry: LifelogEntry };
+export type LifelogItem =
+  | Logged<"film", Film>
+  | Logged<"podcast", Podcast>
+  | Logged<"activity", Activity>
+  | Logged<"weighin", Weighin>;
 
 export type CalculatedWeighin = Weighin & { rollingAverage: number };
 
