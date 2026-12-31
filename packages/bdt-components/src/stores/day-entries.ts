@@ -11,6 +11,9 @@ type NothingLogged = { chosen?: undefined; status: "loaded"; entries: [] };
 
 export type DayEntries<T> = ChosenEntries<T> | NothingLogged;
 
+export const dayFileUrl = (kind: "films" | "podcasts", day: IsoDate): string =>
+  `/${kind}/day/${day}.json`;
+
 async function fetchEntries<T>(url: string): Promise<T[]> {
   const response = await fetch(url);
   // Stryker disable next-line StringLiteral: response or error text

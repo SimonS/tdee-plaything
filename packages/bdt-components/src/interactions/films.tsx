@@ -1,10 +1,9 @@
 import type { JSX } from "react";
-import type { FilmSummary, IsoDate } from "@tdee/types/src/bdt";
+import type { FilmSummary } from "@tdee/types/src/bdt";
 import { FilmEntry } from "../media/film-entry";
+import { dayFileUrl } from "../stores/day-entries";
 import type { Step } from "../visualisations/heatmap-year";
 import { DayBrowser, type DayBrowserData } from "./day-browser";
-
-export const urlFor = (day: IsoDate): string => `/films/day/${day}.json`;
 
 export const daySteps: Step[] = [
   { from: 0, desktop: 3, phone: 2 },
@@ -24,7 +23,7 @@ export const weekSteps: Step[] = [
 const FilmsByDay = (props: DayBrowserData<FilmSummary>): JSX.Element => (
   <DayBrowser
     {...props}
-    urlFor={urlFor}
+    urlFor={(day) => dayFileUrl("films", day)}
     display={{
       empty: "No films watched",
       failed: "Couldn't load these films. Try again.",
