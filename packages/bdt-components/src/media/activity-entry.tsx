@@ -1,7 +1,7 @@
 import { Fragment, type JSX } from "react";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
-import type { Activity } from "@tdee/types/src/bdt";
+import type { Activity, IsoDate } from "@tdee/types/src/bdt";
 import { credits } from "../typography/credits.module.css";
 import { display } from "../typography/display.module.css";
 import {
@@ -16,10 +16,17 @@ interface ActivityProps {
   activity: Activity;
 }
 
-const ActivityCredits = ({ activity }: ActivityProps): JSX.Element => (
+interface DatedActivityProps extends ActivityProps {
+  day: IsoDate;
+}
+
+const ActivityCredits = ({
+  day,
+  activity,
+}: DatedActivityProps): JSX.Element => (
   <Credits
     spot="activities"
-    items={[activityTypeName(activity), dateCredit(activity.startDateLocalIso)]}
+    items={[activityTypeName(activity), dateCredit(day)]}
   />
 );
 
@@ -30,7 +37,10 @@ export const StravaLink = ({ activity }: ActivityProps): JSX.Element | null =>
     </a>
   ) : null;
 
-export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
+export const ActivityHero = ({
+  day,
+  activity,
+}: DatedActivityProps): JSX.Element => {
   const { distance, time, pace } = activityFigures(activity);
   const figures = [distance, time, pace].filter(
     (figure) => figure !== undefined,
@@ -49,7 +59,7 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
         className={`h-entry ${styles.heroText}`}
       >
         <div className={styles.text}>
-          <ActivityCredits activity={activity} />
+          <ActivityCredits day={day} activity={activity} />
           <h2
             // Stryker disable next-line StringLiteral: visual only
             className={`${display} ${styles.heroTitle}`}
@@ -81,7 +91,10 @@ export const ActivityHero = ({ activity }: ActivityProps): JSX.Element => {
   );
 };
 
-export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
+export const ActivityEntry = ({
+  day,
+  activity,
+}: DatedActivityProps): JSX.Element => {
   const summary = activitySummary(activity);
   return (
     <article className={styles.entry}>
@@ -90,7 +103,7 @@ export const ActivityEntry = ({ activity }: ActivityProps): JSX.Element => {
         // Stryker disable next-line StringLiteral: visual only
         className={`h-entry ${styles.text}`}
       >
-        <ActivityCredits activity={activity} />
+        <ActivityCredits day={day} activity={activity} />
         <h2
           // Stryker disable next-line StringLiteral: visual only
           className={`${display} ${styles.title}`}

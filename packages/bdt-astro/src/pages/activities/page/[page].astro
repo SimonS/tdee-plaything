@@ -6,7 +6,7 @@ import siteData from "../../../data/siteData";
 
 export async function getStaticPaths({ paginate }) {
   const { activities } = await siteData();
-  return paginate([...activities].reverse(), { pageSize: PAGE_SIZE });
+  return paginate(activities, { pageSize: PAGE_SIZE });
 }
 
 const { page } = Astro.props;

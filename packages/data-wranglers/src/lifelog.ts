@@ -2,7 +2,9 @@ import type {
   Activity,
   Day,
   Film,
+  IsoDate,
   LifelogItem,
+  LifelogItemOf,
   Podcast,
   Weighin,
   WithPostOrder,
@@ -26,7 +28,7 @@ const endOf = (day: string): string => `${day}T24:00:00`;
 
 type Kind = LifelogItem["kind"];
 
-type EntryOf<K extends Kind> = Extract<LifelogItem, { kind: K }>["entry"];
+type EntryOf<K extends Kind> = LifelogItemOf<K>["entry"];
 
 const logged =
   <K extends Kind>(
@@ -73,7 +75,13 @@ const lifelogOf = (
     )
     .map(({ item }) => item);
 
-export const byDay = (items: LifelogItem[]): Day<LifelogItem>[] =>
+export const ofKind = <K extends Kind>(
+  lifelog: LifelogItem[],
+  kind: K,
+): LifelogItemOf<K>[] =>
+  lifelog.filter((item): item is LifelogItemOf<K> => item.kind === kind);
+
+export const byDay = <T extends { day: IsoDate }>(items: T[]): Day<T>[] =>
   groupInOrder(items, ({ day }) => day).map(({ key, items: entries }) => ({
     day: key,
     entries,

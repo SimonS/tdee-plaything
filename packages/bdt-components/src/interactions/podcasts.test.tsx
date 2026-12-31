@@ -15,14 +15,14 @@ beforeEach(() => {
 });
 
 const aggregated = [
-  { day: "2024-05-01", value: 1 },
-  { day: "2025-03-10", value: 23 },
-  { day: "2025-03-12", value: 4 },
   { day: "2026-01-02", value: 6 },
+  { day: "2025-03-12", value: 4 },
+  { day: "2025-03-10", value: 23 },
+  { day: "2024-05-01", value: 1 },
 ];
 
 const listen = (podcastTitle: string): PodcastSummary => ({
-  listenDate: "2026-01-02",
+  day: "2026-01-02",
   podcastTitle,
   episodeURL: "",
   feedTitle: "Podcast",
@@ -171,8 +171,8 @@ it.each(activations)(
     );
 
     expect(fetchMock.mock.calls).toEqual([
-      ["/podcasts/day/2025-03-10.json"],
       ["/podcasts/day/2025-03-12.json"],
+      ["/podcasts/day/2025-03-10.json"],
     ]);
     expect(await screen.findAllByText("Podcast #1")).toHaveLength(2);
     expect(

@@ -1,12 +1,5 @@
-import type {
-  Day,
-  Film,
-  FilmSummary,
-  WithPostOrder,
-} from "@tdee/types/src/bdt";
+import type { Film, WithPostOrder } from "@tdee/types/src/bdt";
 import getFilms from "./getFilms";
-import { daysOf, groupBy } from "@tdee/data-wranglers/src/collections";
-import { summariseFilm } from "@tdee/data-wranglers/src/summaries";
 
 interface GraphQLMeta {
   hasNextPage: boolean;
@@ -34,11 +27,5 @@ const getAllFilms = async () => {
 
   return allFilms;
 };
-
-const byWatchedDate = (a: Film, b: Film) =>
-  a.watchedDate < b.watchedDate ? -1 : 1;
-
-export const filmDays = (films: Film[]): Day<FilmSummary>[] =>
-  daysOf(groupBy([...films].sort(byWatchedDate), "watchedDate"), summariseFilm);
 
 export default getAllFilms;

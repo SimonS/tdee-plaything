@@ -22,19 +22,14 @@ export interface Podcast {
   feedImageSrcSet?: string;
 }
 
-export type PodcastSummary = Pick<
+export type PodcastSummary = { day: IsoDate } & Pick<
   Podcast,
-  | "listenDate"
-  | "podcastTitle"
-  | "episodeURL"
-  | "feedTitle"
-  | "feedImage"
-  | "feedImageSrcSet"
+  "podcastTitle" | "episodeURL" | "feedTitle" | "feedImage" | "feedImageSrcSet"
 >;
 
-export type FilmSummary = Pick<
+export type FilmSummary = { day: IsoDate } & Pick<
   Film,
-  "watchedDate" | "filmTitle" | "year" | "rating" | "reviewLink"
+  "filmTitle" | "year" | "rating" | "reviewLink"
 > & { hasReview: boolean; meta: Pick<Film["meta"], "image"> };
 
 export type IsoDate = string;
@@ -90,6 +85,11 @@ export type LifelogItem =
   | Logged<"podcast", Podcast>
   | Logged<"activity", Activity>
   | Logged<"weighin", Weighin>;
+
+export type LifelogItemOf<K extends LifelogItem["kind"]> = Extract<
+  LifelogItem,
+  { kind: K }
+>;
 
 export type CalculatedWeighin = Weighin & { rollingAverage: number };
 

@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 const film = (filmTitle: string): FilmSummary => ({
-  watchedDate: "2026-01-02",
+  day: "2026-01-02",
   hasReview: true,
   filmTitle,
   year: 2021,
@@ -30,10 +30,10 @@ const latest = {
 };
 
 const aggregated = [
-  { day: "2023-05-01", value: 1 },
-  { day: "2025-03-10", value: 1 },
-  { day: "2025-03-12", value: 2 },
   { day: "2026-01-02", value: 3 },
+  { day: "2025-03-12", value: 2 },
+  { day: "2025-03-10", value: 1 },
+  { day: "2023-05-01", value: 1 },
 ];
 
 const filmsByDay = (
@@ -259,8 +259,8 @@ it.each([
   );
 
   expect(fetchMock.mock.calls).toEqual([
-    ["/films/day/2025-03-10.json"],
     ["/films/day/2025-03-12.json"],
+    ["/films/day/2025-03-10.json"],
   ]);
   expect(await screen.findAllByText("Film #1")).toHaveLength(2);
   expect(

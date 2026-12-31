@@ -5,12 +5,13 @@ import PodcastsByDay from "@components/interactions/podcasts.tsx";
 import { prose } from "@components/typography/prose.module.css";
 
 import { countsOf } from "@data-wranglers/collections.ts";
-import { podcastDays } from "@podcast-fetcher/getAllPodcasts.ts";
+import { byDay } from "@data-wranglers/lifelog.ts";
+import { summarisePodcast } from "@data-wranglers/summaries.ts";
 import siteData from "../data/siteData";
 
 const title = "Podcasts";
 const { podcasts } = await siteData();
-const days = podcastDays(podcasts);
+const days = byDay(podcasts.map(summarisePodcast));
 ---
 
 <BaseLayout title={title}>
@@ -26,7 +27,7 @@ const days = podcastDays(podcasts);
     </div>
     <PodcastsByDay
       client:load
-      latest={days.at(-1)}
+      latest={days[0]}
       aggregated={countsOf(days)}
       currentYear={new Date().getFullYear()}
     />

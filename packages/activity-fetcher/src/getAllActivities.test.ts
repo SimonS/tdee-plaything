@@ -55,23 +55,6 @@ test("aggregates activities across multiple pages", async () => {
   expect(activities).toHaveLength(2);
 });
 
-test("sorts activities by date ascending (oldest first)", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(
-      200,
-      makeResponse([
-        makeActivity("2024-03-16T07:30:00", "Newer"),
-        makeActivity("2024-03-15T07:30:00", "Older"),
-      ]),
-    );
-
-  const activities = await getAllActivities();
-
-  expect(activities[0]?.title).toBe("Older");
-  expect(activities[1]?.title).toBe("Newer");
-});
-
 test("passes the endCursor from page 1 as the after cursor on page 2", async () => {
   let capturedAfter = "";
 

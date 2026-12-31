@@ -1,10 +1,10 @@
 import type { JSX } from "react";
-import type { Activity } from "@tdee/types/src/bdt";
+import type { LifelogItemOf } from "@tdee/types/src/bdt";
 import { ActivityEntry, ActivityHero } from "./activity-entry";
 import { list } from "./activity-entry.module.css";
 
 interface ActivitiesProps {
-  activities: Activity[];
+  activities: LifelogItemOf<"activity">[];
   withHero?: boolean;
 }
 
@@ -17,10 +17,14 @@ export const Activities = ({
   const listed = hero ? earlier : activities;
   return (
     <>
-      {hero && <ActivityHero activity={hero} />}
+      {hero && <ActivityHero day={hero.day} activity={hero.entry} />}
       <div className={list}>
-        {listed.map((activity) => (
-          <ActivityEntry key={activity.startDateLocalIso} activity={activity} />
+        {listed.map(({ day, entry }) => (
+          <ActivityEntry
+            key={entry.startDateLocalIso}
+            day={day}
+            activity={entry}
+          />
         ))}
       </div>
     </>

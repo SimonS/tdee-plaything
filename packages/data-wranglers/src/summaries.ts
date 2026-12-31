@@ -1,19 +1,14 @@
 import type {
-  Film,
   FilmSummary,
-  Podcast,
+  LifelogItemOf,
   PodcastSummary,
 } from "@tdee/types/src/bdt";
 
 export const summarisePodcast = ({
-  listenDate,
-  podcastTitle,
-  episodeURL,
-  feedTitle,
-  feedImage,
-  feedImageSrcSet,
-}: Podcast): PodcastSummary => ({
-  listenDate,
+  day,
+  entry: { podcastTitle, episodeURL, feedTitle, feedImage, feedImageSrcSet },
+}: LifelogItemOf<"podcast">): PodcastSummary => ({
+  day,
   podcastTitle,
   episodeURL,
   feedTitle,
@@ -22,15 +17,10 @@ export const summarisePodcast = ({
 });
 
 export const summariseFilm = ({
-  watchedDate,
-  filmTitle,
-  year,
-  rating,
-  reviewLink,
-  content,
-  meta,
-}: Film): FilmSummary => ({
-  watchedDate,
+  day,
+  entry: { filmTitle, year, rating, reviewLink, content, meta },
+}: LifelogItemOf<"film">): FilmSummary => ({
+  day,
   filmTitle,
   year,
   rating,

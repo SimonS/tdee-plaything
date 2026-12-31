@@ -13,12 +13,6 @@ const getAllActivities = async (): Promise<WithPostOrder<Activity>[]> => {
     next = meta.endCursor;
   }
 
-  allActivities.sort(
-    (a, b) =>
-      new Date(a.startDateLocalIso).getTime() -
-      new Date(b.startDateLocalIso).getTime(),
-  );
-
   return allActivities;
 };
 

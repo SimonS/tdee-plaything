@@ -12,6 +12,10 @@ import {
   test,
   vi,
 } from "vitest";
+import { countsOf } from "@data-wranglers/collections.ts";
+import { byDay } from "@data-wranglers/lifelog.ts";
+import { summariseFilm, summarisePodcast } from "@data-wranglers/summaries.ts";
+import { dayFilePaths } from "../day-files";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
@@ -94,10 +98,10 @@ const nodesByDataset: Record<string, object[]> = {
 
 const datasetOf = (query: string) => query.match(/{\s*(\w+)\s*\(/)?.[1] ?? "";
 
-const pageOf = (dataset: string) => ({
+const pageOf = (dataset: string, nodes = nodesByDataset[dataset]) => ({
   data: {
     [dataset]: {
-      nodes: nodesByDataset[dataset],
+      nodes,
       pageInfo: {
         endCursor: "end",
         startCursor: "start",
@@ -108,7 +112,7 @@ const pageOf = (dataset: string) => ({
   },
 });
 
-const serveSite = () => {
+const serveSite = (logged: Record<string, object[]> = {}) => {
   const queries: string[] = [];
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
@@ -116,7 +120,8 @@ const serveSite = () => {
     .reply(200, async function (request: Request) {
       const { query } = (await request.json()) as { query: string };
       queries.push(query);
-      return pageOf(datasetOf(query));
+      const dataset = datasetOf(query);
+      return pageOf(dataset, logged[dataset]);
     });
   return queries;
 };
@@ -150,7 +155,11 @@ test("gives podcasts, and their entries in the lifelog, no artwork when it can't
   const { podcasts, artworkFiles, lifelog } = await siteData();
 
   expect(podcasts).toEqual([
-    expect.objectContaining({ podcastTitle: "An episode", feedImage: "" }),
+    {
+      day: "2022-03-08",
+      kind: "podcast",
+      entry: { ...podcast, feedImage: "" },
+    },
   ]);
   expect(artworkFiles).toEqual([]);
   expect(JSON.stringify(lifelog)).not.toContain("covers.example.com");
@@ -178,10 +187,184 @@ test("gives podcasts, and their entries in the lifelog, copies of artwork it can
     feedImage: `/artwork/${artworkFiles[1]}`,
     feedImageSrcSet: expect.stringContaining(`/artwork/${artworkFiles[2]}`),
   };
-  expect(podcasts).toEqual([expect.objectContaining(artwork)]);
+  expect(podcasts.map(({ entry }) => entry)).toEqual([
+    expect.objectContaining(artwork),
+  ]);
   expect(lifelog.map(({ entry }) => entry)).toContainEqual(
     expect.objectContaining(artwork),
   );
+});
+
+const postedAt = (hour: number) => ({
+  date: `2022-07-20T${hour}:00:00`,
+  databaseId: hour,
+});
+
+test("gives the films, podcasts and activities newest first, each with its day, whatever order they arrive in", async () => {
+  const filmOn = (watchedDate: string, filmTitle: string) => ({
+    ...film,
+    watchedDate,
+    filmTitle,
+  });
+  const heardAt = (listenDate: string) => ({
+    ...podcast,
+    listenDate,
+    feedImage: "",
+  });
+  const startedAt = (startDateLocalIso: string) => ({
+    ...activity,
+    startDateLocalIso,
+  });
+  serveSite({
+    films: [
+      { ...filmOn("2022-07-10", "Logged first"), ...postedAt(10) },
+      { ...filmOn("2022-07-11", "The next day"), ...postedAt(12) },
+      { ...filmOn("2022-07-10", "Logged second"), ...postedAt(11) },
+    ],
+    podcasts: [
+      { ...heardAt("2022-07-10T08:00:00.000Z"), ...postedAt(10) },
+      { ...heardAt("2022-07-11T08:00:00.000Z"), ...postedAt(11) },
+      { ...heardAt("2022-07-10T09:00:00.000Z"), ...postedAt(12) },
+    ],
+    exercises: [
+      { ...startedAt("2022-07-10T23:30:00Z"), ...postedAt(10) },
+      { ...startedAt("2022-07-11T07:00:00Z"), ...postedAt(11) },
+      { ...startedAt("2022-07-10T07:00:00Z"), ...postedAt(12) },
+    ],
+  });
+  const siteData = await loadSiteData();
+
+  const { films, podcasts, activities } = await siteData();
+
+  expect(films).toEqual([
+    {
+      day: "2022-07-11",
+      kind: "film",
+      entry: filmOn("2022-07-11", "The next day"),
+    },
+    {
+      day: "2022-07-10",
+      kind: "film",
+      entry: filmOn("2022-07-10", "Logged second"),
+    },
+    {
+      day: "2022-07-10",
+      kind: "film",
+      entry: filmOn("2022-07-10", "Logged first"),
+    },
+  ]);
+  expect(podcasts).toEqual([
+    {
+      day: "2022-07-11",
+      kind: "podcast",
+      entry: heardAt("2022-07-11T08:00:00.000Z"),
+    },
+    {
+      day: "2022-07-10",
+      kind: "podcast",
+      entry: heardAt("2022-07-10T09:00:00.000Z"),
+    },
+    {
+      day: "2022-07-10",
+      kind: "podcast",
+      entry: heardAt("2022-07-10T08:00:00.000Z"),
+    },
+  ]);
+  expect(activities).toEqual([
+    {
+      day: "2022-07-11",
+      kind: "activity",
+      entry: startedAt("2022-07-11T07:00:00Z"),
+    },
+    {
+      day: "2022-07-10",
+      kind: "activity",
+      entry: startedAt("2022-07-10T23:30:00Z"),
+    },
+    {
+      day: "2022-07-10",
+      kind: "activity",
+      entry: startedAt("2022-07-10T07:00:00Z"),
+    },
+  ]);
+});
+
+test("puts a listen either side of a summer midnight in London on its own day, in the list, the day files, the heatmap and the lifelog", async () => {
+  const heardAt = (listenDate: string, podcastTitle: string) => ({
+    ...podcast,
+    listenDate,
+    podcastTitle,
+    feedImage: "",
+  });
+  serveSite({
+    podcasts: [
+      { ...heardAt("2022-07-10T22:59:59.000Z", "Before"), ...postedAt(10) },
+      { ...heardAt("2022-07-10T23:00:00.000Z", "After"), ...postedAt(11) },
+    ],
+  });
+  const siteData = await loadSiteData();
+
+  const { podcasts, lifelog } = await siteData();
+
+  const shown = (day: string, podcastTitle: string) => ({
+    day,
+    podcastTitle,
+    episodeURL: "https://example.com/episode",
+    feedTitle: "A feed",
+    feedImage: "",
+  });
+  const listed = podcasts.map(summarisePodcast);
+  expect(listed).toEqual([
+    shown("2022-07-11", "After"),
+    shown("2022-07-10", "Before"),
+  ]);
+  const days = byDay(listed);
+  expect(dayFilePaths(days)).toEqual([
+    {
+      params: { day: "2022-07-11" },
+      props: { entries: [shown("2022-07-11", "After")] },
+    },
+    {
+      params: { day: "2022-07-10" },
+      props: { entries: [shown("2022-07-10", "Before")] },
+    },
+  ]);
+  expect(countsOf(days)).toEqual([
+    { day: "2022-07-11", value: 1 },
+    { day: "2022-07-10", value: 1 },
+  ]);
+  expect(lifelog.filter(({ kind }) => kind === "podcast")).toEqual(podcasts);
+});
+
+test("gives a film's day, and whether it has a review, with only the fields an entry shows", async () => {
+  const reviewed = {
+    ...film,
+    filmTitle: "Reviewed",
+    content: "<p>Thoughts</p>",
+  };
+  serveSite({
+    films: [
+      { ...film, ...postedAt(10) },
+      { ...reviewed, ...postedAt(11) },
+    ],
+  });
+  const siteData = await loadSiteData();
+
+  const { films } = await siteData();
+
+  const shown = {
+    day: "2022-03-06",
+    filmTitle: "A film",
+    year: 2015,
+    rating: 4,
+    reviewLink: "https://example.com/review",
+    hasReview: false,
+    meta: { image: "poster.jpg" },
+  };
+  expect(films.map(summariseFilm)).toEqual([
+    { ...shown, filmTitle: "Reviewed", hasReview: true },
+    shown,
+  ]);
 });
 
 test("fetches every dataset at the same time", async () => {

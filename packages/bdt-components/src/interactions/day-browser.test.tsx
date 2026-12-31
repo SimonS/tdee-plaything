@@ -10,9 +10,9 @@ const fetchMock = stubFetch();
 const steps = [{ from: 0, desktop: 3, phone: 2 }];
 
 const aggregated = [
-  { day: "2025-03-10", value: 1 },
-  { day: "2025-03-12", value: 2 },
   { day: "2026-01-07", value: 1 },
+  { day: "2025-03-12", value: 2 },
+  { day: "2025-03-10", value: 1 },
 ];
 
 const latest = { day: "2026-01-07", entries: ["Latest"] };
