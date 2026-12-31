@@ -3,6 +3,8 @@ import type { PageInfo, WPPage } from "@tdee/types/src/bdt";
 import getData from "@tdee/graphql-fetcher/src/getData";
 import graphqlEndpoint from "@tdee/graphql-fetcher/src/endpoint";
 
+const whereClause = '{ playground: "true" }';
+
 const getPages = async (
   after?: string,
 ): Promise<{ pages: WPPage[]; meta: PageInfo }> => {
@@ -11,6 +13,7 @@ const getPages = async (
 
   const { data: pages, meta } = await getData<WPPage>(nodeName, fields, {
     after,
+    where: whereClause,
   });
 
   return {
