@@ -18,7 +18,6 @@ const renderHeatmap = (data = [{ day: "2025-01-01", value: 1 }]) =>
       daySteps={steps}
       weekSteps={steps}
       onSelect={() => {}}
-      onSelectWeek={() => {}}
     />,
   );
 

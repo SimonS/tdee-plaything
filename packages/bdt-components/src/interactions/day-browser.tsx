@@ -36,7 +36,6 @@ export function DayBrowser<T>({
         currentYear={currentYear}
         chosen={selection.chosen}
         onSelect={store.select}
-        onSelectWeek={store.selectWeek}
         {...heatmap}
       />
     </>

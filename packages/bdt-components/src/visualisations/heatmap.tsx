@@ -5,7 +5,7 @@ import {
   type ReactNode,
   useState,
 } from "react";
-import type { DayCount, DayRange, IsoDate } from "@tdee/types/src/bdt";
+import type { DayCount, DayRange } from "@tdee/types/src/bdt";
 import { touchTarget } from "../interactions/touch-target.module.css";
 import { type Spot, deepSpotColour, spotColour } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
@@ -39,8 +39,7 @@ export type HeatmapSubject = {
 
 type Section = Omit<HeatmapSubject, "spot"> & {
   chosen?: DayRange;
-  onSelect: (day: IsoDate) => void;
-  onSelectWeek: (days: DayCount[]) => void;
+  onSelect: (days: DayCount[]) => void;
 };
 
 type Mark = {
@@ -155,7 +154,7 @@ const Days = ({
         "--month": month,
         "--day": dayOfMonth,
       },
-      onSelect: () => onSelect(day),
+      onSelect: () => onSelect([{ day, value }]),
     }))}
   >
     {days
@@ -184,7 +183,7 @@ const Weeks = ({
   noun,
   weekSteps,
   chosen,
-  onSelectWeek,
+  onSelect,
 }: { label: string; days: YearDay[] } & Section): JSX.Element => (
   <Marks
     label={label}
@@ -202,7 +201,7 @@ const Weeks = ({
           "--quarter": quarter + 1,
           "--week-of-quarter": i - quarter * weeksInQuarter + 1,
         },
-        onSelect: () => onSelectWeek(week),
+        onSelect: () => onSelect(week),
       };
     })}
   />
