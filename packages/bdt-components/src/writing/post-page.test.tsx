@@ -12,6 +12,7 @@ const post: Article = {
   date: "2016-02-15T10:00:00",
   html: "<p>We walked for <em>an hour</em>.</p>",
   summary: "We walked for an hour.",
+  subjects: [],
   newer: { name: "The newer one", address: "/writing/the-newer-one/" },
   older: { name: "The older one", address: "/writing/the-older-one/" },
 };
@@ -25,6 +26,48 @@ describe("PostPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Mon 15 Feb 2016")).toBeInTheDocument();
     expect(screen.getByText("an hour").tagName).toBe("EM");
+  });
+
+  it("links to each of the Post's Subjects after the date", () => {
+    render(
+      <PostPage
+        post={{
+          ...post,
+          subjects: [
+            {
+              name: "Boats",
+              slug: "boats",
+              address: "/writing/subjects/boats/",
+            },
+            {
+              name: "Locks",
+              slug: "locks",
+              address: "/writing/subjects/locks/",
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Mon 15 Feb 2016").parentElement).toHaveTextContent(
+      /^Mon 15 Feb 2016 · Boats · Locks$/,
+    );
+    expect(screen.getByRole("link", { name: "Boats" })).toHaveAttribute(
+      "href",
+      "/writing/subjects/boats/",
+    );
+    expect(screen.getByRole("link", { name: "Locks" })).toHaveAttribute(
+      "href",
+      "/writing/subjects/locks/",
+    );
+  });
+
+  it("shows only the date for a Post with no Subjects", () => {
+    render(<PostPage post={post} />);
+
+    expect(screen.getByText("Mon 15 Feb 2016").parentElement).toHaveTextContent(
+      /^Mon 15 Feb 2016$/,
+    );
   });
 
   it("gives an untitled Post no heading", () => {

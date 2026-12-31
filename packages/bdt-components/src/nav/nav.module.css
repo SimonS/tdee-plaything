@@ -1,14 +1,3 @@
-.mainMenu ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s1);
-  list-style: none;
-}
-
-.mainMenu li {
-  margin: 0;
-}
-
 .mainMenu a {
   gap: var(--s-3);
   position: relative;

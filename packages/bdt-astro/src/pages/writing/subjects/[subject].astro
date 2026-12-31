@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
+import { WritingList } from "@components/writing/writing-list";
+import { postsIn, subjects, yearsOf } from "@data-wranglers/writing.ts";
+import siteData from "../../../data/siteData";
+
+export const getStaticPaths = () =>
+  subjects.map((subject) => ({
+    params: { subject: subject.slug },
+    props: { subject },
+  }));
+
+const { subject } = Astro.props;
+const { writing } = await siteData();
+---
+
+<BaseLayout title={subject.name}>
+  <Masthead title={subject.name} />
+  <WritingList years={yearsOf(postsIn(subject, writing))} />
+</BaseLayout>

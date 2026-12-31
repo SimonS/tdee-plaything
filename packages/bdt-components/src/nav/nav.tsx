@@ -1,4 +1,5 @@
 import type { CSSProperties, JSX } from "react";
+import { linkRow } from "../interactions/link-row.module.css";
 import { touchTarget } from "../interactions/touch-target.module.css";
 import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
 import { Square } from "../square/square";
@@ -41,7 +42,7 @@ export const sectionFor = (pathname: string): Section | undefined => {
 
 export const Nav = ({ current }: { current?: Section }): JSX.Element => (
   <nav className={mainMenu} aria-label="Sections">
-    <ul>
+    <ul className={linkRow}>
       {sections.map(({ section, label, mark }) => (
         <li key={section}>
           <a

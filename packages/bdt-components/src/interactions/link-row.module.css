@@ -1,0 +1,10 @@
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s1);
+  list-style: none;
+}
+
+.linkRow li {
+  margin: 0;
+}

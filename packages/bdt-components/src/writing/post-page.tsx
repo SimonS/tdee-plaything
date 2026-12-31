@@ -28,7 +28,16 @@ export const PostPage = ({ post }: { post: Post }): JSX.Element => (
     <article className={styles.column}>
       <header className={styles.header}>
         {post.title && <Title post={post}>{post.title}</Title>}
-        <Credits items={[dateCredit(post.date)]} />
+        <Credits
+          items={[
+            dateCredit(post.date),
+            ...post.subjects.map(({ name, address }) => (
+              <a key={address} href={address}>
+                {name}
+              </a>
+            )),
+          ]}
+        />
       </header>
       <div
         // Stryker disable next-line StringLiteral: visual only

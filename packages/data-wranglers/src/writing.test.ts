@@ -1,5 +1,5 @@
 import type { WPPost } from "@tdee/types/src/bdt";
-import writingOf, { yearsOf } from "./writing";
+import writingOf, { postsIn, subjects, yearsOf } from "./writing";
 
 const post = (changes: Partial<WPPost> = {}): WPPost => ({
   id: "post-1",
@@ -20,6 +20,12 @@ const inFormat = (format: string, changes: Partial<WPPost> = {}) =>
       ...changes,
     }),
   ])[0]!;
+
+const inCategories = (...slugs: string[]) =>
+  post({
+    slug: slugs.join("-"),
+    categories: { nodes: slugs.map((slug) => ({ name: slug, slug })) },
+  });
 
 const link = (content: string, title: string | null = "Tidy sheds") =>
   inFormat("link", { title, content });
@@ -318,6 +324,23 @@ describe("writingOf", () => {
     ).toMatchObject({ title: null, name: "So tidy. Link" });
   });
 
+  it("gives each Post its Subjects, in their own order, and no other category", () => {
+    const [several, none] = writingOf([
+      inCategories("walks", "meta", "technical"),
+      inCategories("walks"),
+    ]);
+
+    expect(several!.subjects).toEqual([
+      {
+        name: "Technical",
+        slug: "technical",
+        address: "/writing/subjects/technical/",
+      },
+      { name: "Meta", slug: "meta", address: "/writing/subjects/meta/" },
+    ]);
+    expect(none!.subjects).toEqual([]);
+  });
+
   const summaryOf = (content: string) => {
     const [article] = writingOf([post({ content })]);
     return article!.kind === "article" ? article!.summary : undefined;
@@ -425,5 +448,30 @@ describe("yearsOf", () => {
       { year: "2016", posts: [writing[0]] },
       { year: "2015", posts: [writing[1], writing[2]] },
     ]);
+  });
+});
+
+describe("subjects", () => {
+  it("are Technical, Personal, Projects and Meta", () => {
+    expect(subjects.map(({ name }) => name)).toEqual([
+      "Technical",
+      "Personal",
+      "Projects",
+      "Meta",
+    ]);
+  });
+});
+
+describe("postsIn", () => {
+  it("gives a Subject's Posts and no others, in the order given", () => {
+    const writing = writingOf([
+      inCategories("personal", "technical"),
+      inCategories("personal"),
+      inCategories("technical"),
+      inCategories(),
+    ]);
+    const technical = subjects.find(({ slug }) => slug === "technical")!;
+
+    expect(postsIn(technical, writing)).toEqual([writing[0], writing[2]]);
   });
 });
