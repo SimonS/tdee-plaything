@@ -5,10 +5,12 @@ const enGB = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
   year: "numeric",
+  timeZone: "UTC",
 });
 
-export const formatDate = (date: Date | string | number): string => {
-  const parts = enGB.formatToParts(new Date(date));
+export const formatDate = (date: string): string => {
+  const day = date.slice(0, "yyyy-mm-dd".length);
+  const parts = enGB.formatToParts(new Date(day));
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     // Stryker disable next-line OptionalChaining,StringLiteral: Intl always gives every part
     parts.find((p) => p.type === type)?.value ?? "";
@@ -18,12 +20,12 @@ export const formatDate = (date: Date | string | number): string => {
 export const inUtc = (time: string | number): string =>
   new Date(time).toISOString().slice(0, "yyyy-mm-ddThh:mm:ss".length);
 
-export const dayAndMonth = (date: Date | string | number): string => {
+export const dayAndMonth = (date: string): string => {
   const [, day, month] = formatDate(date).split(" ");
   return `${day} ${month}`;
 };
 
-export const monthAndYear = (date: Date | string | number): string => {
+export const monthAndYear = (date: string): string => {
   const [, , month, year] = formatDate(date).split(" ");
   return `${month} ${year}`;
 };
