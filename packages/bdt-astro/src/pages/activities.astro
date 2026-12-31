@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { prose } from "@components/typography/prose.module.css";
-import { PAGE_SIZE } from "../data/pagination";
+import { firstPageOf } from "../data/pagination";
 import siteData from "../data/siteData";
 import Activities from "@components/media/activities";
 
@@ -20,7 +20,7 @@ const { activities } = await siteData();
         >.
       </p>
     </div>
-    <Activities activities={activities.slice(0, PAGE_SIZE)} withHero />
+    <Activities activities={firstPageOf(activities).data} withHero />
     <div class={prose}>
       <p>
         See my <a href="/activities/page/1/">full activities stream</a> for the complete list.
