@@ -15,7 +15,7 @@ export const LatestLogs = ({
   const [lead, ...rest] = latest;
   if (!lead) return null;
 
-  const wide = lead.kind === "weighin" ? "activity" : "weighin";
+  const wideKind = lead.kind === "weighin" ? "activity" : "weighin";
   return (
     <div>
       <LogTile item={lead} weighins={weighins} place="lead" />
@@ -25,7 +25,7 @@ export const LatestLogs = ({
             key={i}
             item={item}
             weighins={weighins}
-            place={item.kind === wide ? "wideOnPhone" : "halfOnPhone"}
+            place={item.kind === wideKind ? "wideOnPhone" : "halfOnPhone"}
           />
         ))}
       </div>

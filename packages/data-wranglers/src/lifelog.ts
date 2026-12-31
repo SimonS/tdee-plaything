@@ -7,7 +7,7 @@ import type {
   Weighin,
   WithPostOrder,
 } from "@tdee/types/src/bdt";
-import { daysOf, groupBy } from "./collections";
+import { groupInOrder } from "./collections";
 import { newestPostFirst, withoutPostOrder } from "./postOrder";
 
 const londonClock = new Intl.DateTimeFormat("sv-SE", {
@@ -74,6 +74,9 @@ const lifelogOf = (
     .map(({ item }) => item);
 
 export const byDay = (items: LifelogItem[]): Day<LifelogItem>[] =>
-  daysOf(groupBy(items, "day"), (item) => item);
+  groupInOrder(items, ({ day }) => day).map(({ key, items: entries }) => ({
+    day: key,
+    entries,
+  }));
 
 export default lifelogOf;
