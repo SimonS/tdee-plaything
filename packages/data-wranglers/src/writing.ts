@@ -15,11 +15,18 @@ export interface PostLink {
   address: string;
 }
 
+export interface Subject {
+  name: string;
+  slug: string;
+  address: string;
+}
+
 interface AnyPost extends PostLink {
   title: string | null;
   slug: string;
   date: string;
   html: string;
+  subjects: Subject[];
   newer?: PostLink;
   older?: PostLink;
 }
@@ -54,13 +61,26 @@ const withPlaygroundLinks = (
   return $.html();
 };
 
+export const subjects: Subject[] = [
+  "Technical",
+  "Personal",
+  "Projects",
+  "Meta",
+].map((name) => {
+  const slug = name.toLowerCase();
+  return { name, slug, address: `/writing/subjects/${slug}/` };
+});
+
+const subjectsOf = ({ categories }: WPPost): Subject[] => {
+  const slugs = categories.nodes.map(({ slug }) => slug);
+  return subjects.filter(({ slug }) => slugs.includes(slug));
+};
+
 const LINK = "post-format-link";
 const NOTES = ["post-format-aside", "post-format-status"];
 
-const postOf = (
-  { title, slug, date, content, postFormats }: WPPost,
-  addresses: Map<string, string>,
-): Post => {
+const postOf = (post: WPPost, addresses: Map<string, string>): Post => {
+  const { title, slug, date, content, postFormats } = post;
   const html = withPlaygroundLinks(content ?? "", addresses);
   const formats = postFormats.nodes.map((format) => format.slug);
   const isLink = formats.includes(LINK);
@@ -72,6 +92,7 @@ const postOf = (
     address: addressOf(slug),
     date,
     html,
+    subjects: subjectsOf(post),
   });
 
   const away = isLink && awayIn(html);
@@ -85,10 +106,10 @@ const postOf = (
     };
   }
 
-  const post = postTitled(title);
+  const titled = postTitled(title);
   return isLink || formats.some((format) => NOTES.includes(format))
-    ? { ...post, kind: "note", text: text || post.name }
-    : { ...post, kind: "article", summary: summaryOf(html) };
+    ? { ...titled, kind: "note", text: text || titled.name }
+    : { ...titled, kind: "article", summary: summaryOf(html) };
 };
 
 const writingOf = (posts: WPPost[]): Post[] => {
@@ -100,6 +121,11 @@ const writingOf = (posts: WPPost[]): Post[] => {
     .map((post) => postOf(post, addresses))
     .map((post, i, all) => ({ ...post, newer: all[i - 1], older: all[i + 1] }));
 };
+
+export const postsIn = (subject: Subject, writing: Post[]): Post[] =>
+  writing.filter((post) =>
+    post.subjects.some(({ slug }) => slug === subject.slug),
+  );
 
 export interface Year {
   year: string;
