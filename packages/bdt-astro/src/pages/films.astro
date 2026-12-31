@@ -5,13 +5,12 @@ import FilmsByDay from "@components/interactions/films.tsx";
 import { prose } from "@components/typography/prose.module.css";
 
 import { countsOf } from "@data-wranglers/collections.ts";
-import { byDay } from "@data-wranglers/lifelog.ts";
-import { summariseFilm } from "@data-wranglers/summaries.ts";
+import { filmDays } from "@data-wranglers/summaries.ts";
 import siteData from "../data/siteData";
 
 const title = "Films";
 const { films } = await siteData();
-const days = byDay(films.map(summariseFilm));
+const days = filmDays(films);
 ---
 
 <BaseLayout title={title}>

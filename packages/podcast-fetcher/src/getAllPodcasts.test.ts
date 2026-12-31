@@ -7,11 +7,11 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const generatePodcastCollection = (num: number, reverse = false): Podcast[] =>
+const generatePodcastCollection = (num: number): Podcast[] =>
   Array(num)
     .fill("")
     .map((_, i) => ({
-      listenDate: `2020-01-0${reverse ? num - i : i + 1}T000000`,
+      listenDate: `2020-01-0${i + 1}T000000`,
       podcastTitle: `Podcast title ${i}`,
       overcastURL: "overcastURL",
       feedURL: "feedURL",
@@ -21,14 +21,10 @@ const generatePodcastCollection = (num: number, reverse = false): Podcast[] =>
       content: "",
     }));
 
-const buildPodcastsResponse = (
-  num: number,
-  hasNextPage = false,
-  reverse = false,
-) => ({
+const buildPodcastsResponse = (num: number, hasNextPage = false) => ({
   data: {
     podcasts: {
-      nodes: generatePodcastCollection(num, reverse),
+      nodes: generatePodcastCollection(num),
       pageInfo: {
         endCursor: "123",
         startCursor: "321",

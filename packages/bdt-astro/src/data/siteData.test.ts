@@ -13,8 +13,11 @@ import {
   vi,
 } from "vitest";
 import { countsOf } from "@data-wranglers/collections.ts";
-import { byDay } from "@data-wranglers/lifelog.ts";
-import { summariseFilm, summarisePodcast } from "@data-wranglers/summaries.ts";
+import {
+  filmDays,
+  podcastDays,
+  summarisePodcast,
+} from "@data-wranglers/summaries.ts";
 import { dayFilePaths } from "../day-files";
 
 beforeAll(() => nock.disableNetConnect());
@@ -165,7 +168,7 @@ test("gives podcasts, and their entries in the lifelog, no artwork when it can't
   expect(JSON.stringify(lifelog)).not.toContain("covers.example.com");
 });
 
-test("gives podcasts, and their entries in the lifelog, copies of artwork it can fetch", async () => {
+test("gives podcasts, their summaries and their entries in the lifelog copies of artwork it can fetch", async () => {
   nock.cleanAll();
   nock("https://covers.example.com")
     .get("/show.jpg")
@@ -188,6 +191,9 @@ test("gives podcasts, and their entries in the lifelog, copies of artwork it can
     feedImageSrcSet: expect.stringContaining(`/artwork/${artworkFiles[2]}`),
   };
   expect(podcasts.map(({ entry }) => entry)).toEqual([
+    expect.objectContaining(artwork),
+  ]);
+  expect(podcasts.map(summarisePodcast)).toEqual([
     expect.objectContaining(artwork),
   ]);
   expect(lifelog.map(({ entry }) => entry)).toContainEqual(
@@ -313,12 +319,11 @@ test("puts a listen either side of a summer midnight in London on its own day, i
     feedTitle: "A feed",
     feedImage: "",
   });
-  const listed = podcasts.map(summarisePodcast);
-  expect(listed).toEqual([
+  expect(podcasts.map(summarisePodcast)).toEqual([
     shown("2022-07-11", "After"),
     shown("2022-07-10", "Before"),
   ]);
-  const days = byDay(listed);
+  const days = podcastDays(podcasts);
   expect(dayFilePaths(days)).toEqual([
     {
       params: { day: "2022-07-11" },
@@ -361,9 +366,11 @@ test("gives a film's day, and whether it has a review, with only the fields an e
     hasReview: false,
     meta: { image: "poster.jpg" },
   };
-  expect(films.map(summariseFilm)).toEqual([
-    { ...shown, filmTitle: "Reviewed", hasReview: true },
-    shown,
+  expect(filmDays(films)).toEqual([
+    {
+      day: "2022-03-06",
+      entries: [{ ...shown, filmTitle: "Reviewed", hasReview: true }, shown],
+    },
   ]);
 });
 

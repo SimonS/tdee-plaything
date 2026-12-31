@@ -5,13 +5,12 @@ import PodcastsByDay from "@components/interactions/podcasts.tsx";
 import { prose } from "@components/typography/prose.module.css";
 
 import { countsOf } from "@data-wranglers/collections.ts";
-import { byDay } from "@data-wranglers/lifelog.ts";
-import { summarisePodcast } from "@data-wranglers/summaries.ts";
+import { podcastDays } from "@data-wranglers/summaries.ts";
 import siteData from "../data/siteData";
 
 const title = "Podcasts";
 const { podcasts } = await siteData();
-const days = byDay(podcasts.map(summarisePodcast));
+const days = podcastDays(podcasts);
 ---
 
 <BaseLayout title={title}>

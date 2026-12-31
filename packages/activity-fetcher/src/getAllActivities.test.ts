@@ -5,8 +5,8 @@ beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
 afterEach(() => nock.cleanAll());
 
-const makeActivity = (date: string, title = "Activity") => ({
-  title,
+const makeActivity = (date: string) => ({
+  title: "Activity",
   activityType: "Run",
   distanceMeters: 5000,
   movingTimeSeconds: 1800,

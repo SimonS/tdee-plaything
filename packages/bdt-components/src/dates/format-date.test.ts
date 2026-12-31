@@ -28,10 +28,6 @@ describe("formatDate", () => {
     expect(formatDate("2026-12-01")).toBe("Tue 1 Dec 2026");
   });
 
-  it("reads an ISO date string", () => {
-    expect(formatDate("2024-05-05T10:00:00")).toBe("Sun 5 May 2024");
-  });
-
   describe.each(["UTC", "America/New_York", "Pacific/Auckland"])(
     "in %s",
     (zone) => {

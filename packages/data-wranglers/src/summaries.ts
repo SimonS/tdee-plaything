@@ -1,8 +1,10 @@
 import type {
+  Day,
   FilmSummary,
   LifelogItemOf,
   PodcastSummary,
 } from "@tdee/types/src/bdt";
+import { byDay } from "./lifelog";
 
 export const summarisePodcast = ({
   day,
@@ -28,3 +30,10 @@ export const summariseFilm = ({
   hasReview: Boolean(content),
   meta: { image: meta.image },
 });
+
+export const podcastDays = (
+  podcasts: LifelogItemOf<"podcast">[],
+): Day<PodcastSummary>[] => byDay(podcasts.map(summarisePodcast));
+
+export const filmDays = (films: LifelogItemOf<"film">[]): Day<FilmSummary>[] =>
+  byDay(films.map(summariseFilm));
