@@ -19,12 +19,8 @@ export const Activities = ({
     <>
       {hero && <ActivityHero day={hero.day} activity={hero.entry} />}
       <div className={list}>
-        {listed.map(({ day, entry }) => (
-          <ActivityEntry
-            key={entry.startDateLocalIso}
-            day={day}
-            activity={entry}
-          />
+        {listed.map(({ day, entry }, i) => (
+          <ActivityEntry key={i} day={day} activity={entry} />
         ))}
       </div>
     </>
