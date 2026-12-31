@@ -10,25 +10,23 @@ import {
   type Away,
 } from "./post-html";
 
-export interface PostLink {
+export interface NamedLink {
   name: string;
   address: string;
 }
 
-export interface Subject {
-  name: string;
+export interface Subject extends NamedLink {
   slug: string;
-  address: string;
 }
 
-interface AnyPost extends PostLink {
+interface AnyPost extends NamedLink {
   title: string | null;
   slug: string;
   date: string;
   html: string;
   subjects: Subject[];
-  newer?: PostLink;
-  older?: PostLink;
+  newer?: NamedLink;
+  older?: NamedLink;
 }
 
 export type Article = AnyPost & { kind: "article"; summary: string };

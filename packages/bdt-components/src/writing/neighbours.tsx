@@ -1,11 +1,11 @@
 import type { JSX, ReactNode } from "react";
-import type { Post, PostLink } from "@tdee/data-wranglers/src/writing";
+import type { Post, NamedLink } from "@tdee/data-wranglers/src/writing";
 import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
 import { credits } from "../typography/credits.module.css";
 import * as styles from "./neighbours.module.css";
 
 interface NeighbourProps {
-  post: PostLink;
+  post: NamedLink;
   className: string;
   children: ReactNode;
 }
