@@ -9,12 +9,12 @@ const weighin = {
 
 const film = {
   watchedDate: "2022-03-09",
-  filmTitle: "Hello, My Name Is Doris",
+  filmTitle: "A film",
   year: 2015,
   rating: 4,
-  reviewLink: "https://letterboxd.com/simonscarfe/film/hello-my-name-is-doris/",
+  reviewLink: "https://example.com/review",
   content: "",
-  meta: { image: "doris.jpg", runtime: 95, original_language: "en" },
+  meta: { image: "poster.jpg", runtime: 95, original_language: "en" },
 };
 
 const podcast = {
