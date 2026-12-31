@@ -12,7 +12,7 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-test("with no additional parameters, returns any pages where playground is 'true' and basic meta object", async () => {
+test("returns the pages and page info it's sent", async () => {
   nock("https://breakfastdinnertea.co.uk")
     .post("/graphql")
     .reply(200, {
@@ -53,17 +53,19 @@ test("with no additional parameters, returns any pages where playground is 'true
   expect(meta.hasNextPage).toBeTruthy();
 });
 
-test("sends the cursor it's given", async () => {
+test("asks for only the pages marked for the playground after the cursor it's given", async () => {
   const queries = recordQueries(emptyPage("pages"));
 
   await getPages("cursor-123");
 
   expect(queries.map(requestedNode)).toMatchObject([
-    { arguments: { after: '"cursor-123"' } },
+    {
+      arguments: { where: '{ playground: "true" }', after: '"cursor-123"' },
+    },
   ]);
 });
 
-test("asks for ten pages with their title, content and slug", async () => {
+test("asks for the first ten pages marked for the playground, with their title, content and slug", async () => {
   const queries = recordQueries(emptyPage("pages"));
 
   await getPages();
@@ -71,7 +73,11 @@ test("asks for ten pages with their title, content and slug", async () => {
   expect(queries.map(requestedNode)).toEqual([
     {
       node: "pages",
-      arguments: { first: "10", after: '""' },
+      arguments: {
+        where: '{ playground: "true" }',
+        first: "10",
+        after: '""',
+      },
       fields: ["id", "title", "content", "slug"],
     },
   ]);
