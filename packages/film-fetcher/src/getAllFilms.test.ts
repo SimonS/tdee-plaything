@@ -6,11 +6,11 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const generateFilmCollection = (num: number, reverse = false) =>
+const generateFilmCollection = (num: number) =>
   Array(num)
     .fill("")
     .map((_, i) => ({
-      watchedDate: `2020-01-0${reverse ? num - i : i + 1}`,
+      watchedDate: `2020-01-0${i + 1}`,
       filmTitle: `Film #${i}`,
       year: 2020,
       rating: 4,
@@ -23,14 +23,10 @@ const generateFilmCollection = (num: number, reverse = false) =>
       content: "",
     }));
 
-const buildFilmsResponse = (
-  num: number,
-  hasNextPage = false,
-  reverse = false,
-) => ({
+const buildFilmsResponse = (num: number, hasNextPage = false) => ({
   data: {
     films: {
-      nodes: generateFilmCollection(num, reverse),
+      nodes: generateFilmCollection(num),
       pageInfo: {
         endCursor: "123",
         startCursor: "321",
