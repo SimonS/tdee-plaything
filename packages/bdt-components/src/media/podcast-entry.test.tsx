@@ -5,7 +5,7 @@ import { colours } from "../tokens/tokens";
 import "../tokens/tokens.css";
 
 const podcast: PodcastSummary = {
-  listenDate: "2024-01-15T00:00:00",
+  day: "2024-01-15",
   podcastTitle: "Test Episode",
   episodeURL: "https://example.com/ep1",
   feedTitle: "Test Podcast",
@@ -128,6 +128,15 @@ describe("PodcastEntry", () => {
     expect(line.querySelector("[aria-hidden=true]")).toHaveStyle({
       backgroundColor: colours.spotPodcasts,
     });
+  });
+
+  it("dates the entry by its day alone", () => {
+    render(<PodcastEntry podcast={podcast} />);
+
+    expect(screen.getByText("Mon 15 Jan 2024")).toHaveAttribute(
+      "datetime",
+      "2024-01-15",
+    );
   });
 
   it("gives missing artwork the shape of the artwork", () => {

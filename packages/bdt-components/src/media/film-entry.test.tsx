@@ -5,7 +5,7 @@ import { colours } from "../tokens/tokens";
 import "../tokens/tokens.css";
 
 const film: FilmSummary = {
-  watchedDate: "2024-01-15",
+  day: "2024-01-15",
   filmTitle: "Test Film",
   year: 2024,
   rating: 4,
@@ -74,6 +74,15 @@ describe("FilmEntry", () => {
     expect(line.querySelector("[aria-hidden=true]")).toHaveStyle({
       backgroundColor: colours.spotFilms,
     });
+  });
+
+  it("dates the entry by its day alone", () => {
+    render(<FilmEntry film={film} />);
+
+    expect(screen.getByText("Mon 15 Jan 2024")).toHaveAttribute(
+      "datetime",
+      "2024-01-15",
+    );
   });
 
   it("shows the rating as squares", () => {

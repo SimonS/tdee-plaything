@@ -1,4 +1,4 @@
-import getAllPodcasts, { sortPodcasts, podcastDays } from "./getAllPodcasts";
+import getAllPodcasts from "./getAllPodcasts";
 import nock from "nock";
 import type { Podcast } from "@tdee/types/src/bdt";
 
@@ -7,11 +7,11 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const generatePodcastCollection = (num: number, reverse = false): Podcast[] =>
+const generatePodcastCollection = (num: number): Podcast[] =>
   Array(num)
     .fill("")
     .map((_, i) => ({
-      listenDate: `2020-01-0${reverse ? num - i : i + 1}T000000`,
+      listenDate: `2020-01-0${i + 1}T000000`,
       podcastTitle: `Podcast title ${i}`,
       overcastURL: "overcastURL",
       feedURL: "feedURL",
@@ -21,14 +21,10 @@ const generatePodcastCollection = (num: number, reverse = false): Podcast[] =>
       content: "",
     }));
 
-const buildPodcastsResponse = (
-  num: number,
-  hasNextPage = false,
-  reverse = false,
-) => ({
+const buildPodcastsResponse = (num: number, hasNextPage = false) => ({
   data: {
     podcasts: {
-      nodes: generatePodcastCollection(num, reverse),
+      nodes: generatePodcastCollection(num),
       pageInfo: {
         endCursor: "123",
         startCursor: "321",
@@ -84,51 +80,4 @@ test("getAllPodcasts paginates 500 at a time", async () => {
   const podcasts = await getAllPodcasts();
 
   expect(podcasts).toHaveLength(1000);
-});
-
-test("sortPodcasts sorts podcasts", () => {
-  const retrievedPodcasts = generatePodcastCollection(3, true);
-
-  const sorted = sortPodcasts(retrievedPodcasts);
-
-  expect(sorted[0]?.listenDate).toEqual("2020-01-01T000000");
-});
-
-test("podcastDays gives each day's listens in order, with only the fields an entry shows", () => {
-  const listen = (listenDate: string, podcastTitle: string): Podcast => ({
-    listenDate,
-    podcastTitle,
-    content: "<p>Show notes</p>",
-    overcastURL: "https://overcast.fm/+abc",
-    feedURL: "https://example.com/feed",
-    episodeURL: "https://example.com/episode",
-    feedTitle: "Feed",
-    feedImage: "https://example.com/art.jpg",
-    feedImageSrcSet: "/art-224.avif 224w",
-  });
-
-  const days = podcastDays([
-    listen("2020-01-02T09:00:00", "Later on the second"),
-    listen("2020-01-01T10:00:00", "Only on the first"),
-    listen("2020-01-02T08:00:00", "Earlier on the second"),
-  ]);
-
-  const shown = (listenDate: string, podcastTitle: string) => ({
-    listenDate,
-    podcastTitle,
-    episodeURL: "https://example.com/episode",
-    feedTitle: "Feed",
-    feedImage: "https://example.com/art.jpg",
-    feedImageSrcSet: "/art-224.avif 224w",
-  });
-  expect(days).toEqual([
-    { day: "2020-01-01", entries: [shown("2020-01-01", "Only on the first")] },
-    {
-      day: "2020-01-02",
-      entries: [
-        shown("2020-01-02", "Earlier on the second"),
-        shown("2020-01-02", "Later on the second"),
-      ],
-    },
-  ]);
 });

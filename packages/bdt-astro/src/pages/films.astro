@@ -5,7 +5,7 @@ import FilmsByDay from "@components/interactions/films.tsx";
 import { prose } from "@components/typography/prose.module.css";
 
 import { countsOf } from "@data-wranglers/collections.ts";
-import { filmDays } from "@film-fetcher/getAllFilms.ts";
+import { filmDays } from "@data-wranglers/summaries.ts";
 import siteData from "../data/siteData";
 
 const title = "Films";
@@ -25,7 +25,7 @@ const days = filmDays(films);
     </div>
     <FilmsByDay
       client:load
-      latest={days.at(-1)}
+      latest={days[0]}
       aggregated={countsOf(days)}
       currentYear={new Date().getFullYear()}
     />

@@ -1,6 +1,6 @@
 import getAllActivities from "@activity-fetcher/getAllActivities.ts";
 import getAllFilms from "@film-fetcher/getAllFilms.ts";
-import lifelogOf from "@data-wranglers/lifelog.ts";
+import lifelogOf, { ofKind } from "@data-wranglers/lifelog.ts";
 import writingOf from "@data-wranglers/writing.ts";
 import getAllPodcasts from "@podcast-fetcher/getAllPodcasts.ts";
 import chartWeighins from "@weight-fetcher/chartWeighins.ts";
@@ -20,17 +20,17 @@ const fetchSiteData = async () => {
       getAllWordPressPages(),
     ]);
 
-  const { podcasts, files: artworkFiles } = artwork;
+  const lifelog = lifelogOf(weighins, films, artwork.podcasts, activities);
 
   return {
     weighins: chartWeighins(weighins),
-    films,
-    podcasts,
-    artworkFiles,
-    activities,
+    films: ofKind(lifelog, "film"),
+    podcasts: ofKind(lifelog, "podcast"),
+    artworkFiles: artwork.files,
+    activities: ofKind(lifelog, "activity"),
     writing: writingOf(posts),
     wordPressPages,
-    lifelog: lifelogOf(weighins, films, podcasts, activities),
+    lifelog,
   };
 };
 

@@ -409,9 +409,6 @@ importers:
 
   packages/film-fetcher:
     dependencies:
-      '@tdee/data-wranglers':
-        specifier: workspace:*
-        version: link:../data-wranglers
       '@tdee/graphql-fetcher':
         specifier: workspace:*
         version: link:../graphql-fetcher
@@ -490,9 +487,6 @@ importers:
 
   packages/podcast-fetcher:
     dependencies:
-      '@tdee/data-wranglers':
-        specifier: workspace:*
-        version: link:../data-wranglers
       '@tdee/graphql-fetcher':
         specifier: workspace:*
         version: link:../graphql-fetcher

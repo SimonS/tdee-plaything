@@ -2,12 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Masthead from "@components/masthead/masthead";
 import { prose } from "@components/typography/prose.module.css";
+import { firstPageOf } from "../data/pagination";
 import siteData from "../data/siteData";
 import Activities from "@components/media/activities";
 
 const title = "Activities";
 const { activities } = await siteData();
-const recent = [...activities].reverse().slice(0, 10);
 ---
 
 <BaseLayout title={title}>
@@ -20,7 +20,7 @@ const recent = [...activities].reverse().slice(0, 10);
         >.
       </p>
     </div>
-    <Activities activities={recent} withHero />
+    <Activities activities={firstPageOf(activities).data} withHero />
     <div class={prose}>
       <p>
         See my <a href="/activities/page/1/">full activities stream</a> for the complete list.

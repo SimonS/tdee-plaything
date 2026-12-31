@@ -1,5 +1,5 @@
 import type { GetStaticPaths } from "astro";
-import { filmDays } from "@film-fetcher/getAllFilms";
+import { filmDays } from "@data-wranglers/summaries";
 import siteData from "../../../data/siteData";
 import { dayFilePaths } from "../../../day-files";
 

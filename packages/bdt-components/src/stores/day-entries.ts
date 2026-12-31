@@ -53,7 +53,10 @@ export function createDayStore<T>(
   const selectWeek = (days: DayCount[]) =>
     load(
       { from: days[0]!.day, to: days.at(-1)!.day },
-      days.filter(({ value }) => value > 0).map(({ day }) => day),
+      days
+        .filter(({ value }) => value > 0)
+        .map(({ day }) => day)
+        .reverse(),
     );
 
   return Object.assign(store, { select, selectWeek });

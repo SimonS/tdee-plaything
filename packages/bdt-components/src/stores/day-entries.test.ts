@@ -144,11 +144,11 @@ describe("selectWeek", () => {
     { day: "2022-01-09", value: 0 },
   ];
 
-  it("loads the entries of the week's counted days, in date order", async () => {
+  it("loads the entries of the week's counted days, the newest day first", async () => {
     const slow = deferred();
     fetchMock
       .mockReturnValueOnce(slow.promise)
-      .mockReturnValueOnce(respondWith(200, [{ title: "B" }, { title: "C" }]));
+      .mockReturnValueOnce(respondWith(200, [{ title: "A" }]));
     const store = createDayStore<Entry>(urlFor);
 
     const loading = store.selectWeek(week);
@@ -157,17 +157,17 @@ describe("selectWeek", () => {
       status: "loading",
       entries: [],
     });
-    slow.resolve(await respondWith(200, [{ title: "A" }]));
+    slow.resolve(await respondWith(200, [{ title: "C" }, { title: "B" }]));
     await loading;
 
     expect(fetchMock.mock.calls).toEqual([
-      ["/things/day/2022-01-04.json"],
       ["/things/day/2022-01-06.json"],
+      ["/things/day/2022-01-04.json"],
     ]);
     expect(store.get()).toEqual({
       chosen: { from: "2022-01-03", to: "2022-01-09" },
       status: "loaded",
-      entries: [{ title: "A" }, { title: "B" }, { title: "C" }],
+      entries: [{ title: "C" }, { title: "B" }, { title: "A" }],
     });
   });
 

@@ -51,6 +51,28 @@ it("separates the thousands in its counts", () => {
   ).toBeInTheDocument();
 });
 
+it.each([
+  ["newest", ["2026-01-02", "2025-03-12", "2024-05-01"]],
+  ["oldest", ["2024-05-01", "2025-03-12", "2026-01-02"]],
+])(
+  "goes back to the first year logged when given the %s day first",
+  (_, days) => {
+    renderHeatmap(days.map((day) => ({ day, value: 1 })));
+
+    expect(
+      screen
+        .getAllByRole("group")
+        .map((group) => group.getAttribute("aria-label")),
+    ).toEqual(["2026: 1 listen", "2025: 1 listen", "2024: 1 listen"]);
+  },
+);
+
+it("leaves nothing on the page before the first day is logged", () => {
+  const { container } = renderHeatmap([]);
+
+  expect(container).toBeEmptyDOMElement();
+});
+
 it("names the months along the current year", () => {
   const { container } = renderHeatmap();
 

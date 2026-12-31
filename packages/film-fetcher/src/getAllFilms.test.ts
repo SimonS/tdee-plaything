@@ -1,5 +1,4 @@
-import getAllFilms, { filmDays } from "./getAllFilms";
-import type { Film } from "@tdee/types/src/bdt";
+import getAllFilms from "./getAllFilms";
 import nock from "nock";
 
 beforeAll(() => nock.disableNetConnect());
@@ -7,11 +6,11 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const generateFilmCollection = (num: number, reverse = false) =>
+const generateFilmCollection = (num: number) =>
   Array(num)
     .fill("")
     .map((_, i) => ({
-      watchedDate: `2020-01-0${reverse ? num - i : i + 1}`,
+      watchedDate: `2020-01-0${i + 1}`,
       filmTitle: `Film #${i}`,
       year: 2020,
       rating: 4,
@@ -24,14 +23,10 @@ const generateFilmCollection = (num: number, reverse = false) =>
       content: "",
     }));
 
-const buildFilmsResponse = (
-  num: number,
-  hasNextPage = false,
-  reverse = false,
-) => ({
+const buildFilmsResponse = (num: number, hasNextPage = false) => ({
   data: {
     films: {
-      nodes: generateFilmCollection(num, reverse),
+      nodes: generateFilmCollection(num),
       pageInfo: {
         endCursor: "123",
         startCursor: "321",
@@ -87,53 +82,4 @@ test("getAllFilms forces pagination of 100", async () => {
   const films = await getAllFilms();
 
   expect(films).toHaveLength(200);
-});
-
-test("filmDays gives each day's films in the order given, with only the fields an entry shows", () => {
-  const watch = (
-    watchedDate: string,
-    filmTitle: string,
-    content = "",
-  ): Film => ({
-    watchedDate,
-    filmTitle,
-    year: 1991,
-    rating: 4,
-    reviewLink: "https://letterboxd.com/review",
-    content,
-    meta: { image: "poster.jpg", runtime: 102, original_language: "en" },
-  });
-
-  const days = filmDays([
-    watch("2020-01-02", "First listed on the second", "<p>Thoughts</p>"),
-    watch("2020-01-01", "Only on the first"),
-    watch("2020-01-02", "Second listed on the second"),
-  ]);
-
-  const shown = (
-    watchedDate: string,
-    filmTitle: string,
-    hasReview: boolean,
-  ) => ({
-    watchedDate,
-    filmTitle,
-    year: 1991,
-    rating: 4,
-    reviewLink: "https://letterboxd.com/review",
-    hasReview,
-    meta: { image: "poster.jpg" },
-  });
-  expect(days).toEqual([
-    {
-      day: "2020-01-01",
-      entries: [shown("2020-01-01", "Only on the first", false)],
-    },
-    {
-      day: "2020-01-02",
-      entries: [
-        shown("2020-01-02", "First listed on the second", true),
-        shown("2020-01-02", "Second listed on the second", false),
-      ],
-    },
-  ]);
 });

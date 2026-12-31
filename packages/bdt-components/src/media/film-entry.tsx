@@ -24,7 +24,7 @@ export const FilmEntry = ({ film, underDay }: FilmProps): JSX.Element => (
       titleStyle={filmTitle}
       spot="films"
       type="Watched"
-      date={film.watchedDate}
+      date={film.day}
       underDay={underDay}
     >
       <FilmRatingSquares rating={film.rating} />

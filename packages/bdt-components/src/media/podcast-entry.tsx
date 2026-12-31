@@ -34,7 +34,7 @@ export const PodcastEntry = ({
       titleStyle={textTitle}
       spot="podcasts"
       type="Listened"
-      date={podcast.listenDate}
+      date={podcast.day}
       underDay={underDay}
       credits={[
         podcast.feedTitle && podcast.episodeURL ? (

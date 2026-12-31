@@ -1,5 +1,5 @@
 import type { GetStaticPaths } from "astro";
-import { podcastDays } from "@podcast-fetcher/getAllPodcasts";
+import { podcastDays } from "@data-wranglers/summaries";
 import siteData from "../../../data/siteData";
 import { dayFilePaths } from "../../../day-files";
 

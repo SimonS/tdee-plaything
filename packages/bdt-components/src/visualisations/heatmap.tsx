@@ -250,9 +250,8 @@ const Heatmap = ({
   currentYear: number;
   spot: Spot;
 } & Section): JSX.Element | null => {
-  const first = data[0];
-  if (!first) return null;
-  const firstYear = Number(first.day.slice(0, 4));
+  if (data.length === 0) return null;
+  const firstYear = Math.min(...data.map(({ day }) => Number(day.slice(0, 4))));
 
   return (
     <div
