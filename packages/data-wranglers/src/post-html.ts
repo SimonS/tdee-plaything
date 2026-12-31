@@ -10,6 +10,7 @@ const SHORTEST_SUMMARY = 41;
 const WORDS_IN_SUMMARY = 26;
 
 const LINK_LABEL = /^Link\b[\s:.–—-]*/;
+const UPDATE_LABEL = /^Update\b/;
 const PINBOARD = "Pinboard";
 const PINBOARD_CREDIT = `federated from ${PINBOARD}`;
 
@@ -32,8 +33,16 @@ export const firstWords = (text: string, count: number): string => {
   return words.length > count ? `${start}…` : start;
 };
 
+const removeUpdateNotice = ($: CheerioAPI): void => {
+  const opening = $("body > p:first-child");
+  const inItalics = tidy(opening.children("em").text());
+  if (UPDATE_LABEL.test(inItalics) && inItalics === tidy(opening.text()))
+    opening.remove();
+};
+
 export const summaryOf = (html: string): string => {
   const $ = load(html);
+  removeUpdateNotice($);
   $("h1, h2, h3, h4, h5, h6").remove();
   const text = wordsIn($);
 

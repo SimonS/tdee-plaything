@@ -345,6 +345,58 @@ describe("writingOf", () => {
     ).toBe("We walked for an hour along the canal. It rained.");
   });
 
+  it.each([
+    ["", ""],
+    [" with spaces around it", " "],
+  ])(
+    "leaves an update notice%s at the top out of an Article's summary",
+    (_, space) => {
+      const rest = "We walked for an hour along the canal. It rained.";
+
+      expect(
+        summaryOf(
+          `<p>${space}<em>Update &#8211; 1/2/2021: I've since <a href="https://example.com/">moved away</a>.</em>${space}</p>\n<h2>The plan</h2>\n<p>${rest}</p>`,
+        ),
+      ).toBe(rest);
+    },
+  );
+
+  it.each([
+    ["in roman type", "<p>Update: we moved.</p>", "Update: we moved."],
+    [
+      "that goes on in roman type",
+      "<p><em>Update:</em> we moved.</p>",
+      "Update: we moved.",
+    ],
+    [
+      "in bold",
+      "<p><strong>Update: we moved.</strong></p>",
+      "Update: we moved.",
+    ],
+    [
+      "in italics that only mentions an update",
+      "<p><em>An Update on sheds.</em></p>",
+      "An Update on sheds.",
+    ],
+    [
+      "in italics about something else",
+      "<p><em>Updates to follow.</em></p>",
+      "Updates to follow.",
+    ],
+  ])("keeps an opening %s in an Article's summary", (_, opening, text) => {
+    const rest = "We walked for an hour along the canal.";
+
+    expect(summaryOf(`${opening}\n<p>${rest}</p>`)).toBe(`${text} ${rest}`);
+  });
+
+  it("keeps an update further down in an Article's summary", () => {
+    expect(
+      summaryOf(
+        "<p>We walked for an hour.</p>\n<p><em>Update: it rained all day.</em></p>",
+      ),
+    ).toBe("We walked for an hour. Update: it rained all day.");
+  });
+
   it("sums an Article up in its first 26 words when whole sentences give 40 characters or fewer", () => {
     const words = (count: number) =>
       Array.from({ length: count }, (_, i) => `Word${i + 1}`).join(" ");
