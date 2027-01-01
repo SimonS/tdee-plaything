@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { Post } from "@tdee/data-wranglers/src/writing";
+import { CreditLinks } from "../credits/credit-links";
 import { Credits } from "../credits/credits";
 import { dateCredit } from "../dates/published-date";
 import { display } from "../typography/display.module.css";
@@ -44,6 +45,11 @@ export const PostPage = ({ post }: { post: Post }): JSX.Element => (
         className={`${prose} ${text}`}
         dangerouslySetInnerHTML={{ __html: post.html }}
       />
+      {post.tags.length > 0 && (
+        <div className={styles.tags}>
+          <CreditLinks label="Tags" links={post.tags} />
+        </div>
+      )}
     </article>
     <Neighbours older={post.older} newer={post.newer} />
   </div>

@@ -1,6 +1,5 @@
 import type { JSX } from "react";
-import { titleLink } from "../interactions/title-link.module.css";
-import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
+import { TitleLink } from "../interactions/title-link";
 import { visuallyHidden } from "../typography/visually-hidden.module.css";
 import * as styles from "./away-title.module.css";
 
@@ -16,17 +15,15 @@ export const AwayTitle = ({
   const words = children.split(" ");
   const last = words.pop();
   return (
-    <a className={titleLink} href={address}>
-      <span className={underlineOnHover}>
-        {words.map((word) => `${word} `)}
-        <span className={styles.together}>
-          {last}
-          <svg className={styles.arrow} viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M4 14L14 4M6 4H14V12" />
-          </svg>
-          <span className={visuallyHidden}> (on another site)</span>
-        </span>
+    <TitleLink address={address}>
+      {words.map((word) => `${word} `)}
+      <span className={styles.together}>
+        {last}
+        <svg className={styles.arrow} viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M4 14L14 4M6 4H14V12" />
+        </svg>
+        <span className={visuallyHidden}> (on another site)</span>
       </span>
-    </a>
+    </TitleLink>
   );
 };

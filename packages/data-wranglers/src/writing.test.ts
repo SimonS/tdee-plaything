@@ -1,5 +1,5 @@
 import type { WPPost } from "@tdee/types/src/bdt";
-import writingOf, { postsIn, subjects, yearsOf } from "./writing";
+import writingOf, { postsIn, subjects, tagsIn, yearsOf } from "./writing";
 
 const post = (changes: Partial<WPPost> = {}): WPPost => ({
   title: "A walk by the canal",
@@ -24,6 +24,14 @@ const inCategories = (...slugs: string[]) =>
   post({
     slug: slugs.join("-"),
     categories: { nodes: slugs.map((slug) => ({ name: slug, slug })) },
+  });
+
+const withTags = (slug: string, ...names: string[]) =>
+  post({
+    slug,
+    tags: {
+      nodes: names.map((name) => ({ name, slug: name.toLowerCase() })),
+    },
   });
 
 const link = (content: string, title: string | null = "Tidy sheds") =>
@@ -340,6 +348,25 @@ describe("writingOf", () => {
     expect(none!.subjects).toEqual([]);
   });
 
+  it("gives each Post its Tags, in the order given", () => {
+    const [tagged, untagged] = writingOf([
+      withTags("a", "Locks", "Boats"),
+      withTags("b"),
+    ]);
+
+    expect(tagged!.tags).toEqual([
+      { name: "Locks", slug: "locks", address: "/tags/locks/" },
+      { name: "Boats", slug: "boats", address: "/tags/boats/" },
+    ]);
+    expect(untagged!.tags).toEqual([]);
+  });
+
+  it("encodes a Tag's special characters in its address", () => {
+    expect(writingOf([withTags("a", "★")])[0]!.tags).toEqual([
+      { name: "★", slug: "★", address: "/tags/%E2%98%85/" },
+    ]);
+  });
+
   const summaryOf = (content: string) => {
     const [article] = writingOf([post({ content })]);
     return article!.kind === "article" ? article!.summary : undefined;
@@ -472,5 +499,51 @@ describe("postsIn", () => {
     const technical = subjects.find(({ slug }) => slug === "technical")!;
 
     expect(postsIn(technical, writing)).toEqual([writing[0], writing[2]]);
+  });
+});
+
+describe("tagsIn", () => {
+  it("gives each Tag in use once, with all its Posts in the order given", () => {
+    const writing = writingOf([
+      withTags("c", "Boats", "Locks"),
+      withTags("b"),
+      withTags("a", "Boats"),
+    ]);
+
+    expect(tagsIn(writing)).toEqual([
+      {
+        name: "Boats",
+        slug: "boats",
+        address: "/tags/boats/",
+        posts: [writing[0], writing[2]],
+      },
+      {
+        name: "Locks",
+        slug: "locks",
+        address: "/tags/locks/",
+        posts: [writing[0]],
+      },
+    ]);
+  });
+
+  it("puts Tags in alphabetical order, ignoring case", () => {
+    const writing = writingOf([
+      withTags("a", "walks", "Boats", "Zips", "apps"),
+    ]);
+
+    expect(tagsIn(writing).map(({ name }) => name)).toEqual([
+      "apps",
+      "Boats",
+      "walks",
+      "Zips",
+    ]);
+  });
+
+  it("keeps a Tag apart from a Subject of the same name", () => {
+    const writing = writingOf([withTags("b", "Meta"), inCategories("meta")]);
+    const meta = subjects.find(({ slug }) => slug === "meta")!;
+
+    expect(tagsIn(writing)[0]!.posts).toEqual([writing[0]]);
+    expect(postsIn(meta, writing)).toEqual([writing[1]]);
   });
 });

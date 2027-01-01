@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { PostList } from "@components/writing/post-list";
+import { TagMasthead } from "@components/writing/tag-masthead";
+import { tagsIn } from "@data-wranglers/writing.ts";
+import siteData from "../../data/siteData";
+
+export async function getStaticPaths() {
+  const { writing } = await siteData();
+  return tagsIn(writing).map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+---
+
+<BaseLayout title={tag.name}>
+  <TagMasthead tag={tag} />
+  <PostList posts={tag.posts} />
+</BaseLayout>

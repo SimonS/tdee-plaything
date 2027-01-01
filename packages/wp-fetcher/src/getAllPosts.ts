@@ -5,13 +5,13 @@ const getAllPosts = () =>
   getAllNodes<WPPost>({
     name: "posts",
     where: "{ orderby: { field: DATE, order: DESC } }",
-    pageSize: 20,
+    pageSize: 10,
     fields: [
       "title",
       "slug",
       "date",
       "content",
-      "tags { nodes { name slug } }",
+      "tags(first: 50) { nodes { name slug } }",
       "categories { nodes { name slug } }",
       "postFormats { nodes { slug } }",
     ],

@@ -3,29 +3,3 @@
   flex-direction: column;
   gap: var(--section-gap);
 }
-
-.posts {
-  list-style: none;
-}
-
-.posts .row {
-  align-items: baseline;
-  border-bottom: 1px solid var(--ink);
-  display: grid;
-  gap: 0 1.5rem;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  margin-top: 0;
-  padding-block: 1.35rem;
-}
-
-.date {
-  justify-self: start;
-  text-decoration: none;
-}
-
-@media (max-width: 599px) {
-  .posts .row {
-    gap: 0.4rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-}

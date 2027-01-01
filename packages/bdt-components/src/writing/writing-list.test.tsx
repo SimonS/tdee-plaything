@@ -1,48 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
-import type { Article, Link, Note } from "@tdee/data-wranglers/src/writing";
 import { columnCount } from "../test-support/columns";
 import { renderOnPhone } from "../test-support/phone";
+import { article, link, note } from "../test-support/posts";
 import { WritingList } from "./writing-list";
-
-const article: Article = {
-  kind: "article",
-  title: "A walk by the canal",
-  name: "A walk by the canal",
-  slug: "a-walk-by-the-canal",
-  address: "/writing/a-walk-by-the-canal/",
-  date: "2016-02-15T10:00:00",
-  html: "<p>We walked for an hour. Then home.</p>",
-  subjects: [],
-  summary: "We walked for an hour.",
-};
-
-const link: Link = {
-  kind: "link",
-  title: "How to tidy sheds",
-  name: "How to tidy sheds",
-  slug: "tidy-sheds",
-  address: "/writing/tidy-sheds/",
-  date: "2016-01-03T10:00:00",
-  html: "<p>So tidy.</p>",
-  subjects: [],
-  away: {
-    address: "https://sheds.example.com/tidy/",
-    domain: "sheds.example.com",
-  },
-  remark: "So tidy.",
-};
-
-const note: Note = {
-  kind: "note",
-  title: "Milk",
-  name: "Milk",
-  slug: "milk",
-  address: "/writing/milk/",
-  date: "2015-12-31T10:00:00",
-  html: "<p>We’re out of milk.</p>",
-  subjects: [],
-  text: "We’re out of milk.",
-};
 
 const years = [
   { year: "2016", posts: [article, link] },

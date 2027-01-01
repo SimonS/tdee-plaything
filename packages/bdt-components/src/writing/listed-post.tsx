@@ -5,8 +5,7 @@ import type {
   Note,
   Post,
 } from "@tdee/data-wranglers/src/writing";
-import { titleLink } from "../interactions/title-link.module.css";
-import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
+import { TitleLink } from "../interactions/title-link";
 import { credits } from "../typography/credits.module.css";
 import { display } from "../typography/display.module.css";
 import { prose } from "../typography/prose.module.css";
@@ -19,25 +18,28 @@ const Words = ({ children }: { children: string }) => (
   </div>
 );
 
-const ListedArticle = ({ post }: { post: Article }) => (
+interface ListedProps<P extends Post> {
+  post: P;
+  titleAs: "h2" | "h3";
+}
+
+const ListedArticle = ({ post, titleAs: Title }: ListedProps<Article>) => (
   <>
-    <h3
+    <Title
       // Stryker disable next-line StringLiteral: visual only
       className={`${display} ${styles.articleTitle}`}
     >
-      <a className={titleLink} href={post.address}>
-        <span className={underlineOnHover}>{post.name}</span>
-      </a>
-    </h3>
+      <TitleLink address={post.address}>{post.name}</TitleLink>
+    </Title>
     <Words>{post.summary}</Words>
   </>
 );
 
-const ListedLink = ({ post }: { post: Link }) => (
+const ListedLink = ({ post, titleAs: Title }: ListedProps<Link>) => (
   <>
-    <h3 className={styles.linkTitle}>
+    <Title className={styles.linkTitle}>
       <AwayTitle address={post.away.address}>{post.name}</AwayTitle>
-    </h3>
+    </Title>
     <p
       // Stryker disable next-line StringLiteral: visual only
       className={`${credits} ${styles.domain}`}
@@ -50,19 +52,19 @@ const ListedLink = ({ post }: { post: Link }) => (
 
 const ListedNote = ({ post }: { post: Note }) => <Words>{post.text}</Words>;
 
-const Listed = ({ post }: { post: Post }) => {
+const Listed = ({ post, titleAs }: ListedProps<Post>) => {
   switch (post.kind) {
     case "article":
-      return <ListedArticle post={post} />;
+      return <ListedArticle post={post} titleAs={titleAs} />;
     case "link":
-      return <ListedLink post={post} />;
+      return <ListedLink post={post} titleAs={titleAs} />;
     case "note":
       return <ListedNote post={post} />;
   }
 };
 
-export const ListedPost = ({ post }: { post: Post }): JSX.Element => (
+export const ListedPost = (props: ListedProps<Post>): JSX.Element => (
   <div className={styles.post}>
-    <Listed post={post} />
+    <Listed {...props} />
   </div>
 );

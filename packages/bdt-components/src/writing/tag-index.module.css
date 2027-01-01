@@ -1,0 +1,58 @@
+.index {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  list-style: none;
+}
+
+.index li {
+  line-height: 0.95;
+  margin: 0;
+}
+
+.index .count {
+  font-family: var(--face-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-left: 0.2rem;
+  vertical-align: top;
+}
+
+.onOne {
+  font-size: 1.375rem;
+}
+
+.onTwo {
+  font-size: 2.25rem;
+}
+
+.onThreeOrFour {
+  font-size: 3.25rem;
+}
+
+.onFiveToSeven {
+  font-size: 4.75rem;
+}
+
+.onEightOrMore {
+  font-size: 8rem;
+}
+
+@media (max-width: 599px) {
+  .onTwo {
+    font-size: 2rem;
+  }
+
+  .onThreeOrFour {
+    font-size: 2.75rem;
+  }
+
+  .onFiveToSeven {
+    font-size: 3.75rem;
+  }
+
+  .onEightOrMore {
+    font-size: 6rem;
+  }
+}

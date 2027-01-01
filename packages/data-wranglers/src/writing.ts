@@ -15,9 +15,12 @@ export interface NamedLink {
   address: string;
 }
 
-export interface Subject extends NamedLink {
+interface Topic extends NamedLink {
   slug: string;
 }
+
+export type Subject = Topic;
+export type Tag = Topic;
 
 interface AnyPost extends NamedLink {
   title: string | null;
@@ -25,6 +28,7 @@ interface AnyPost extends NamedLink {
   date: string;
   html: string;
   subjects: Subject[];
+  tags: Tag[];
   newer?: NamedLink;
   older?: NamedLink;
 }
@@ -33,6 +37,10 @@ export type Article = AnyPost & { kind: "article"; summary: string };
 export type Link = AnyPost & { kind: "link"; away: Away; remark: string };
 export type Note = AnyPost & { kind: "note"; text: string };
 export type Post = Article | Link | Note;
+
+export interface TagInUse extends Tag {
+  posts: Post[];
+}
 
 const WORDS_IN_NAME = 7;
 
@@ -74,6 +82,13 @@ const subjectsOf = ({ categories }: WPPost): Subject[] => {
   return subjects.filter(({ slug }) => slugs.includes(slug));
 };
 
+const tagsOf = ({ tags }: WPPost): Tag[] =>
+  tags.nodes.map(({ name, slug }) => ({
+    name,
+    slug,
+    address: `/tags/${encodeURIComponent(slug)}/`,
+  }));
+
 const LINK = "post-format-link";
 const NOTES = ["post-format-aside", "post-format-status"];
 
@@ -91,6 +106,7 @@ const postOf = (post: WPPost, addresses: Map<string, string>): Post => {
     date,
     html,
     subjects: subjectsOf(post),
+    tags: tagsOf(post),
   });
 
   const away = isLink && awayIn(html);
@@ -120,10 +136,21 @@ const writingOf = (posts: WPPost[]): Post[] => {
     .map((post, i, all) => ({ ...post, newer: all[i - 1], older: all[i + 1] }));
 };
 
-export const postsIn = (subject: Subject, writing: Post[]): Post[] =>
+export const postsIn = (topic: Topic, writing: Post[]): Post[] =>
   writing.filter((post) =>
-    post.subjects.some(({ slug }) => slug === subject.slug),
+    [...post.subjects, ...post.tags].some(
+      ({ address }) => address === topic.address,
+    ),
   );
+
+export const tagsIn = (writing: Post[]): TagInUse[] => {
+  const tags = new Map(
+    writing.flatMap((post) => post.tags).map((tag) => [tag.slug, tag]),
+  );
+  return [...tags.values()]
+    .map((tag) => ({ ...tag, posts: postsIn(tag, writing) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+};
 
 export interface Year {
   year: string;
