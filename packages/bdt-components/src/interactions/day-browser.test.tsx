@@ -11,6 +11,7 @@ const steps = [{ from: 0, desktop: 3, phone: 2 }];
 
 const aggregated = [
   { day: "2026-01-07", value: 1 },
+  { day: "2026-01-02", value: 1 },
   { day: "2025-03-12", value: 2 },
   { day: "2025-03-10", value: 1 },
 ];
@@ -63,7 +64,7 @@ describe("the chosen mark", () => {
     expect(chosen(phone)).toEqual(["Week 2: 1 thing"]);
 
     await user.click(
-      phone.getByRole("button", { name: "2026: 1 thing. Show every day" }),
+      phone.getByRole("button", { name: "2026: 2 things. Show every day" }),
     );
 
     expect(chosen(phone)).toEqual(["7 Jan 2026: 1 thing"]);
@@ -112,11 +113,11 @@ describe("the entries shown", () => {
     const user = userEvent.setup();
     render(browser());
 
-    await user.click(mark("8 Jan 2026: 0 things"));
+    await user.click(mark("2 Jan 2026: 1 thing"));
 
     expect(await screen.findByText("Fetched")).toBeInTheDocument();
     expect(screen.queryByText("Latest")).toBeNull();
-    expect(screen.getByRole("heading")).toHaveTextContent(/^Thu 8 Jan 2026$/);
+    expect(screen.getByRole("heading")).toHaveTextContent(/^Fri 2 Jan 2026$/);
   });
 
   it("say they're loading until they arrive", async () => {
@@ -124,30 +125,33 @@ describe("the entries shown", () => {
     const user = userEvent.setup();
     render(browser());
 
-    await user.click(mark("8 Jan 2026: 0 things"));
+    await user.click(mark("2 Jan 2026: 1 thing"));
 
-    expect(screen.getByRole("heading")).toHaveTextContent(/^Thu 8 Jan 2026$/);
+    expect(screen.getByRole("heading")).toHaveTextContent(/^Fri 2 Jan 2026$/);
     expect(screen.getByText("Loading…")).toBeInTheDocument();
     expect(screen.queryByText("No things")).toBeNull();
     expect(screen.queryByText("Latest")).toBeNull();
   });
 
   it("say so when a day has none", async () => {
-    fetchMock.mockReturnValue(respondWith(404));
     const user = userEvent.setup();
     render(browser());
 
     await user.click(mark("8 Jan 2026: 0 things"));
 
     expect(await screen.findByText("No things")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("say so when they can't be loaded", async () => {
-    fetchMock.mockReturnValue(respondWith(500));
+  it.each([
+    ["their file is missing", 404],
+    ["they can't be served", 500],
+  ])("say so when %s", async (_, status) => {
+    fetchMock.mockReturnValue(respondWith(status));
     const user = userEvent.setup();
     render(browser());
 
-    await user.click(mark("8 Jan 2026: 0 things"));
+    await user.click(mark("2 Jan 2026: 1 thing"));
 
     expect(await screen.findByText("Couldn't load things")).toBeInTheDocument();
     expect(screen.queryByText("No things")).toBeNull();
@@ -178,8 +182,19 @@ describe("the date heading", () => {
     const user = userEvent.setup();
     render(browser());
 
-    await user.click(mark("8 Jan 2026: 0 things"));
+    await user.click(mark("2 Jan 2026: 1 thing"));
     await screen.findByText("Fetched");
+
+    expect(scrolledTo.mock.calls).toEqual([["Fri 2 Jan 2026"]]);
+  });
+
+  it("is scrolled to when a day has none", async () => {
+    headingAt(-1, 30);
+    const user = userEvent.setup();
+    render(browser());
+
+    await user.click(mark("8 Jan 2026: 0 things"));
+    await screen.findByText("No things");
 
     expect(scrolledTo.mock.calls).toEqual([["Thu 8 Jan 2026"]]);
   });
@@ -205,7 +220,7 @@ describe("the date heading", () => {
       const user = userEvent.setup();
       render(browser());
 
-      await user.click(mark("8 Jan 2026: 0 things"));
+      await user.click(mark("2 Jan 2026: 1 thing"));
       await screen.findByText("Fetched");
 
       expect(scrolledTo).not.toHaveBeenCalled();
@@ -229,8 +244,8 @@ describe("the date heading", () => {
     const user = userEvent.setup();
     render(browser());
 
-    await user.click(mark("8 Jan 2026: 0 things"));
-    expect(announced()).toHaveTextContent("Thu 8 Jan 2026");
+    await user.click(mark("2 Jan 2026: 1 thing"));
+    expect(announced()).toHaveTextContent("Fri 2 Jan 2026");
 
     resolve(await respondWith(200, ["Fetched"]));
     await screen.findByText("Fetched");
@@ -239,7 +254,6 @@ describe("the date heading", () => {
   });
 
   it("is announced with the message when a day has none", async () => {
-    fetchMock.mockReturnValue(respondWith(404));
     const user = userEvent.setup();
     render(browser());
 

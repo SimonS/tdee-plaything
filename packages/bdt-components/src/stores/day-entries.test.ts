@@ -8,6 +8,8 @@ const fetchMock = stubFetch();
 
 const urlFor = (day: string) => `/things/day/${day}.json`;
 
+const logged = (day: string) => [{ day, value: 1 }];
+
 it("starts on the latest day, without fetching its entries", () => {
   const store = createDayStore<Entry>(urlFor, {
     day: "2022-01-01",
@@ -33,7 +35,7 @@ it("loads the selected day's entries from its file", async () => {
   fetchMock.mockReturnValue(respondWith(200, [{ title: "First" }]));
   const store = createDayStore<Entry>(urlFor);
 
-  await store.select("2022-01-01");
+  await store.select(logged("2022-01-01"));
 
   expect(fetchMock).toHaveBeenCalledWith("/things/day/2022-01-01.json");
   expect(store.get()).toEqual({
@@ -43,12 +45,12 @@ it("loads the selected day's entries from its file", async () => {
   });
 });
 
-it("treats a day with no file as a day with no entries", async () => {
-  fetchMock.mockReturnValue(respondWith(404));
+it("shows a day with nothing logged as empty, without a request", async () => {
   const store = createDayStore<Entry>(urlFor);
 
-  await store.select("2022-01-02");
+  await store.select([{ day: "2022-01-02", value: 0 }]);
 
+  expect(fetchMock).not.toHaveBeenCalled();
   expect(store.get()).toEqual({
     chosen: { from: "2022-01-02", to: "2022-01-02" },
     status: "loaded",
@@ -56,11 +58,14 @@ it("treats a day with no file as a day with no entries", async () => {
   });
 });
 
-it("reports an error when the server fails", async () => {
-  fetchMock.mockReturnValue(respondWith(500));
+it.each([
+  ["is missing", 404],
+  ["can't be served", 500],
+])("reports an error when the day's file %s", async (_, status) => {
+  fetchMock.mockReturnValue(respondWith(status));
   const store = createDayStore<Entry>(urlFor);
 
-  await store.select("2022-01-03");
+  await store.select(logged("2022-01-03"));
 
   expect(store.get()).toEqual({
     chosen: { from: "2022-01-03", to: "2022-01-03" },
@@ -73,7 +78,7 @@ it("reports an error when the request can't be made", async () => {
   fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
   const store = createDayStore<Entry>(urlFor);
 
-  await store.select("2022-01-03");
+  await store.select(logged("2022-01-03"));
 
   expect(store.get()).toEqual({
     chosen: { from: "2022-01-03", to: "2022-01-03" },
@@ -85,10 +90,10 @@ it("reports an error when the request can't be made", async () => {
 it("shows the day as loading, without the previous day's entries, until its file arrives", async () => {
   fetchMock.mockReturnValueOnce(respondWith(200, [{ title: "First" }]));
   const store = createDayStore<Entry>(urlFor);
-  await store.select("2022-01-01");
+  await store.select(logged("2022-01-01"));
 
   fetchMock.mockReturnValueOnce(new Promise<Response>(() => {}));
-  void store.select("2022-01-02");
+  void store.select(logged("2022-01-02"));
 
   expect(store.get()).toEqual({
     chosen: { from: "2022-01-02", to: "2022-01-02" },
@@ -104,8 +109,8 @@ it("ends on the second day when the first day's file arrives after it", async ()
     .mockReturnValueOnce(respondWith(200, [{ title: "Second" }]));
   const store = createDayStore<Entry>(urlFor);
 
-  const first = store.select("2022-01-01");
-  await store.select("2022-01-02");
+  const first = store.select(logged("2022-01-01"));
+  await store.select(logged("2022-01-02"));
   slow.resolve(await respondWith(200, [{ title: "First" }]));
   await first;
 
@@ -123,8 +128,8 @@ it("ends on the second day when the first day's request fails after it", async (
     .mockReturnValueOnce(respondWith(200, [{ title: "Second" }]));
   const store = createDayStore<Entry>(urlFor);
 
-  const first = store.select("2022-01-01");
-  await store.select("2022-01-02");
+  const first = store.select(logged("2022-01-01"));
+  await store.select(logged("2022-01-02"));
   slow.reject(new TypeError("Failed to fetch"));
   await first;
 
@@ -135,7 +140,7 @@ it("ends on the second day when the first day's request fails after it", async (
   });
 });
 
-describe("selectWeek", () => {
+describe("a week", () => {
   const week = [
     { day: "2022-01-03", value: 0 },
     { day: "2022-01-04", value: 1 },
@@ -151,7 +156,7 @@ describe("selectWeek", () => {
       .mockReturnValueOnce(respondWith(200, [{ title: "A" }]));
     const store = createDayStore<Entry>(urlFor);
 
-    const loading = store.selectWeek(week);
+    const loading = store.select(week);
     expect(store.get()).toEqual({
       chosen: { from: "2022-01-03", to: "2022-01-09" },
       status: "loading",
@@ -171,13 +176,16 @@ describe("selectWeek", () => {
     });
   });
 
-  it("reports an error when any of its days fails", async () => {
+  it.each([
+    ["is missing", 404],
+    ["can't be served", 500],
+  ])("reports an error when one of its files %s", async (_, status) => {
     fetchMock
       .mockReturnValueOnce(respondWith(200, [{ title: "A" }]))
-      .mockReturnValueOnce(respondWith(500));
+      .mockReturnValueOnce(respondWith(status));
     const store = createDayStore<Entry>(urlFor);
 
-    await store.selectWeek(week);
+    await store.select(week);
 
     expect(store.get()).toEqual({
       chosen: { from: "2022-01-03", to: "2022-01-09" },
@@ -193,8 +201,8 @@ describe("selectWeek", () => {
       .mockReturnValue(respondWith(200, [{ title: "Day" }]));
     const store = createDayStore<Entry>(urlFor);
 
-    const first = store.selectWeek(week);
-    await store.select("2022-01-03");
+    const first = store.select(week);
+    await store.select(logged("2022-01-03"));
     slow.resolve(await respondWith(200, [{ title: "Week" }]));
     await first;
 

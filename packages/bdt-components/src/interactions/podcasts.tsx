@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { PodcastSummary } from "@tdee/types/src/bdt";
 import { PodcastEntry } from "../media/podcast-entry";
+import { dayFileUrl } from "../stores/day-entries";
 import type { Step } from "../visualisations/heatmap-year";
 import { DayBrowser, type DayBrowserData } from "./day-browser";
 
@@ -23,7 +24,7 @@ export const weekSteps: Step[] = [
 const PodcastsByDay = (props: DayBrowserData<PodcastSummary>): JSX.Element => (
   <DayBrowser
     {...props}
-    urlFor={(day) => `/podcasts/day/${day}.json`}
+    urlFor={(day) => dayFileUrl("podcasts", day)}
     display={{
       empty: "No listens recorded",
       failed: "Couldn't load these podcasts. Try again.",
