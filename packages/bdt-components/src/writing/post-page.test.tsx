@@ -1,19 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import type { Article, Link } from "@tdee/data-wranglers/src/writing";
 import { renderOnPhone } from "../test-support/phone";
+import { article } from "../test-support/posts";
 import { PostPage } from "./post-page";
 
 const post: Article = {
-  kind: "article",
-  title: "A walk by the canal",
-  name: "A walk by the canal",
-  slug: "a-walk-by-the-canal",
-  address: "/writing/a-walk-by-the-canal/",
-  date: "2016-02-15T10:00:00",
+  ...article,
   html: "<p>We walked for <em>an hour</em>.</p>",
-  summary: "We walked for an hour.",
-  subjects: [],
-  tags: [],
   newer: { name: "The newer one", address: "/writing/the-newer-one/" },
   older: { name: "The older one", address: "/writing/the-older-one/" },
 };

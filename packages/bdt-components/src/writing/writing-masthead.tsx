@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import type { Subject } from "@tdee/data-wranglers/src/writing";
-import { LinkedMasthead, allTags } from "./linked-masthead";
+import { allTags } from "./all-tags";
+import { LinkedMasthead } from "./linked-masthead";
 
 interface WritingMastheadProps {
   title: string;

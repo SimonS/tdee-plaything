@@ -3,18 +3,19 @@ import { colours } from "../tokens/tokens";
 import { TagMasthead } from "./tag-masthead";
 import "../tokens/tokens.css";
 
-const linksFor = (slug: string) => {
+const renderFor = (slug: string) =>
   render(
     <TagMasthead tag={{ name: "A tag", slug, address: `/tags/${slug}/` }} />,
   );
-  return screen
+
+const links = () =>
+  screen
     .getAllByRole("link")
     .map((link) => [link.textContent, link.getAttribute("href")]);
-};
 
 describe("TagMasthead", () => {
   it("titles the page with the Tag's name", () => {
-    linksFor("boats");
+    renderFor("boats");
 
     expect(
       screen.getByRole("heading", { level: 1, name: "A tag" }),
@@ -22,14 +23,16 @@ describe("TagMasthead", () => {
   });
 
   it("links the running Tag to all Tags and to Activities", () => {
-    expect(linksFor("running")).toEqual([
+    renderFor("running");
+
+    expect(links()).toEqual([
       ["All tags", "/tags/"],
       ["Activities", "/activities/"],
     ]);
   });
 
   it("marks the link to Activities with its pink square", () => {
-    linksFor("running");
+    renderFor("running");
 
     expect(
       screen
@@ -39,6 +42,8 @@ describe("TagMasthead", () => {
   });
 
   it("links any other Tag only to all Tags", () => {
-    expect(linksFor("boats")).toEqual([["All tags", "/tags/"]]);
+    renderFor("boats");
+
+    expect(links()).toEqual([["All tags", "/tags/"]]);
   });
 });

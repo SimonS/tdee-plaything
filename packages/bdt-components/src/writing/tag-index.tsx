@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import type { TagInUse } from "@tdee/data-wranglers/src/writing";
-import { titleLink } from "../interactions/title-link.module.css";
-import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
+import { TitleLink } from "../interactions/title-link";
 import { display } from "../typography/display.module.css";
 import { visuallyHidden } from "../typography/visually-hidden.module.css";
 import * as styles from "./tag-index.module.css";
@@ -18,9 +17,7 @@ const IndexedTag = ({ tag }: { tag: TagInUse }) => {
   const count = tag.posts.length;
   return (
     <li className={`${display} ${sizeFor(count)}`}>
-      <a className={titleLink} href={tag.address}>
-        <span className={underlineOnHover}>{tag.name}</span>
-      </a>
+      <TitleLink address={tag.address}>{tag.name}</TitleLink>
       {count > 1 && (
         <sup className={styles.count}>
           <span className={visuallyHidden}> </span>

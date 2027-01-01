@@ -1,4 +1,5 @@
 import type { CSSProperties, JSX } from "react";
+import type { CreditLink } from "../credits/credit-links";
 import { linkRow } from "../interactions/link-row.module.css";
 import { touchTarget } from "../interactions/touch-target.module.css";
 import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
@@ -34,6 +35,12 @@ const sections: { section: Section; label: string; mark: Mark }[] = [
 ];
 
 export const sectionHref = (section: Section): string => `/${paths[section]}/`;
+
+export const spotSectionLink = (section: Section & Spot): CreditLink => ({
+  name: sections.find((listed) => listed.section === section)!.label,
+  address: sectionHref(section),
+  spot: section,
+});
 
 export const sectionFor = (pathname: string): Section | undefined => {
   const [, first] = pathname.split("/");

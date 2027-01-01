@@ -9,8 +9,6 @@ interface LinkedMastheadProps {
   links: CreditLink[];
 }
 
-export const allTags: CreditLink = { name: "All tags", address: "/tags/" };
-
 export const LinkedMasthead = ({
   title,
   label,

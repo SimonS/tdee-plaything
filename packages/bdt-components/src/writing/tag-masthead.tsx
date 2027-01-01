@@ -1,19 +1,10 @@
 import type { JSX } from "react";
 import type { Tag } from "@tdee/data-wranglers/src/writing";
-import type { CreditLink } from "../credits/credit-links";
-import { sectionHref } from "../nav/nav";
-import { LinkedMasthead, allTags } from "./linked-masthead";
+import { spotSectionLink } from "../nav/nav";
+import { allTags } from "./all-tags";
+import { LinkedMasthead } from "./linked-masthead";
 
-const sectionLinks = new Map<string, CreditLink>([
-  [
-    "running",
-    {
-      name: "Activities",
-      address: sectionHref("activities"),
-      spot: "activities",
-    },
-  ],
-]);
+const sectionLinks = new Map([["running", spotSectionLink("activities")]]);
 
 export const TagMasthead = ({ tag }: { tag: Tag }): JSX.Element => {
   const sectionLink = sectionLinks.get(tag.slug);

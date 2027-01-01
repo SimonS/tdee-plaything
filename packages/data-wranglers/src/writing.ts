@@ -137,8 +137,10 @@ const writingOf = (posts: WPPost[]): Post[] => {
 };
 
 export const postsIn = (topic: Topic, writing: Post[]): Post[] =>
-  writing.filter(({ subjects: inSubjects, tags }) =>
-    [...inSubjects, ...tags].some(({ address }) => address === topic.address),
+  writing.filter((post) =>
+    [...post.subjects, ...post.tags].some(
+      ({ address }) => address === topic.address,
+    ),
   );
 
 export const tagsIn = (writing: Post[]): TagInUse[] => {

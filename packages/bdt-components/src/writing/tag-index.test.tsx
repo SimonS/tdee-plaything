@@ -1,26 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import type { Article, TagInUse } from "@tdee/data-wranglers/src/writing";
+import type { TagInUse } from "@tdee/data-wranglers/src/writing";
 import { renderOnPhone } from "../test-support/phone";
+import { article } from "../test-support/posts";
 import { TagIndex } from "./tag-index";
-
-const post: Article = {
-  kind: "article",
-  title: "A walk by the canal",
-  name: "A walk by the canal",
-  slug: "a-walk-by-the-canal",
-  address: "/writing/a-walk-by-the-canal/",
-  date: "2016-02-15T10:00:00",
-  html: "<p>We walked for an hour.</p>",
-  summary: "We walked for an hour.",
-  subjects: [],
-  tags: [],
-};
 
 const tag = (name: string, count: number): TagInUse => ({
   name,
   slug: name,
   address: `/tags/${name}/`,
-  posts: Array.from({ length: count }, () => post),
+  posts: Array.from({ length: count }, () => article),
 });
 
 describe("TagIndex", () => {
