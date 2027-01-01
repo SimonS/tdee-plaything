@@ -22,6 +22,14 @@ pnpm verify               # Tests, lint, and build then typecheck, side by side
 # compare builds, check a URL and watch for movement (options in packages/bdt-astro/scripts/check-page.mjs)
 pnpm check-page /films/ --click "Week 11: 1 film"
 
+# After a build: list the files that differ from a copy of an earlier build, or from a site for the paths
+# given (scripts/compare-builds.js)
+pnpm compare-builds /tmp/dist-before
+pnpm compare-builds https://playground.breakfastdinnertea.co.uk / /films/ /podcasts/page/1/
+
+# See which commit a deploy was built from
+curl -s https://playground.breakfastdinnertea.co.uk/build.json
+
 # Run tests or the type check for a single package
 pnpm --filter @tdee/bdt-components test
 pnpm --filter @tdee/bdt-cdk test
