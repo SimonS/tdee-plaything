@@ -2,6 +2,7 @@
 
 class HiddenTagsTest extends \WP_UnitTestCase
 {
+    use \bdt\SignsIn;
     use \bdt\UsesFreshGraphQLSchema;
 
     private const ALL = ['On a draft', 'On a private post', 'On a private post and a published one', 'Unused'];
@@ -9,10 +10,9 @@ class HiddenTagsTest extends \WP_UnitTestCase
 
     private $tags = [];
 
-    public function set_up()
+    public function setUp(): void
     {
-        parent::set_up();
-        \WPGraphQL::clear_schema();
+        parent::setUp();
 
         foreach (self::ALL as $name) {
             $this->tags[$name] = self::factory()->tag->create(['name' => $name]);
@@ -28,11 +28,6 @@ class HiddenTagsTest extends \WP_UnitTestCase
         wp_set_post_tags($id, $tags);
 
         return $id;
-    }
-
-    private function sign_in_as($role)
-    {
-        wp_set_current_user(self::factory()->user->create(['role' => $role]));
     }
 
     private function rest($route, $params = [])
@@ -65,7 +60,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_rest_lists_the_tags_a_reader_can_see($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         $response = $this->rest('/wp/v2/tags');
 
@@ -78,7 +73,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_rest_lists_tags_asked_for_by_id_only_if_a_reader_can_see_them($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         $response = $this->rest('/wp/v2/tags', ['include' => array_values($this->tags)]);
 
@@ -90,7 +85,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_rest_returns_one_tag_only_if_a_reader_can_see_it($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         foreach ($this->tags as $name => $id) {
             $response = $this->rest("/wp/v2/tags/$id");
@@ -103,7 +98,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_rest_search_finds_the_tags_a_reader_can_see($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         $response = $this->rest('/wp/v2/search', ['type' => 'term', 'subtype' => 'post_tag']);
 
@@ -119,13 +114,15 @@ class HiddenTagsTest extends \WP_UnitTestCase
         $this->assertSame(['On a draft', 'On a private post and a published one'], $names);
     }
 
-    public function test_an_unused_category_is_still_listed()
+    public function test_an_unused_category_is_still_shown()
     {
-        self::factory()->category->create(['name' => 'Unused category']);
+        $id = self::factory()->category->create(['name' => 'Unused category']);
 
         $this->assertContains('Unused category', $this->names($this->rest('/wp/v2/categories')->get_data()));
         $search = $this->rest('/wp/v2/search', ['type' => 'term', 'subtype' => 'category']);
         $this->assertContains('Unused category', $this->names($search->get_data(), 'title'));
+        $graphql = graphql(['query' => "{ category(id: $id, idType: DATABASE_ID) { name } }"]);
+        $this->assertSame(['name' => 'Unused category'], $graphql['data']['category']);
     }
 
     /**
@@ -133,7 +130,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_graphql_lists_the_tags_a_reader_can_see($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         $result = graphql(['query' => '{
             tags { nodes { name } }
@@ -152,7 +149,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_graphql_returns_one_tag_only_if_a_reader_can_see_it($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         foreach ($this->tags as $name => $id) {
             $slug = get_term($id)->slug;
@@ -170,7 +167,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
      */
     public function test_a_tag_has_a_page_only_if_a_reader_can_see_it($role, $visible)
     {
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         foreach ($this->tags as $name => $id) {
             $this->go_to(get_term_link($id));
@@ -199,6 +196,27 @@ class HiddenTagsTest extends \WP_UnitTestCase
         $this->go_to('/?tag=no-such-tag');
 
         $this->assertTrue(is_404());
+    }
+
+    public function deletions()
+    {
+        return [
+            'a tag' => ['tag', 'deleteTag'],
+            'a category' => ['category', 'deleteCategory'],
+        ];
+    }
+
+    /**
+     * @dataProvider deletions
+     */
+    public function test_graphql_names_what_an_editor_deletes($type, $mutation)
+    {
+        $this->sign_in_as('administrator');
+        $id = self::factory()->$type->create(['name' => 'Going']);
+
+        $result = graphql(['query' => "mutation { $mutation(input: { id: $id }) { $type { name } } }"]);
+
+        $this->assertSame(['name' => 'Going'], $result['data'][$mutation][$type]);
     }
 
     public function test_graphql_still_hides_a_private_post()
@@ -245,7 +263,7 @@ class HiddenTagsTest extends \WP_UnitTestCase
     public function test_photo_tags_are_shown_only_if_a_reader_can_see_a_photo_with_them($taxonomy, $role, $visible)
     {
         $this->create_tagged_photos($taxonomy);
-        $role && $this->sign_in_as($role);
+        $this->sign_in_as($role);
 
         $this->assertSame($visible, $this->names($this->rest("/wp/v2/$taxonomy")->get_data()));
         foreach (get_terms(['taxonomy' => $taxonomy]) as $term) {

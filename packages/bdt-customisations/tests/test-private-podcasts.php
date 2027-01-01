@@ -4,6 +4,7 @@ namespace bdt;
 
 class Test_Private_Podcasts extends \WP_UnitTestCase
 {
+    use SignsIn;
     use UsesFreshGraphQLSchema;
 
     private const LISTEN = [
@@ -62,11 +63,6 @@ class Test_Private_Podcasts extends \WP_UnitTestCase
         $response = rest_do_request($request);
 
         return apply_filters('rest_post_dispatch', $response, $this->server, $request)->get_data();
-    }
-
-    private function sign_in_as($role)
-    {
-        wp_set_current_user(self::factory()->user->create(['role' => $role]));
     }
 
     private function assert_private($id)

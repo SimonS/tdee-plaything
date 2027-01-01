@@ -2,7 +2,7 @@
 
 const BDT_TAG_TAXONOMIES = ['post_tag', 'attachment_tag', 'attachment_category'];
 
-function bdt_only_published_tags($query_args)
+function bdt_hide_tags_from_readers($query_args)
 {
     return current_user_can('edit_posts') ? $query_args : $query_args + ['bdt_only_published_tags' => true];
 }
@@ -29,14 +29,15 @@ add_filter('terms_clauses', function ($clauses, $taxonomies, $args) {
 
 function bdt_is_hidden_tag($term)
 {
-    return !get_terms(bdt_only_published_tags([
+    return !current_user_can('edit_posts') && !get_terms([
         'include' => [$term->term_id],
         'hide_empty' => false,
-    ]));
+        'bdt_only_published_tags' => true,
+    ]);
 }
 
 foreach (BDT_TAG_TAXONOMIES as $taxonomy) {
-    add_filter("rest_{$taxonomy}_query", 'bdt_only_published_tags');
+    add_filter("rest_{$taxonomy}_query", 'bdt_hide_tags_from_readers');
     add_filter("rest_prepare_{$taxonomy}", function ($response, $term) {
         return bdt_is_hidden_tag($term)
             ? new WP_Error('rest_term_invalid', __('Term does not exist.'), ['status' => 404])
@@ -44,9 +45,9 @@ foreach (BDT_TAG_TAXONOMIES as $taxonomy) {
     }, 10, 2);
 }
 
-add_filter('rest_term_search_query', 'bdt_only_published_tags');
-add_filter('wp_sitemaps_taxonomies_query_args', 'bdt_only_published_tags');
-add_filter('graphql_term_object_connection_query_args', 'bdt_only_published_tags');
+add_filter('rest_term_search_query', 'bdt_hide_tags_from_readers');
+add_filter('wp_sitemaps_taxonomies_query_args', 'bdt_hide_tags_from_readers');
+add_filter('graphql_term_object_connection_query_args', 'bdt_hide_tags_from_readers');
 
 add_filter('graphql_data_is_private', function ($is_private, $model_name, $data) {
     return $is_private || ($data instanceof WP_Term && bdt_is_hidden_tag($data));
