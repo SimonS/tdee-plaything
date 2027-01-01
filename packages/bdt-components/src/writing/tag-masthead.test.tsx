@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
+import { colours } from "../tokens/tokens";
 import { TagMasthead } from "./tag-masthead";
+import "../tokens/tokens.css";
 
 const linksFor = (slug: string) => {
   render(
@@ -24,6 +26,16 @@ describe("TagMasthead", () => {
       ["All tags", "/tags/"],
       ["Runs in Activities", "/activities/"],
     ]);
+  });
+
+  it("marks the link to Activities with its pink square", () => {
+    linksFor("running");
+
+    expect(
+      screen
+        .getByRole("link", { name: "Runs in Activities" })
+        .querySelector("[aria-hidden=true]"),
+    ).toHaveStyle({ backgroundColor: colours.spotActivities });
   });
 
   it("links any other Tag only to all Tags", () => {

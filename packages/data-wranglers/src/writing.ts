@@ -147,9 +147,7 @@ export const tagsIn = (writing: Post[]): TagInUse[] => {
   );
   return [...tags.values()]
     .map((tag) => ({ ...tag, posts: postsIn(tag, writing) }))
-    .sort((a, b) =>
-      a.name.localeCompare(b.name, "en", { sensitivity: "base" }),
-    );
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
 };
 
 export interface Year {
