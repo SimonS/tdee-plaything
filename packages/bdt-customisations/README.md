@@ -47,6 +47,10 @@ To correct a film matched to the wrong one, change its `tmdb_id`, and its `tmdb_
 
 WordPress's editor offers a post's format when the theme declares support for it. The plugin declares support for `link`, `aside` and `status`.
 
+## Hidden tags
+
+A tag is shown to everyone only once it's on a published post. Until then REST, GraphQL, the sitemap and the tag's own page treat it as missing, except for users who can edit posts. Media Library Assistant's tags and categories for photos work the same way: one is shown when it's on a photo in a published post, or in none.
+
 ## GraphQL limits
 
 One request can ask for up to 1,000 nodes, and holds one query. A query over the limit gets an error in place of its data. Each connection counts its `first` or `last`, or 10 without either. A connection that holds one node, such as a post's `author`, counts 1, and so does any other field at the top of a query, such as `podcast(id: …)`. A connection inside another counts again for each node around it: `posts(first: 40)` with each post's `tags` and `categories` is 40 + 40 × 20 = 840 nodes.
