@@ -1,85 +1,40 @@
 import getAllFilms from "./getAllFilms";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const generateFilmCollection = (num: number) =>
-  Array(num)
-    .fill("")
-    .map((_, i) => ({
-      watchedDate: `2020-01-0${i + 1}`,
-      filmTitle: `Film #${i}`,
-      year: 2020,
-      rating: 4,
-      meta: {
-        image: "img/dont-tell-mom-the-babysitters-dead.jpg",
-        runtime: 90,
-        original_language: "en",
-      },
-      reviewLink: "",
-      content: "",
-    }));
+test("asks for every film, latest watched first, with what an entry shows and the post date and database ID that order the lifelog", async () => {
+  const queries = recordQueries(emptyPage("films"));
 
-const buildFilmsResponse = (num: number, hasNextPage = false) => ({
-  data: {
-    films: {
-      nodes: generateFilmCollection(num),
-      pageInfo: {
-        endCursor: "123",
-        startCursor: "321",
-        hasNextPage,
-        hasPreviousPage: false,
+  await getAllFilms();
+
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "films",
+      arguments: {
+        where: "{ orderby: { field: DATE_WATCHED, order: DESC } }",
+        first: "100",
+        after: '""',
       },
+      fields: [
+        "watchedDate",
+        "filmTitle",
+        "year",
+        "rating",
+        "reviewLink",
+        "content",
+        "meta { image runtime original_language }",
+        "date",
+        "databaseId",
+      ],
     },
-  },
-});
-
-test("getAllFilms works with a single page", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(200, buildFilmsResponse(3));
-
-  const films = await getAllFilms();
-
-  expect(films).toHaveLength(3);
-});
-
-test("getAllFilms returns aggregate of many pages", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .persist() // persist interceptor to catch infinite loops
-    .post("/graphql")
-    .reply(200, async function (request: Request) {
-      const { query } = (await request.json()) as { query: string };
-      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
-
-      if (after === "") return buildFilmsResponse(1, true);
-
-      return buildFilmsResponse(1);
-    });
-
-  const films = await getAllFilms();
-
-  expect(films).toHaveLength(2);
-});
-
-test("getAllFilms forces pagination of 100", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .persist() // persist interceptor to catch infinite loops
-    .post("/graphql")
-    .reply(200, async function (request: Request) {
-      const { query } = (await request.json()) as { query: string };
-      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
-      const first = query.match(/first: (\d*)/)?.[1] ?? "";
-
-      if (after === "") return buildFilmsResponse(parseInt(first, 10), true);
-
-      return buildFilmsResponse(parseInt(first, 10));
-    });
-
-  const films = await getAllFilms();
-
-  expect(films).toHaveLength(200);
+  ]);
 });

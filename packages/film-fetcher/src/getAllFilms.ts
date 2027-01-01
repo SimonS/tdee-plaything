@@ -1,31 +1,21 @@
 import type { Film, WithPostOrder } from "@tdee/types/src/bdt";
-import getFilms from "./getFilms";
+import getAllNodes from "@tdee/graphql-fetcher/src/getAllNodes";
 
-interface GraphQLMeta {
-  hasNextPage: boolean;
-  endCursor: string;
-}
-
-const getAllFilms = async () => {
-  let morePages = true;
-  let allFilms: WithPostOrder<Film>[] = [];
-  let next;
-
-  while (morePages) {
-    const {
-      films,
-      meta,
-    }: {
-      films: WithPostOrder<Film>[];
-      meta: GraphQLMeta;
-    } = await getFilms(next, "100");
-
-    allFilms = [...allFilms, ...films];
-    morePages = meta.hasNextPage;
-    next = meta.endCursor;
-  }
-
-  return allFilms;
-};
+const getAllFilms = () =>
+  getAllNodes<WithPostOrder<Film>>({
+    name: "films",
+    where: "{ orderby: { field: DATE_WATCHED, order: DESC } }",
+    fields: [
+      "watchedDate",
+      "filmTitle",
+      "year",
+      "rating",
+      "reviewLink",
+      "content",
+      "meta { image runtime original_language }",
+      "date",
+      "databaseId",
+    ],
+  });
 
 export default getAllFilms;

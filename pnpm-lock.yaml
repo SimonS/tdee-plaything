@@ -550,12 +550,6 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
-      graphql:
-        specifier: ^17.1.0
-        version: 17.1.0
-      graphql-request:
-        specifier: ^7.4.0
-        version: 7.4.0(graphql@17.1.0)
       nock:
         specifier: ^15.0.7
         version: 15.0.7(supports-color@7.2.0)

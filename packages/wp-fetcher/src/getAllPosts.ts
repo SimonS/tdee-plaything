@@ -1,19 +1,21 @@
 import type { WPPost } from "@tdee/types/src/bdt";
-import getPosts from "./getPosts";
+import getAllNodes from "@tdee/graphql-fetcher/src/getAllNodes";
 
-const getAllPosts = async (): Promise<WPPost[]> => {
-  const allPosts: WPPost[] = [];
-  let cursor: string | undefined;
-  let hasMore = true;
-
-  while (hasMore) {
-    const { posts, meta } = await getPosts(cursor, "20");
-    allPosts.push(...posts);
-    hasMore = meta.hasNextPage;
-    cursor = meta.endCursor;
-  }
-
-  return allPosts;
-};
+const getAllPosts = () =>
+  getAllNodes<WPPost>({
+    name: "posts",
+    where: "{ orderby: { field: DATE, order: DESC } }",
+    pageSize: 20,
+    fields: [
+      "id",
+      "title",
+      "slug",
+      "date",
+      "content",
+      "tags { nodes { name slug } }",
+      "categories { nodes { name slug } }",
+      "postFormats { nodes { slug } }",
+    ],
+  });
 
 export default getAllPosts;
