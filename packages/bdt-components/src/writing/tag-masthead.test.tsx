@@ -21,10 +21,10 @@ describe("TagMasthead", () => {
     ).toBeInTheDocument();
   });
 
-  it("links the running Tag to all Tags and to its runs in Activities", () => {
+  it("links the running Tag to all Tags and to Activities", () => {
     expect(linksFor("running")).toEqual([
       ["All tags", "/tags/"],
-      ["Runs in Activities", "/activities/"],
+      ["Activities", "/activities/"],
     ]);
   });
 
@@ -33,7 +33,7 @@ describe("TagMasthead", () => {
 
     expect(
       screen
-        .getByRole("link", { name: "Runs in Activities" })
+        .getByRole("link", { name: "Activities" })
         .querySelector("[aria-hidden=true]"),
     ).toHaveStyle({ backgroundColor: colours.spotActivities });
   });

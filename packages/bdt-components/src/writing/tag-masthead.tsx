@@ -8,7 +8,7 @@ const sectionLinks = new Map<string, CreditLink>([
   [
     "running",
     {
-      name: "Runs in Activities",
+      name: "Activities",
       address: sectionHref("activities"),
       spot: "activities",
     },
