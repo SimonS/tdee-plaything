@@ -43,6 +43,10 @@ wp eval 'echo wp_json_encode(bdt_fill_in_film_details(), JSON_PRETTY_PRINT), PHP
 
 To correct a film matched to the wrong one, change its `tmdb_id`, and its `tmdb_type` when that differs, then run `bdt_fill_in_film_details(<post ID>)` the same way, which replaces that film's stored details.
 
+## Post formats
+
+WordPress's editor offers a post's format when the theme declares support for it. The plugin declares support for `link`, `aside` and `status`.
+
 ## GraphQL limits
 
 One request can ask for up to 1,000 nodes, and holds one query. A query over the limit gets an error in place of its data. Each connection counts its `first` or `last`, or 10 without either. A connection that holds one node, such as a post's `author`, counts 1, and so does any other field at the top of a query, such as `podcast(id: …)`. A connection inside another counts again for each node around it: `posts(first: 40)` with each post's `tags` and `categories` is 40 + 40 × 20 = 840 nodes.
