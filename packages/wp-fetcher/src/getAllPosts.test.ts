@@ -11,7 +11,7 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-test("asks for every post, twenty at a time, newest first, with its content, taxonomies and formats", async () => {
+test("asks for every post, ten at a time, newest first, with its content, up to 50 tags, categories and formats", async () => {
   const queries = recordQueries(emptyPage("posts"));
 
   await getAllPosts();
@@ -21,7 +21,7 @@ test("asks for every post, twenty at a time, newest first, with its content, tax
       node: "posts",
       arguments: {
         where: "{ orderby: { field: DATE, order: DESC } }",
-        first: "20",
+        first: "10",
         after: '""',
       },
       fields: [
@@ -29,7 +29,7 @@ test("asks for every post, twenty at a time, newest first, with its content, tax
         "slug",
         "date",
         "content",
-        "tags { nodes { name slug } }",
+        "tags(first: 50) { nodes { name slug } }",
         "categories { nodes { name slug } }",
         "postFormats { nodes { slug } }",
       ],
