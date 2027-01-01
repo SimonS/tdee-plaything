@@ -3,11 +3,13 @@
 //   pnpm compare-builds /tmp/dist-before              every file, with a copy of an earlier build
 //   pnpm compare-builds https://example.com / /films/ these paths only, with a site; a URL needs paths
 // Copy packages/bdt-astro/dist before a change to keep a build to compare with. Each build fetches
-// its content, so new content is a difference too. The hashes in the names of scripts and
-// stylesheets are ignored. Exits 1 when a file differs. `diff -r` can't ignore the hashes or read a
-// site; `pnpm check-page --compare` compares how pages look.
-import { readFile, readdir } from "node:fs/promises";
-import { join, relative } from "node:path";
+// its content, so new content is a difference too. Comparing every file ignores the hashes in the
+// names of scripts and stylesheets; given paths, a page whose script or stylesheet changed differs.
+// Known limit: comparing every file misses a page that swaps one script for another of the same name
+// bar its hash. Exits 1 when a file differs. `diff -r` can't ignore the hashes or read a site;
+// `pnpm check-page --compare` compares how pages look.
+import { access, readFile, readdir } from "node:fs/promises";
+import { extname, join, relative } from "node:path";
 
 // Stryker disable next-line StringLiteral: a test runs the script in a child process, where no mutant is active
 const BUILD = "packages/bdt-astro/dist";
@@ -16,7 +18,9 @@ const USAGE =
 const HASHES = /\.[\w-]{8}(?=\.(js|css)\b)/g;
 
 const withoutHashes = (text) => text.replace(HASHES, "");
-const fileAt = (path) => path.slice(1).replace(/(^|\/)$/, "$1index.html");
+const asBuilt = (text) => text;
+const fileAt = (path) =>
+  (extname(path) ? path : join(path, "index.html")).slice(1);
 
 async function filesIn(folder) {
   const entries = await readdir(folder, {
@@ -35,7 +39,7 @@ async function download(url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-async function open(path) {
+async function readIfPresent(path) {
   try {
     return await readFile(path);
   } catch (error) {
@@ -44,41 +48,58 @@ async function open(path) {
   }
 }
 
-async function readBuild(where, given) {
-  const paths = given.length
-    ? given
-    : (await filesIn(where)).map((file) => `/${file}`);
+const siteAt = (url) => ({
+  read: ({ path }) => download(new URL(path, url).href),
+});
+
+const folderAt = (folder) => ({
+  list: async () => (await filesIn(folder)).map((file) => ({ file })),
+  read: async ({ file }) => {
+    await access(folder);
+    return readIfPresent(join(folder, file));
+  },
+});
+
+async function readBuild({ list, read }, paths, normalise) {
+  const sources = paths.length
+    ? paths.map((path) => ({ path, file: fileAt(path) }))
+    : await list();
   const files = await Promise.all(
-    paths.map(async (path) => ({
-      name: withoutHashes(fileAt(path)),
-      content: URL.canParse(where)
-        ? await download(new URL(path, where).href)
-        : await open(join(where, fileAt(path))),
+    sources.map(async (source) => ({
+      name: normalise(source.file),
+      content: await read(source),
     })),
   );
   return Map.groupBy(
-    files.filter(({ content }) => content),
+    files
+      .filter(({ content }) => content)
+      .map(({ name, content }) => ({
+        name,
+        text: normalise(content.toString("latin1")),
+      })),
     ({ name }) => name,
   );
 }
 
 const contents = (files) =>
   files
-    .map(({ content }) => withoutHashes(content.toString("latin1")))
+    .map(({ text }) => text)
     .sort()
     .join();
 
 function difference(now, before) {
   if (!now && !before) return "in neither build";
   if (!before) return "only in this build";
-  if (!now) return "only in the earlier build";
+  if (!now) return "only in the other build";
   return contents(now) === contents(before) ? null : "changed";
 }
 
 export async function main([where, ...paths], current = BUILD) {
+  const other =
+    where && (URL.canParse(where) ? siteAt(where) : folderAt(where));
   const usable =
-    where &&
-    (paths.length > 0 || !URL.canParse(where)) &&
+    other &&
+    (paths.length > 0 || other.list) &&
     paths.every((path) => path.startsWith("/"));
   if (!usable) {
     console.log(USAGE);
@@ -86,18 +107,19 @@ export async function main([where, ...paths], current = BUILD) {
     return;
   }
 
+  const normalise = paths.length ? asBuilt : withoutHashes;
   const [now, before] = await Promise.all([
-    readBuild(current, paths),
-    readBuild(where, paths),
+    readBuild(folderAt(current), paths, normalise),
+    readBuild(other, paths, normalise),
   ]);
   const files = new Set([
-    ...paths.map(fileAt).map(withoutHashes),
+    ...paths.map(fileAt),
     ...now.keys(),
     ...before.keys(),
   ]);
   const differing = [...files].sort().flatMap((file) => {
-    const how = difference(now.get(file), before.get(file));
-    return how ? [`${how}: ${file}`] : [];
+    const kind = difference(now.get(file), before.get(file));
+    return kind ? [`${kind}: ${file}`] : [];
   });
   console.log(`${differing.length} of ${files.size} files differ`);
   for (const line of differing) console.log(line);

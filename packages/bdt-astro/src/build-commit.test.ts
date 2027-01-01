@@ -7,9 +7,9 @@ afterEach(() => vi.unstubAllEnvs());
 const served = async () => (await GET({} as APIContext)).json();
 
 test("names the commit the site was built from", async () => {
-  vi.stubEnv("COMMIT_REF", "4e876bca");
+  vi.stubEnv("COMMIT_REF", "abc1234");
 
-  expect(await served()).toEqual({ commit: "4e876bca" });
+  expect(await served()).toEqual({ commit: "abc1234" });
 });
 
 test("names no commit for a build that wasn't given one", async () => {

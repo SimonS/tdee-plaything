@@ -1,14 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import nock from "nock";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { main } from "./compare-builds.js";
 
 let folder;
 let log;
-const servers = [];
+const site = "https://example.com";
 
 beforeEach(async () => {
   folder = await mkdtemp(join(tmpdir(), "compare-builds-"));
@@ -17,9 +17,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   log.mockRestore();
-  await Promise.all(
-    servers.splice(0).map((s) => new Promise((done) => s.close(done))),
-  );
+  nock.cleanAll();
   await rm(folder, { recursive: true });
 });
 
@@ -30,16 +28,6 @@ const build = async (name, files) => {
     await writeFile(path, content);
   }
   return join(folder, name);
-};
-
-const serve = async (pages) => {
-  const server = createServer((request, response) => {
-    const { status = 200, body = "" } = pages[request.url] ?? { status: 404 };
-    response.writeHead(status).end(body);
-  });
-  servers.push(server);
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  return `http://127.0.0.1:${server.address().port}`;
 };
 
 const compare = async (current, ...args) => {
@@ -76,7 +64,7 @@ test("fails and lists the files that changed, came or went, in order", async () 
     exitCode: 1,
     printed: [
       "3 of 4 files differ",
-      "only in the earlier build: blog/index.html",
+      "only in the other build: blog/index.html",
       "only in this build: films/index.html",
       "changed: now/index.html",
     ],
@@ -97,6 +85,16 @@ test("tells line endings apart, and bytes that aren't text", async () => {
     "2 of 2 files differ",
     "changed: cover.avif",
     "changed: index.html",
+  ]);
+});
+
+test("compares files whose names have no extension", async () => {
+  const earlier = await build("earlier", { _redirects: "/a /b" });
+  const current = await build("current", { _redirects: "/a /c" });
+
+  expect((await compare(current, earlier)).printed).toEqual([
+    "1 of 1 files differ",
+    "changed: _redirects",
   ]);
 });
 
@@ -163,10 +161,13 @@ test("compares only the paths it's given", async () => {
 });
 
 test("compares paths with a site", async () => {
-  const site = await serve({
-    "/": { body: "Home" },
-    "/films/": { body: "Old films" },
-  });
+  nock(site)
+    .get("/")
+    .reply(200, "Home")
+    .get("/films/")
+    .reply(200, "Old films")
+    .get("/now/")
+    .reply(404);
   const current = await build("current", {
     "index.html": "Home",
     "films/index.html": "Films",
@@ -183,15 +184,28 @@ test("compares paths with a site", async () => {
   });
 });
 
-test("finds a script by its path, hash and all", async () => {
-  const files = { "_astro/b.T6ZZ98Xw.js": "b" };
-  const earlier = await build("earlier", files);
-  const current = await build("current", files);
-
-  expect(await compare(current, earlier, "/_astro/b.T6ZZ98Xw.js")).toEqual({
-    exitCode: 0,
-    printed: ["0 of 1 files differ"],
+test("notices a page's changed script when it's given the page", async () => {
+  const page = (script) => ({
+    "films/index.html": `<script src="/_astro/${script}">`,
+    [`_astro/${script}`]: script,
   });
+  const earlier = await build("earlier", page("b.T6ZZ98Xw.js"));
+  const current = await build("current", page("b.kSoa9WIN.js"));
+
+  expect(await compare(current, earlier, "/films/")).toEqual({
+    exitCode: 1,
+    printed: ["1 of 1 files differ", "changed: films/index.html"],
+  });
+});
+
+test("finds a page by its path without the last slash", async () => {
+  const earlier = await build("earlier", { "films/index.html": "Old" });
+  const current = await build("current", { "films/index.html": "New" });
+
+  expect((await compare(current, earlier, "/films")).printed).toEqual([
+    "1 of 1 files differ",
+    "changed: films/index.html",
+  ]);
 });
 
 test("fails on a path that's in neither build", async () => {
@@ -205,7 +219,7 @@ test("fails on a path that's in neither build", async () => {
 });
 
 test("stops when the site can't serve a page", async () => {
-  const site = await serve({ "/": { status: 503 } });
+  nock(site).get("/").reply(503);
   const current = await build("current", { "index.html": "Home" });
 
   await expect(compare(current, site, "/")).rejects.toThrow(
@@ -219,6 +233,9 @@ test("stops when a folder can't be read", async () => {
   await expect(compare(current, join(folder, "gone"))).rejects.toThrow(
     "ENOENT",
   );
+  await expect(compare(current, join(folder, "gone"), "/")).rejects.toThrow(
+    "ENOENT",
+  );
   await expect(
     compare(current, await build("odd", { "index.html/x": "" }), "/"),
   ).rejects.toThrow("EISDIR");
@@ -226,7 +243,7 @@ test("stops when a folder can't be read", async () => {
 
 test.each([
   ["nothing to compare with", []],
-  ["a site without paths", ["https://example.com"]],
+  ["a site without paths", [site]],
   ["a path that doesn't start with a slash", ["earlier", "films/"]],
 ])("explains its use when given %s", async (_, args) => {
   const { exitCode, printed } = await compare(folder, ...args);
