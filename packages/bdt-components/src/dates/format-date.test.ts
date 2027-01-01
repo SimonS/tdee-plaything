@@ -1,5 +1,6 @@
 import {
   dayAndMonth,
+  dayMonthAndYear,
   formatDate,
   formatDateRange,
   inUtc,
@@ -76,6 +77,10 @@ describe("parts of a date", () => {
 
   it("dayAndMonth leaves out the weekday and year", () => {
     expect(dayAndMonth(date)).toBe("5 Sep");
+  });
+
+  it("dayMonthAndYear leaves out the weekday", () => {
+    expect(dayMonthAndYear(date)).toBe("5 Sep 2026");
   });
 
   it("monthAndYear leaves out the weekday and day", () => {

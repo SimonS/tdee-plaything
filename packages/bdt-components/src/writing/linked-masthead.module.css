@@ -1,4 +1,4 @@
-.writingMasthead {
+.linkedMasthead {
   display: flex;
   flex-direction: column;
   gap: var(--s0);

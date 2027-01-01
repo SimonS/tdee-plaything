@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { Article, Link } from "@tdee/data-wranglers/src/writing";
 import { renderOnPhone } from "../test-support/phone";
 import { PostPage } from "./post-page";
@@ -13,6 +13,7 @@ const post: Article = {
   html: "<p>We walked for <em>an hour</em>.</p>",
   summary: "We walked for an hour.",
   subjects: [],
+  tags: [],
   newer: { name: "The newer one", address: "/writing/the-newer-one/" },
   older: { name: "The older one", address: "/writing/the-older-one/" },
 };
@@ -67,6 +68,42 @@ describe("PostPage", () => {
 
     expect(screen.getByText("Mon 15 Feb 2016").parentElement).toHaveTextContent(
       /^Mon 15 Feb 2016$/,
+    );
+  });
+
+  it("links to each of the Post's Tags after the text", () => {
+    render(
+      <PostPage
+        post={{
+          ...post,
+          tags: [
+            { name: "Boats", slug: "boats", address: "/tags/boats/" },
+            { name: "Locks", slug: "locks", address: "/tags/locks/" },
+          ],
+        }}
+      />,
+    );
+
+    const tags = screen.getByRole("navigation", { name: "Tags" });
+    expect(
+      within(tags)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      ["Boats", "/tags/boats/"],
+      ["Locks", "/tags/locks/"],
+    ]);
+    expect(screen.getByText("an hour").compareDocumentPosition(tags)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("shows nothing after the text of a Post with no Tags", () => {
+    render(<PostPage post={post} />);
+
+    expect(screen.queryByRole("navigation", { name: "Tags" })).toBeNull();
+    expect(screen.getByRole("article").lastElementChild).toHaveTextContent(
+      /^We walked for an hour\.$/,
     );
   });
 

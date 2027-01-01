@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Masthead from "@components/masthead/masthead";
+import { TagIndex } from "@components/writing/tag-index";
+import { tagsIn } from "@data-wranglers/writing.ts";
+import siteData from "../../data/siteData";
+
+const title = "Tags";
+const { writing } = await siteData();
+---
+
+<BaseLayout title={title}>
+  <Masthead title={title} />
+  <TagIndex tags={tagsIn(writing)} />
+</BaseLayout>

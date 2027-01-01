@@ -1,7 +1,7 @@
 .linkRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s1);
+  gap: 0 var(--link-gap, var(--s1));
   list-style: none;
 }
 

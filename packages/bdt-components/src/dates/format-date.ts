@@ -25,6 +25,11 @@ export const dayAndMonth = (date: string): string => {
   return `${day} ${month}`;
 };
 
+export const dayMonthAndYear = (date: string): string => {
+  const [, ...rest] = formatDate(date).split(" ");
+  return rest.join(" ");
+};
+
 export const monthAndYear = (date: string): string => {
   const [, , month, year] = formatDate(date).split(" ");
   return `${month} ${year}`;

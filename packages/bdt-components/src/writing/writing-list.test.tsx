@@ -13,6 +13,7 @@ const article: Article = {
   date: "2016-02-15T10:00:00",
   html: "<p>We walked for an hour. Then home.</p>",
   subjects: [],
+  tags: [],
   summary: "We walked for an hour.",
 };
 
@@ -25,6 +26,7 @@ const link: Link = {
   date: "2016-01-03T10:00:00",
   html: "<p>So tidy.</p>",
   subjects: [],
+  tags: [],
   away: {
     address: "https://sheds.example.com/tidy/",
     domain: "sheds.example.com",
@@ -41,6 +43,7 @@ const note: Note = {
   date: "2015-12-31T10:00:00",
   html: "<p>We’re out of milk.</p>",
   subjects: [],
+  tags: [],
   text: "We’re out of milk.",
 };
 
