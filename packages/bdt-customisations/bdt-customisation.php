@@ -18,6 +18,7 @@ require_once dirname(__FILE__) . '/lib/private-podcasts.php';
 require_once dirname(__FILE__) . '/lib/register-podcasts.php';
 require_once dirname(__FILE__) . '/lib/graphql-limits.php';
 require_once dirname(__FILE__) . '/lib/post-formats.php';
+require_once dirname(__FILE__) . '/lib/hidden-tags.php';
 
 add_filter('acf/settings/remove_wp_meta_box', '__return_false');
 
