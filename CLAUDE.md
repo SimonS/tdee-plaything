@@ -28,7 +28,7 @@ pnpm --filter @tdee/bdt-cdk test
 pnpm --filter @tdee/bdt-astro typecheck
 
 # Run a single test file
-pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
+pnpm vitest run packages/film-fetcher/src/getAllFilms.test.ts
 
 # Test and lint the WordPress plugin (PHP) in Docker; arguments go to phpunit and phpcs
 packages/bdt-customisations/bin/test-docker.sh --filter test_feed_title_is_decoded
@@ -59,6 +59,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 **Monorepo** managed with pnpm workspaces (Node from `.nvmrc`; pnpm installed with `npm install -g pnpm`, which runs the version in `packageManager` in `package.json`; settings, build-script approvals and overrides in `pnpm-workspace.yaml`). Packages live in `packages/`.
 
 **Core packages:**
+
 - `bdt-astro` — Main website (AstroJS, React 19, Nanostores)
 - `bdt-components` — Shared React component library (Recharts)
 - `bdt-cdk` — AWS CDK infrastructure (Lambda, SQS, SSM)
@@ -89,6 +90,7 @@ Note: the root `vitest.config.mts` lists each package as a Vitest project; `bdt-
 **Superpowers** — The [obra/superpowers](https://github.com/obra/superpowers) plugin is enabled via `.claude/settings.json` and provides structured workflow skills (TDD enforcement, task planning, git worktrees, etc.).
 
 **Hooks** — `.claude/settings.json` configures automatic hooks:
+
 - After editing a `.ts`/`.tsx`/`.js`/`.jsx` file: `oxlint --fix` and `prettier --write` run on the changed file.
 - After editing the plugin's PHP: PHP_CodeSniffer's findings on the file come back to Claude.
 - After a test run, the plugin's included: a reminder fires to apply the `mutation-testing` skill to any changed source files, with one `mutate` command for those in `packages/` and `scripts/`.

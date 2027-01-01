@@ -25,9 +25,7 @@ const getPage = async <T>(
       }
       pageInfo {
         endCursor
-        startCursor
         hasNextPage
-        hasPreviousPage
       }
     }
   }

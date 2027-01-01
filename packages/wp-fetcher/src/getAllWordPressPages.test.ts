@@ -24,7 +24,7 @@ test("asks for every page marked for the playground, with its title, content and
         first: "100",
         after: '""',
       },
-      fields: ["id", "title", "content", "slug"],
+      fields: ["title", "content", "slug"],
     },
   ]);
 });

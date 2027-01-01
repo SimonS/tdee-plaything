@@ -5,7 +5,7 @@ const getAllWordPressPages = () =>
   getAllNodes<WPPage>({
     name: "pages",
     where: '{ playground: "true" }',
-    fields: ["id", "title", "content", "slug"],
+    fields: ["title", "content", "slug"],
   });
 
 export default getAllWordPressPages;

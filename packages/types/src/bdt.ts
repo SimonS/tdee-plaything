@@ -1,8 +1,6 @@
 export interface PageInfo {
   endCursor: string;
-  startCursor: string;
   hasNextPage: boolean;
-  hasPreviousPage: boolean;
 }
 
 export interface WPTaxonomyTerm {
@@ -41,7 +39,6 @@ export type DayCount = { day: IsoDate; value: number };
 export type Day<T> = { day: IsoDate; entries: T[] };
 
 export interface WPPage {
-  id: string;
   title: string;
   content: string;
   slug: string;

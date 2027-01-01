@@ -106,9 +106,7 @@ const pageOf = (dataset: string, nodes = nodesByDataset[dataset]) => ({
       nodes,
       pageInfo: {
         endCursor: "end",
-        startCursor: "start",
         hasNextPage: false,
-        hasPreviousPage: false,
       },
     },
   },
