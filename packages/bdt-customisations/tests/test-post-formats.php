@@ -7,7 +7,7 @@ class PostFormatsTest extends \WP_UnitTestCase
      *           ["aside"]
      *           ["status"]
      */
-    public function test_a_post_can_have_the_format($format)
+    public function test_the_format_is_offered($format)
     {
         $this->assertTrue(current_theme_supports('post-formats', $format));
     }
