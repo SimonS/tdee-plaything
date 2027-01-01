@@ -1,83 +1,41 @@
 import getAllPodcasts from "./getAllPodcasts";
 import nock from "nock";
-import type { Podcast } from "@tdee/types/src/bdt";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-const generatePodcastCollection = (num: number): Podcast[] =>
-  Array(num)
-    .fill("")
-    .map((_, i) => ({
-      listenDate: `2020-01-0${i + 1}T000000`,
-      podcastTitle: `Podcast title ${i}`,
-      overcastURL: "overcastURL",
-      feedURL: "feedURL",
-      episodeURL: "episodeURL",
-      feedTitle: "feedTitle",
-      feedImage: "feedImage.jpg",
-      content: "",
-    }));
+test("asks for every podcast, five hundred at a time, latest listened first, with what an entry shows and the post date and database ID that order the lifelog", async () => {
+  const queries = recordQueries(emptyPage("podcasts"));
 
-const buildPodcastsResponse = (num: number, hasNextPage = false) => ({
-  data: {
-    podcasts: {
-      nodes: generatePodcastCollection(num),
-      pageInfo: {
-        endCursor: "123",
-        startCursor: "321",
-        hasNextPage,
-        hasPreviousPage: false,
+  await getAllPodcasts();
+
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "podcasts",
+      arguments: {
+        where: "{ orderby: { field: LISTEN_DATE, order: DESC } }",
+        first: "500",
+        after: '""',
       },
+      fields: [
+        "listenDate",
+        "podcastTitle",
+        "content(format: RENDERED)",
+        "overcastURL",
+        "feedURL",
+        "episodeURL",
+        "feedTitle",
+        "feedImage",
+        "date",
+        "databaseId",
+      ],
     },
-  },
-});
-
-test("getAllPodcasts works with a single page", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(200, buildPodcastsResponse(3));
-
-  const podcasts = await getAllPodcasts();
-
-  expect(podcasts).toHaveLength(3);
-});
-
-test("getAllPodcasts returns aggregate of many pages", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .persist() // persist interceptor to catch infinite loops
-    .post("/graphql")
-    .reply(200, async function (request: Request) {
-      const { query } = (await request.json()) as { query: string };
-      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
-
-      if (after === "") return buildPodcastsResponse(1, true);
-
-      return buildPodcastsResponse(1);
-    });
-
-  const podcasts = await getAllPodcasts();
-
-  expect(podcasts).toHaveLength(2);
-});
-
-test("getAllPodcasts paginates 500 at a time", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .persist() // persist interceptor to catch infinite loops
-    .post("/graphql")
-    .reply(200, async function (request: Request) {
-      const { query } = (await request.json()) as { query: string };
-      const after = query.match(/after: "(\w*)"/)?.[1] ?? "";
-      const first = query.match(/first: (\d*)/)?.[1] ?? "";
-
-      if (after === "") return buildPodcastsResponse(parseInt(first, 10), true);
-
-      return buildPodcastsResponse(parseInt(first, 10));
-    });
-
-  const podcasts = await getAllPodcasts();
-
-  expect(podcasts).toHaveLength(1000);
+  ]);
 });

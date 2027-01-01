@@ -1,19 +1,16 @@
 import type { Weighin, WithPostOrder } from "@tdee/types/src/bdt";
-import getWeighins from "./getWeighins";
+import getAllNodes from "@tdee/graphql-fetcher/src/getAllNodes";
 
-const getAllWeighins = async () => {
-  let morePages = true;
-  let allWeighins: WithPostOrder<Weighin>[] = [];
-  let next;
-
-  while (morePages) {
-    const { weighins, meta } = await getWeighins(next, "100");
-    allWeighins = [...allWeighins, ...weighins];
-    morePages = meta.hasNextPage;
-    next = meta.endCursor;
-  }
-
-  return allWeighins;
-};
+const getAllWeighins = () =>
+  getAllNodes<WithPostOrder<Weighin>>({
+    name: "weighins",
+    fields: [
+      "weighinTime",
+      "weight",
+      "bodyFatPercentage",
+      "date",
+      "databaseId",
+    ],
+  });
 
 export default getAllWeighins;

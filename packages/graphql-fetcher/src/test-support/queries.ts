@@ -8,17 +8,13 @@ import {
   type OperationDefinitionNode,
 } from "graphql";
 
-export const emptyPage = (nodeName: string) => ({
-  [nodeName]: {
-    nodes: [],
-    pageInfo: {
-      endCursor: "",
-      startCursor: "",
-      hasNextPage: false,
-      hasPreviousPage: false,
-    },
-  },
-});
+export const pageOf = (
+  nodeName: string,
+  nodes: object[],
+  pageInfo = { endCursor: "", hasNextPage: false },
+) => ({ [nodeName]: { nodes, pageInfo } });
+
+export const emptyPage = (nodeName: string) => pageOf(nodeName, []);
 
 export const recordQueries = (data: unknown) => {
   const queries: string[] = [];

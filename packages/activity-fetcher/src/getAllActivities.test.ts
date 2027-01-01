@@ -1,91 +1,40 @@
 import getAllActivities from "./getAllActivities";
 import nock from "nock";
+import {
+  emptyPage,
+  recordQueries,
+  requestedNode,
+} from "@tdee/graphql-fetcher/src/test-support/queries";
 
 beforeAll(() => nock.disableNetConnect());
 afterAll(() => nock.enableNetConnect());
+
 afterEach(() => nock.cleanAll());
 
-const makeActivity = (date: string) => ({
-  title: "Activity",
-  activityType: "Run",
-  distanceMeters: 5000,
-  movingTimeSeconds: 1800,
-  startDateLocalIso: date,
-});
+test("asks for every exercise, latest started first, with what an entry shows and the post date and database ID that order the lifelog", async () => {
+  const queries = recordQueries(emptyPage("exercises"));
 
-const makeResponse = (nodes: object[], hasNextPage = false) => ({
-  data: {
-    exercises: {
-      nodes,
-      pageInfo: {
-        endCursor: "end",
-        startCursor: "start",
-        hasNextPage,
-        hasPreviousPage: false,
+  await getAllActivities();
+
+  expect(queries.map(requestedNode)).toEqual([
+    {
+      node: "exercises",
+      arguments: {
+        where: "{ orderby: { field: START_DATE_LOCAL_ISO, order: DESC } }",
+        first: "100",
+        after: '""',
       },
+      fields: [
+        "sourceId",
+        "title",
+        "activityType",
+        "distanceMeters",
+        "movingTimeSeconds",
+        "startDateLocalIso",
+        "mapSummaryPolyline",
+        "date",
+        "databaseId",
+      ],
     },
-  },
-});
-
-test("returns all activities from a single page", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(
-      200,
-      makeResponse([
-        makeActivity("2024-03-15T07:30:00"),
-        makeActivity("2024-03-16T07:30:00"),
-      ]),
-    );
-
-  const activities = await getAllActivities();
-
-  expect(activities).toHaveLength(2);
-});
-
-test("aggregates activities across multiple pages", async () => {
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(200, makeResponse([makeActivity("2024-03-15T07:30:00")], true))
-    .post("/graphql")
-    .reply(200, makeResponse([makeActivity("2024-03-16T07:30:00")]));
-
-  const activities = await getAllActivities();
-
-  expect(activities).toHaveLength(2);
-});
-
-test("passes the endCursor from page 1 as the after cursor on page 2", async () => {
-  let capturedAfter = "";
-
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(200, makeResponse([makeActivity("2024-03-15T07:30:00")], true))
-    .post("/graphql")
-    .reply(200, async function (request: Request) {
-      const { query } = (await request.json()) as { query: string };
-      const match = query.match(/after: "([^"]*)"/);
-      capturedAfter = match?.[1] ?? "";
-      return makeResponse([makeActivity("2024-03-16T07:30:00")]);
-    });
-
-  await getAllActivities();
-
-  expect(capturedAfter).toBe("end");
-});
-
-test("paginates 100 items per page", async () => {
-  let capturedFirst = "";
-
-  nock("https://breakfastdinnertea.co.uk")
-    .post("/graphql")
-    .reply(200, async function (request: Request) {
-      const { query } = (await request.json()) as { query: string };
-      capturedFirst = query.match(/first: (\d*)/)?.[1] ?? "";
-      return makeResponse([makeActivity("2024-03-15T07:30:00")]);
-    });
-
-  await getAllActivities();
-
-  expect(capturedFirst).toBe("100");
+  ]);
 });

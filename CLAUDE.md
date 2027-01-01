@@ -28,7 +28,7 @@ pnpm --filter @tdee/bdt-cdk test
 pnpm --filter @tdee/bdt-astro typecheck
 
 # Run a single test file
-pnpm vitest run packages/film-fetcher/src/getFilms.test.ts
+pnpm vitest run packages/film-fetcher/src/getAllFilms.test.ts
 
 # Test and lint the WordPress plugin (PHP) in Docker; arguments go to phpunit and phpcs
 packages/bdt-customisations/bin/test-docker.sh --filter test_feed_title_is_decoded

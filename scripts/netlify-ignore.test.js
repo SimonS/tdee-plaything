@@ -39,7 +39,7 @@ describe("decide", () => {
   it.each([
     "packages/bdt-astro/src/pages/index.astro",
     "packages/bdt-components/src/Chart.tsx",
-    "packages/film-fetcher/src/getFilms.ts",
+    "packages/film-fetcher/src/getAllFilms.ts",
     "packages/types/index.ts",
     "packages/data-wranglers/src/index.ts",
     "scripts/keep-artwork/index.js",
