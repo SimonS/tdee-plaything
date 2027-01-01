@@ -21,6 +21,7 @@
     "verify:lint": "pnpm lint",
     "verify:build-typecheck": "pnpm deploy-all; built=$?; pnpm typecheck && exit $built",
     "check-page": "node packages/bdt-astro/scripts/check-page.mjs",
+    "compare-builds": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/compare-builds.js",
     "prepare": "husky"
   },
   "devDependencies": {
