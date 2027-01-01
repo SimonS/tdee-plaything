@@ -25,7 +25,6 @@ test("asks for every post, twenty at a time, newest first, with its content, tax
         after: '""',
       },
       fields: [
-        "id",
         "title",
         "slug",
         "date",

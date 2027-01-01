@@ -7,7 +7,6 @@ const getAllPosts = () =>
     where: "{ orderby: { field: DATE, order: DESC } }",
     pageSize: 20,
     fields: [
-      "id",
       "title",
       "slug",
       "date",

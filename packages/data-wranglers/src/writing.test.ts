@@ -2,7 +2,6 @@ import type { WPPost } from "@tdee/types/src/bdt";
 import writingOf, { postsIn, subjects, yearsOf } from "./writing";
 
 const post = (changes: Partial<WPPost> = {}): WPPost => ({
-  id: "post-1",
   title: "A walk by the canal",
   slug: "a-walk-by-the-canal",
   date: "2016-02-15T10:00:00",

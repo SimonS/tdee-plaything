@@ -86,7 +86,6 @@ const nodesByDataset: Record<string, object[]> = {
   exercises: [{ ...activity, date: "2022-03-09T13:00:00", databaseId: 4 }],
   posts: [
     {
-      id: "post-5",
       title: null,
       slug: "a-short-walk",
       date: "2022-03-07T09:00:00",
