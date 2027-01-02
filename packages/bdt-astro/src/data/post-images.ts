@@ -37,7 +37,7 @@ const findKept = (url: string, kept: Set<string>): Picture | undefined =>
     })
     .find(({ copies }) => copies.every(({ file }) => kept.has(file)));
 
-const addressOf = (file: string): string => `/writing/images/${file}`;
+const pathOf = (file: string): string => `/writing/images/${file}`;
 
 const showCopies = (
   image: ReturnType<CheerioAPI>,
@@ -45,11 +45,11 @@ const showCopies = (
 ): void => {
   const isLazy = image.attr("loading") === "lazy";
   image.attr({
-    src: addressOf(copies.at(-1)!.file),
+    src: pathOf(copies.at(-1)!.file),
     width: String(width),
     height: String(height),
     srcset: copies
-      .map((copy) => `${addressOf(copy.file)} ${copy.width}w`)
+      .map((copy) => `${pathOf(copy.file)} ${copy.width}w`)
       .join(", "),
     sizes: isLazy ? `auto, ${SIZES}` : SIZES,
   });
@@ -83,16 +83,16 @@ export const withLocalImages = async (
       label: "Post images",
       noun: "images",
       findKept,
-      copy: async (url, original) => {
+      planCopies: async (url, original) => {
         const { autoOrient } = await sharp(original).metadata();
         const picture = pictureOf(url, autoOrient.width, autoOrient.height);
-        return [
-          picture,
-          picture.copies.map(({ file, width }) => ({
+        return {
+          result: picture,
+          copies: picture.copies.map(({ file, width }) => ({
             file,
             image: sharp(original).autoOrient().resize(width),
           })),
-        ];
+        };
       },
     },
   );

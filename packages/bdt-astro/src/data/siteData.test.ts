@@ -1,17 +1,6 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import nock from "nock";
-import sharp from "sharp";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  expect,
-  test,
-  vi,
-} from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { countsOf } from "@data-wranglers/collections.ts";
 import {
   filmDays,
@@ -19,22 +8,14 @@ import {
   summarisePodcast,
 } from "@data-wranglers/summaries.ts";
 import { dayFilePaths } from "../day-files";
+import { imageOf, useImageFolder } from "../test-support/images";
 
-beforeAll(() => nock.disableNetConnect());
-afterAll(() => nock.enableNetConnect());
-
+const folder = useImageFolder();
 let dir: string;
 
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "site-data-"));
-  vi.spyOn(console, "log").mockImplementation(() => {});
+beforeEach(() => {
+  dir = folder();
   nock("https://covers.example.com").get("/show.jpg").reply(404);
-});
-
-afterEach(async () => {
-  await rm(dir, { recursive: true });
-  nock.cleanAll();
-  vi.restoreAllMocks();
 });
 
 const loadSiteData = async () => {
@@ -116,13 +97,6 @@ const pageOf = (dataset: string, nodes = nodesByDataset[dataset]) => ({
   },
 });
 
-const picture = () =>
-  sharp({
-    create: { width: 9, height: 9, channels: 3, background: "#336699" },
-  })
-    .png()
-    .toBuffer();
-
 const serveSite = (logged: Record<string, object[]> = {}) => {
   const queries: string[] = [];
   nock("https://breakfastdinnertea.co.uk")
@@ -180,7 +154,7 @@ test("gives podcasts, their summaries and their entries in the lifelog copies of
   nock.cleanAll();
   nock("https://covers.example.com")
     .get("/show.jpg")
-    .reply(200, await picture());
+    .reply(200, await imageOf(9, 9).png().toBuffer());
   serveSite();
   const siteData = await loadSiteData();
 
@@ -446,7 +420,7 @@ test("gives the Posts ready to show", async () => {
 test("shows copies of the images in Posts", async () => {
   nock("https://photos.example.com")
     .get("/canal.png")
-    .reply(200, await picture());
+    .reply(200, await imageOf(9, 9).png().toBuffer());
   serveSite({
     posts: [
       {

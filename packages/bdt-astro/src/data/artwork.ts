@@ -29,13 +29,13 @@ export const withLocalArtwork = async <T extends Podcast>(
         const files = filesOf(url);
         return files.every((file) => kept.has(file)) ? files : undefined;
       },
-      copy: async (url, original) => [
-        filesOf(url),
-        SIDES.map((side) => ({
+      planCopies: async (url, original) => ({
+        result: filesOf(url),
+        copies: SIDES.map((side) => ({
           file: fileOf(url, side),
           image: sharp(original).resize(side, side),
         })),
-      ],
+      }),
     },
   );
 

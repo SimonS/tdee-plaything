@@ -1,17 +1,8 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import nock from "nock";
-import sharp from "sharp";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  expect,
-  test,
-  vi,
-} from "vitest";
+import { beforeEach, expect, test } from "vitest";
+import { imageOf, sizesIn, useImageFolder } from "../test-support/images";
 import { withLocalImages } from "./post-images";
 
 const postWith = (content: string | null) => ({
@@ -25,10 +16,7 @@ const postWith = (content: string | null) => ({
 });
 
 const photo = (width: number, height: number, orientation?: number) =>
-  sharp({ create: { width, height, channels: 3, background: "#336699" } })
-    .jpeg()
-    .withMetadata({ orientation })
-    .toBuffer();
+  imageOf(width, height).jpeg().withMetadata({ orientation }).toBuffer();
 
 const PHOTO = "https://photos.example.com/canal.jpg";
 
@@ -38,31 +26,12 @@ const servePhoto = async (...size: Parameters<typeof photo>) =>
     .once()
     .reply(200, await photo(...size));
 
+const folder = useImageFolder();
 let dir: string;
 
-beforeAll(() => nock.disableNetConnect());
-afterAll(() => nock.enableNetConnect());
-
-beforeEach(async () => {
-  dir = join(await mkdtemp(join(tmpdir(), "post-images-")), "images");
-  vi.spyOn(console, "log").mockImplementation(() => {});
+beforeEach(() => {
+  dir = folder();
 });
-
-afterEach(async () => {
-  nock.cleanAll();
-  vi.restoreAllMocks();
-  await rm(join(dir, ".."), { recursive: true });
-});
-
-const sizesOf = (files: string[]) =>
-  Promise.all(
-    files.map(async (file) => {
-      const { compression, width, height } = await sharp(
-        await readFile(join(dir, file)),
-      ).metadata();
-      return { compression, width, height };
-    }),
-  );
 
 test("points an image at uncropped AVIF copies, with its own size", async () => {
   await servePhoto(2400, 1200);
@@ -84,11 +53,11 @@ test("points an image at uncropped AVIF copies, with its own size", async () => 
       `<p>Look:</p><img class="wide" src="${largest}" alt="A canal" width="2400" height="1200" srcset="${smallest} 296w, ${column} 592w, ${large} 888w, ${largest} 1184w" sizes="(max-width: 37rem) 100vw, 37rem">`,
     ),
   ]);
-  expect(await sizesOf(files)).toEqual([
-    { compression: "av1", width: 296, height: 148 },
-    { compression: "av1", width: 592, height: 296 },
-    { compression: "av1", width: 888, height: 444 },
-    { compression: "av1", width: 1184, height: 592 },
+  expect(await sizesIn(dir, files)).toEqual([
+    { format: "heif", compression: "av1", width: 296, height: 148 },
+    { format: "heif", compression: "av1", width: 592, height: 296 },
+    { format: "heif", compression: "av1", width: 888, height: 444 },
+    { format: "heif", compression: "av1", width: 1184, height: 592 },
   ]);
 });
 
@@ -107,7 +76,9 @@ test.each([
       dir,
     );
 
-    expect((await sizesOf(files)).map((size) => size.width)).toEqual(widths);
+    expect((await sizesIn(dir, files)).map((size) => size.width)).toEqual(
+      widths,
+    );
     expect(posts[0]!.content).toContain(`width="${width}" height="100"`);
   },
 );
@@ -121,7 +92,9 @@ test("turns a photo taken sideways the right way up", async () => {
   );
 
   expect(posts[0]!.content).toContain('width="100" height="200"');
-  expect(await sizesOf(files)).toMatchObject([{ width: 100, height: 200 }]);
+  expect(await sizesIn(dir, files)).toMatchObject([
+    { width: 100, height: 200 },
+  ]);
 });
 
 test("lets the browser size a lazy image from its place on the page", async () => {

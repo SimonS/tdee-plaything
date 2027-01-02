@@ -9,7 +9,7 @@ import type { Sharp } from "sharp";
 const DOWNLOADS_AT_ONCE = 8;
 const DOWNLOAD_LIMIT_MS = 60_000;
 
-export interface Copy {
+interface PlannedCopy {
   file: string;
   image: Sharp;
 }
@@ -19,7 +19,10 @@ interface Copier<T> {
   label: string;
   noun: string;
   findKept: (url: string, kept: Set<string>) => T | undefined;
-  copy: (url: string, original: ArrayBuffer) => Promise<[T, Copy[]]>;
+  planCopies: (
+    url: string,
+    original: ArrayBuffer,
+  ) => Promise<{ result: T; copies: PlannedCopy[] }>;
 }
 
 export const fileStemOf = (url: string): string =>
@@ -33,13 +36,16 @@ const download = async (url: string): Promise<ArrayBuffer> => {
   return response.arrayBuffer();
 };
 
-const writeWhole = async (path: string, copy: Buffer): Promise<void> => {
+const writeWhole = async (path: string, content: Buffer): Promise<void> => {
   const partial = `${path}.part`;
-  await writeFile(partial, copy);
+  await writeFile(partial, content);
   await rename(partial, path);
 };
 
-const writeCopies = async (dir: string, copies: Copy[]): Promise<void> => {
+const writeCopies = async (
+  dir: string,
+  copies: PlannedCopy[],
+): Promise<void> => {
   const encoded = await Promise.all(
     copies.map(async ({ file, image }) => ({
       path: join(dir, file),
@@ -53,7 +59,7 @@ const writeCopies = async (dir: string, copies: Copy[]): Promise<void> => {
 
 export const copyImages = async <T>(
   urls: string[],
-  { dir, label, noun, findKept, copy }: Copier<T>,
+  { dir, label, noun, findKept, planCopies }: Copier<T>,
 ): Promise<Map<string, T>> => {
   await mkdir(dir, { recursive: true });
   const files = new Set(await readdir(dir));
@@ -67,7 +73,7 @@ export const copyImages = async <T>(
   const keptCount = copied.size;
 
   const makeCopies = async (url: string) => {
-    const [result, copies] = await copy(url, await download(url));
+    const { result, copies } = await planCopies(url, await download(url));
     await writeCopies(dir, copies);
     copied.set(url, result);
   };
