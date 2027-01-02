@@ -34,6 +34,13 @@
 }
 
 @media (max-width: 383px) {
+  .mainMenu {
+    --credits-size: 0.625rem;
+    --credits-tracking: 0;
+  }
+}
+
+@media (max-width: 353px) {
   .mainMenu ul {
     grid-template-columns: repeat(2, 1fr);
   }

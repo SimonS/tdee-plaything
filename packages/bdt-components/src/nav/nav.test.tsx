@@ -88,8 +88,8 @@ describe("Nav", () => {
 
   it.each([
     [320, 2],
-    [383, 2],
-    [384, 3],
+    [353, 2],
+    [354, 3],
     [390, 3],
   ])("on a %ipx screen, sets %i links to a row", (width, columns) => {
     const list = renderOnPhone(<Nav />, width).getByRole("list");
