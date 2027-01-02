@@ -2,12 +2,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { GET, artworkFilePaths } from "./artwork-files";
+import { GET, imageFilePaths } from "./image-files";
 
 test("gives each copy a path named for its file, and where to read it", () => {
-  expect(
-    artworkFilePaths(["show-224.avif", "show-320.avif"], "covers"),
-  ).toEqual([
+  expect(imageFilePaths(["show-224.avif", "show-320.avif"], "covers")).toEqual([
     {
       params: { file: "show-224.avif" },
       props: { path: join("covers", "show-224.avif") },
@@ -20,7 +18,7 @@ test("gives each copy a path named for its file, and where to read it", () => {
 });
 
 test("serves a copy's bytes as an AVIF", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "artwork-files-"));
+  const dir = await mkdtemp(join(tmpdir(), "image-files-"));
   const path = join(dir, "show-224.avif");
   const bytes = Buffer.from([0, 255, 128, 10]);
   await writeFile(path, bytes);
