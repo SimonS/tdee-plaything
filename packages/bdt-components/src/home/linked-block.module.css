@@ -1,0 +1,13 @@
+.block {
+  --underline-thickness: 3px;
+
+  display: flex;
+  text-decoration: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}

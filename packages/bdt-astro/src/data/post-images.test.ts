@@ -13,6 +13,7 @@ const postWith = (content: string | null) => ({
   tags: { nodes: [] },
   categories: { nodes: [] },
   postFormats: { nodes: [] },
+  isSticky: false,
 });
 
 const photo = (width: number, height: number, orientation?: number) =>

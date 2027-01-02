@@ -52,6 +52,7 @@ export interface WPPost {
   tags: { nodes: WPTaxonomyTerm[] };
   categories: { nodes: WPTaxonomyTerm[] };
   postFormats: { nodes: Pick<WPTaxonomyTerm, "slug">[] };
+  isSticky: boolean;
 }
 
 export interface Film {

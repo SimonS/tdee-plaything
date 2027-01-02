@@ -72,6 +72,7 @@ const shortWalk = {
   tags: { nodes: [] },
   categories: { nodes: [] },
   postFormats: { nodes: [] },
+  isSticky: false,
 };
 
 const nodesByDataset: Record<string, object[]> = {

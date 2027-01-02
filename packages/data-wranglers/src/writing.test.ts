@@ -1,5 +1,11 @@
 import type { WPPost } from "@tdee/types/src/bdt";
-import writingOf, { postsIn, subjects, tagsIn, yearsOf } from "./writing";
+import writingOf, {
+  featuredIn,
+  postsIn,
+  subjects,
+  tagsIn,
+  yearsOf,
+} from "./writing";
 
 const post = (changes: Partial<WPPost> = {}): WPPost => ({
   title: "A walk by the canal",
@@ -9,6 +15,7 @@ const post = (changes: Partial<WPPost> = {}): WPPost => ({
   tags: { nodes: [] },
   categories: { nodes: [] },
   postFormats: { nodes: [] },
+  isSticky: false,
   ...changes,
 });
 
@@ -545,5 +552,49 @@ describe("tagsIn", () => {
 
     expect(tagsIn(writing)[0]!.posts).toEqual([writing[0]]);
     expect(postsIn(meta, writing)).toEqual([writing[1]]);
+  });
+});
+
+describe("featuredIn", () => {
+  const named = (slug: string, changes: Partial<WPPost> = {}) =>
+    post({ slug, ...changes });
+  const sticky = (slug: string, changes: Partial<WPPost> = {}) =>
+    named(slug, { isSticky: true, ...changes });
+  const asLink = { postFormats: { nodes: [{ slug: "post-format-link" }] } };
+  const asNote = { postFormats: { nodes: [{ slug: "post-format-aside" }] } };
+  const featured = (...posts: WPPost[]) =>
+    featuredIn(writingOf(posts)).map(({ slug }) => slug);
+
+  it("gives the three newest Articles when no Post is sticky", () => {
+    expect(
+      featured(
+        named("note", asNote),
+        named("first"),
+        named("second"),
+        named("link", {
+          ...asLink,
+          content: '<p><a href="https://example.com">Sheds</a></p>',
+        }),
+        named("third"),
+        named("fourth"),
+      ),
+    ).toEqual(["first", "second", "third"]);
+  });
+
+  it("gives only the sticky Posts, of any kind", () => {
+    expect(
+      featured(
+        named("newest"),
+        sticky("sticky-note", { ...asNote, title: null }),
+        named("newer"),
+        sticky("sticky-article"),
+      ),
+    ).toEqual(["sticky-note", "sticky-article"]);
+  });
+
+  it("gives the three newest of more sticky Posts", () => {
+    expect(
+      featured(sticky("a"), sticky("b"), sticky("c"), sticky("d")),
+    ).toEqual(["a", "b", "c"]);
   });
 });

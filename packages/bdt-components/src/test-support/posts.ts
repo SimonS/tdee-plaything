@@ -10,6 +10,7 @@ export const article: Article = {
   html: "<p>We walked for an hour. Then home.</p>",
   subjects: [],
   tags: [],
+  isSticky: false,
   summary: "We walked for an hour.",
 };
 
@@ -23,6 +24,7 @@ export const link: Link = {
   html: "<p>So tidy.</p>",
   subjects: [],
   tags: [],
+  isSticky: false,
   away: {
     address: "https://sheds.example.com/tidy/",
     domain: "sheds.example.com",
@@ -40,5 +42,6 @@ export const note: Note = {
   html: "<p>We’re out of milk.</p>",
   subjects: [],
   tags: [],
+  isSticky: false,
   text: "We’re out of milk.",
 };

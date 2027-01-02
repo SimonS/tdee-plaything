@@ -1,0 +1,9 @@
+.band {
+  display: flex;
+}
+
+@media (max-width: 599px) {
+  .band {
+    flex-direction: column;
+  }
+}
