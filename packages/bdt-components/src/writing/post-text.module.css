@@ -47,8 +47,10 @@
 
 .text img {
   display: block;
-  height: auto;
-  max-width: 100%;
+}
+
+.text img:not([width]) {
+  width: auto;
 }
 
 .text img + br {
