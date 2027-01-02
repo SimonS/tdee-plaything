@@ -52,29 +52,6 @@ describe("Nav", () => {
     ).toBe(colour);
   });
 
-  const coloursIn = (link: HTMLElement) =>
-    [...link.querySelectorAll<HTMLElement>("[aria-hidden] *, [aria-hidden]")]
-      .map((square) => square.style.backgroundColor)
-      .filter(Boolean);
-
-  it("marks Everything with the colours of the four logs, in the menu's order", () => {
-    const { getByRole } = render(<Nav />);
-    expect(coloursIn(getByRole("link", { name: "Everything" }))).toEqual([
-      "var(--spot-films)",
-      "var(--spot-podcasts)",
-      "var(--spot-activities)",
-      "var(--spot-weigh-ins)",
-    ]);
-  });
-
-  it("marks every other section with one square of its colour", () => {
-    const { getAllByRole } = render(<Nav />);
-    const [, ...others] = getAllByRole("link");
-    expect(others.map(coloursIn)).toEqual(
-      others.map(() => ["var(--nav-spot)"]),
-    );
-  });
-
   it("underlines only the label of the link the keyboard is on", async () => {
     const { getByText } = render(<Nav />);
     await userEvent.tab();

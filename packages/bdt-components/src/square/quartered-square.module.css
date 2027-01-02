@@ -1,7 +1,0 @@
-.quarters {
-  --square-size: 6px;
-
-  display: grid;
-  flex: none;
-  grid-template-columns: repeat(2, var(--square-size));
-}

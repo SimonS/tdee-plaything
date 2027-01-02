@@ -3,7 +3,6 @@ import type { CreditLink } from "../credits/credit-links";
 import { linkRow } from "../interactions/link-row.module.css";
 import { touchTarget } from "../interactions/touch-target.module.css";
 import { underlineOnHover } from "../interactions/underline-on-hover.module.css";
-import { QuarteredSquare } from "../square/quartered-square";
 import { Square } from "../square/square";
 import { spotColour, type Spot } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
@@ -70,13 +69,7 @@ export const Nav = ({ current }: { current?: Section }): JSX.Element => (
             aria-current={section === current ? "page" : undefined}
             style={{ "--nav-spot": markColour(mark) } as CSSProperties}
           >
-            {section === "everything" ? (
-              <QuarteredSquare
-                spots={["films", "podcasts", "activities", "weigh-ins"]}
-              />
-            ) : (
-              <Square colour="var(--nav-spot)" />
-            )}
+            <Square colour="var(--nav-spot)" />
             <span className={`${credits} ${underlineOnHover}`}>{label}</span>
           </a>
         </li>
