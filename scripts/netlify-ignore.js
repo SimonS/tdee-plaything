@@ -11,7 +11,7 @@ const RENOVATE_PREFIX = "renovate/";
 const PREVIEWED_RENOVATE_BRANCH = "renovate/playground";
 
 const PLAYGROUND_PATHS = [
-  /^scripts\/keep-artwork\//,
+  /^scripts\/keep-images\//,
   /^packages\/(bdt-astro|bdt-components|[^/]+-fetcher|types|data-wranglers)\//,
   /^(netlify\.toml|pnpm-lock\.yaml|package\.json|pnpm-workspace\.yaml|tsconfig\.base\.json|\.nvmrc)$/,
 ];

@@ -76,6 +76,11 @@ main {
 }
 
 img {
+  height: auto;
+  max-width: 100%;
+}
+
+img:where(:not([width])) {
   width: 100%;
 }
 

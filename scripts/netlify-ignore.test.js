@@ -42,7 +42,7 @@ describe("decide", () => {
     "packages/film-fetcher/src/getAllFilms.ts",
     "packages/types/index.ts",
     "packages/data-wranglers/src/index.ts",
-    "scripts/keep-artwork/index.js",
+    "scripts/keep-images/index.js",
     "netlify.toml",
     "pnpm-lock.yaml",
     "package.json",
@@ -59,7 +59,7 @@ describe("decide", () => {
     [[".github/workflows/test.yml", "README.md"]],
     [["packages/bdt-astro-old/notes.md", "packages/fetcher/README.md"]],
     [["packages/bdt-cdk/package.json"]],
-    [["scripts/mutation-gate.sh", "docs/scripts/keep-artwork/notes.md"]],
+    [["scripts/mutation-gate.sh", "docs/scripts/keep-images/notes.md"]],
     [["docs/packages/types/notes.md"]],
     [["package.json.md", "docs/package.json"]],
   ])("skips a preview of a PR that changes only %j", (files) => {

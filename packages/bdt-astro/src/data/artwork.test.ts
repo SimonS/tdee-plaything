@@ -1,17 +1,9 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import nock from "nock";
 import sharp from "sharp";
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  expect,
-  test,
-  vi,
-} from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
+import { imageOf, sizesIn, useImageFolder } from "../test-support/images";
 import { withLocalArtwork } from "./artwork";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
@@ -33,24 +25,13 @@ const listen = (feedImage: string) => ({
 });
 
 const cover = (width = 900, height = 900) =>
-  sharp({ create: { width, height, channels: 3, background: "#336699" } })
-    .png()
-    .toBuffer();
+  imageOf(width, height).png().toBuffer();
 
+const folder = useImageFolder();
 let dir: string;
 
-beforeAll(() => nock.disableNetConnect());
-afterAll(() => nock.enableNetConnect());
-
-beforeEach(async () => {
-  dir = join(await mkdtemp(join(tmpdir(), "artwork-")), "covers");
-  vi.spyOn(console, "log").mockImplementation(() => {});
-});
-
-afterEach(async () => {
-  nock.cleanAll();
-  vi.restoreAllMocks();
-  await rm(join(dir, ".."), { recursive: true });
+beforeEach(() => {
+  dir = folder();
 });
 
 test("points a podcast at square AVIF copies of its artwork", async () => {
@@ -71,15 +52,7 @@ test("points a podcast at square AVIF copies of its artwork", async () => {
       feedImageSrcSet: `/artwork/${small} 224w, /artwork/${medium} 320w, /artwork/${large} 640w`,
     },
   ]);
-  const sizes = await Promise.all(
-    files.map(async (file) => {
-      const { format, compression, width, height } = await sharp(
-        await readFile(join(dir, file)),
-      ).metadata();
-      return { format, compression, width, height };
-    }),
-  );
-  expect(sizes).toEqual(
+  expect(await sizesIn(dir, files)).toEqual(
     [224, 320, 640].map((side) => ({
       format: "heif",
       compression: "av1",
