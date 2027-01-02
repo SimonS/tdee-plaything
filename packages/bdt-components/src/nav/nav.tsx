@@ -6,10 +6,16 @@ import { underlineOnHover } from "../interactions/underline-on-hover.module.css"
 import { Square } from "../square/square";
 import { spotColour, type Spot } from "../tokens/tokens";
 import { credits } from "../typography/credits.module.css";
-import { mainMenu } from "./nav.module.css";
+import { besideLogo, mainMenu } from "./nav.module.css";
 
 export type Section =
-  "everything" | "films" | "podcasts" | "activities" | "weigh-ins" | "now";
+  | "everything"
+  | "films"
+  | "podcasts"
+  | "activities"
+  | "weigh-ins"
+  | "writing"
+  | "now";
 
 type Mark = Spot | "ink" | "muted";
 
@@ -22,16 +28,23 @@ const paths: Record<Section, string> = {
   podcasts: "podcasts",
   activities: "activities",
   "weigh-ins": "weight",
+  writing: "writing",
   now: "now",
 };
 
-const sections: { section: Section; label: string; mark: Mark }[] = [
+const sections: {
+  section: Section;
+  label: string;
+  mark: Mark;
+  className?: string;
+}[] = [
   { section: "everything", label: "Everything", mark: "ink" },
   { section: "films", label: "Films", mark: "films" },
   { section: "podcasts", label: "Podcasts", mark: "podcasts" },
   { section: "activities", label: "Activities", mark: "activities" },
   { section: "weigh-ins", label: "Weigh ins", mark: "weigh-ins" },
-  { section: "now", label: "Now", mark: "muted" },
+  { section: "writing", label: "Writing", mark: "writing" },
+  { section: "now", label: "Now", mark: "muted", className: besideLogo },
 ];
 
 export const sectionHref = (section: Section): string => `/${paths[section]}/`;
@@ -50,8 +63,8 @@ export const sectionFor = (pathname: string): Section | undefined => {
 export const Nav = ({ current }: { current?: Section }): JSX.Element => (
   <nav className={mainMenu} aria-label="Sections">
     <ul className={linkRow}>
-      {sections.map(({ section, label, mark }) => (
-        <li key={section}>
+      {sections.map(({ section, label, mark, className }) => (
+        <li key={section} className={className}>
           <a
             className={touchTarget}
             href={sectionHref(section)}

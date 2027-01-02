@@ -18,6 +18,7 @@ describe("Nav", () => {
       ["Podcasts", "/podcasts/"],
       ["Activities", "/activities/"],
       ["Weigh ins", "/weight/"],
+      ["Writing", "/writing/"],
       ["Now", "/now/"],
     ]);
   });
@@ -42,6 +43,7 @@ describe("Nav", () => {
     ["Podcasts", "var(--spot-podcasts)"],
     ["Activities", "var(--spot-activities)"],
     ["Weigh ins", "var(--spot-weigh-ins)"],
+    ["Writing", "var(--spot-writing)"],
     ["Now", "var(--muted)"],
   ])("colours %s with %s", (label, colour) => {
     const { getByRole } = render(<Nav />);
@@ -70,6 +72,22 @@ describe("Nav", () => {
     const list = renderOnPhone(<Nav />, width).getByRole("list");
     expect(columnCount(list)).toBe(columns);
   });
+
+  it.each([
+    [320, ["Now"]],
+    [599, ["Now"]],
+    [600, []],
+  ])("on a %ipx screen, takes %j out of the rows", (width, labels) => {
+    const items = renderOnPhone(<Nav />, width).getAllByRole("listitem");
+    expect(
+      items
+        .filter((item) => {
+          const view = item.ownerDocument.defaultView!;
+          return view.getComputedStyle(item).position === "absolute";
+        })
+        .map((item) => item.textContent),
+    ).toEqual(labels);
+  });
 });
 
 describe("sectionFor", () => {
@@ -81,13 +99,16 @@ describe("sectionFor", () => {
     ["/podcasts/", "podcasts"],
     ["/activities/page/12/", "activities"],
     ["/weight/", "weigh-ins"],
+    ["/writing/", "writing"],
+    ["/writing/a-post/", "writing"],
+    ["/writing/subjects/boats/", "writing"],
     ["/now/", "now"],
     ["/films", "films"],
   ])("puts %s in %s", (pathname, section) => {
     expect(sectionFor(pathname)).toBe(section);
   });
 
-  it.each(["/", "/writing/", "/writing/a-post/", "/about/", "/filmsy/"])(
+  it.each(["/", "/tags/", "/tags/boats/", "/about/", "/filmsy/"])(
     "puts %s in no section",
     (pathname) => {
       expect(sectionFor(pathname)).toBeUndefined();

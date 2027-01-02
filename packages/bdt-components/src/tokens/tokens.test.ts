@@ -47,7 +47,7 @@ describe("tokens", () => {
     "activities",
     "weigh-ins",
     "spare-one",
-    "spare-two",
+    "writing",
   ])("spotHex gives %s the value of its spot in tokens.css", (spot) => {
     const property = customProperties.get(`--spot-${spot}`);
     expect(property).toBeDefined();

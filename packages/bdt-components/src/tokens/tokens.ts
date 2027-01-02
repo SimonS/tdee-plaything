@@ -1,5 +1,5 @@
 export type Spot =
-  "films" | "podcasts" | "activities" | "weigh-ins" | "spare-one" | "spare-two";
+  "films" | "podcasts" | "activities" | "weigh-ins" | "spare-one" | "writing";
 
 export const spotColour = (spot: Spot): string => `var(--spot-${spot})`;
 
@@ -31,9 +31,9 @@ export const colours = {
   spotSpareOne: "#FF6A13",
   spotSpareOneDeep: "#E95600",
   spotSpareOneOn: ink,
-  spotSpareTwo: "#9B8CFF",
-  spotSpareTwoDeep: "#806DFF",
-  spotSpareTwoOn: ink,
+  spotWriting: "#9B8CFF",
+  spotWritingDeep: "#806DFF",
+  spotWritingOn: ink,
 } as const;
 
 const spotHexes: Record<Spot, string> = {
@@ -42,7 +42,7 @@ const spotHexes: Record<Spot, string> = {
   activities: colours.spotActivities,
   "weigh-ins": colours.spotWeighIns,
   "spare-one": colours.spotSpareOne,
-  "spare-two": colours.spotSpareTwo,
+  writing: colours.spotWriting,
 };
 
 export const spotHex = (spot: Spot): string => spotHexes[spot];

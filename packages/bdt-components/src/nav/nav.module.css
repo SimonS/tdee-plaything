@@ -2,6 +2,7 @@
   gap: var(--s-3);
   position: relative;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .mainMenu a[aria-current="page"]::after {
@@ -15,9 +16,27 @@
 }
 
 @media (max-width: 599px) {
+  .mainMenu {
+    --link-gap: 0.75rem;
+  }
+
   .mainMenu ul {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  .mainMenu .besideLogo {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+}
+
+@media (min-width: 354px) and (max-width: 383px) {
+  .mainMenu {
+    --credits-size: 0.625rem;
+    --credits-tracking: 0;
   }
 }
 
