@@ -41,7 +41,11 @@ const loadSiteData = async () => {
   vi.resetModules();
   vi.doMock("./artwork", async (importOriginal) => ({
     ...(await importOriginal<typeof import("./artwork")>()),
-    ARTWORK_DIR: dir,
+    ARTWORK_DIR: join(dir, "artwork"),
+  }));
+  vi.doMock("./post-images", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("./post-images")>()),
+    POST_IMAGES_DIR: join(dir, "post-images"),
   }));
   return (await import("./siteData")).default;
 };
@@ -79,22 +83,22 @@ const activity = {
   startDateLocalIso: "2022-03-09T12:10:00Z",
 };
 
+const shortWalk = {
+  title: null,
+  slug: "a-short-walk",
+  date: "2022-03-07T09:00:00",
+  content: "<p>A short walk.</p>",
+  tags: { nodes: [] },
+  categories: { nodes: [] },
+  postFormats: { nodes: [] },
+};
+
 const nodesByDataset: Record<string, object[]> = {
   weighins: [{ ...weighin, date: "2022-03-09T08:05:00", databaseId: 3 }],
   films: [{ ...film, date: "2022-03-10T09:00:00", databaseId: 1 }],
   podcasts: [{ ...podcast, date: "2022-03-08T21:00:00", databaseId: 2 }],
   exercises: [{ ...activity, date: "2022-03-09T13:00:00", databaseId: 4 }],
-  posts: [
-    {
-      title: null,
-      slug: "a-short-walk",
-      date: "2022-03-07T09:00:00",
-      content: "<p>A short walk.</p>",
-      tags: { nodes: [] },
-      categories: { nodes: [] },
-      postFormats: { nodes: [] },
-    },
-  ],
+  posts: [shortWalk],
   pages: [],
 };
 
@@ -111,6 +115,13 @@ const pageOf = (dataset: string, nodes = nodesByDataset[dataset]) => ({
     },
   },
 });
+
+const picture = () =>
+  sharp({
+    create: { width: 9, height: 9, channels: 3, background: "#336699" },
+  })
+    .png()
+    .toBuffer();
 
 const serveSite = (logged: Record<string, object[]> = {}) => {
   const queries: string[] = [];
@@ -169,14 +180,7 @@ test("gives podcasts, their summaries and their entries in the lifelog copies of
   nock.cleanAll();
   nock("https://covers.example.com")
     .get("/show.jpg")
-    .reply(
-      200,
-      await sharp({
-        create: { width: 9, height: 9, channels: 3, background: "#336699" },
-      })
-        .png()
-        .toBuffer(),
-    );
+    .reply(200, await picture());
   serveSite();
   const siteData = await loadSiteData();
 
@@ -437,4 +441,26 @@ test("gives the Posts ready to show", async () => {
   expect(writing).toMatchObject([
     { name: "A short walk.", address: "/writing/a-short-walk/" },
   ]);
+});
+
+test("shows copies of the images in Posts", async () => {
+  nock("https://photos.example.com")
+    .get("/canal.png")
+    .reply(200, await picture());
+  serveSite({
+    posts: [
+      {
+        ...shortWalk,
+        content: '<img src="https://photos.example.com/canal.png">',
+      },
+    ],
+  });
+  const siteData = await loadSiteData();
+
+  const { writing, postImageFiles } = await siteData();
+
+  expect(postImageFiles).toHaveLength(1);
+  expect(writing[0]!.html).toContain(
+    `src="/writing/images/${postImageFiles[0]}"`,
+  );
 });

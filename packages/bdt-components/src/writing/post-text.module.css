@@ -49,11 +49,6 @@
   display: block;
   height: auto;
   max-width: 100%;
-  width: auto;
-}
-
-.text img[sizes^="auto"] {
-  contain-intrinsic-size: 3000px 1500px;
 }
 
 .text img + br {

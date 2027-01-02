@@ -24,4 +24,4 @@
     status = 301
 
 [[plugins]]
-    package = "/scripts/keep-artwork"
+    package = "/scripts/keep-images"

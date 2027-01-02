@@ -8,15 +8,16 @@ import getAllWeighins from "@weight-fetcher/getAllWeighins.ts";
 import getAllPosts from "@wp-fetcher/getAllPosts.ts";
 import getAllWordPressPages from "@wp-fetcher/getAllWordPressPages.ts";
 import { ARTWORK_DIR, withLocalArtwork } from "./artwork";
+import { POST_IMAGES_DIR, withLocalImages } from "./post-images";
 
 const fetchSiteData = async () => {
-  const [weighins, films, artwork, activities, posts, wordPressPages] =
+  const [weighins, films, artwork, activities, illustrated, wordPressPages] =
     await Promise.all([
       getAllWeighins(),
       getAllFilms(),
       getAllPodcasts().then((all) => withLocalArtwork(all, ARTWORK_DIR)),
       getAllActivities(),
-      getAllPosts(),
+      getAllPosts().then((all) => withLocalImages(all, POST_IMAGES_DIR)),
       getAllWordPressPages(),
     ]);
 
@@ -28,7 +29,8 @@ const fetchSiteData = async () => {
     podcasts: ofKind(lifelog, "podcast"),
     artworkFiles: artwork.files,
     activities: ofKind(lifelog, "activity"),
-    writing: writingOf(posts),
+    writing: writingOf(illustrated.posts),
+    postImageFiles: illustrated.files,
     wordPressPages,
     lifelog,
   };
