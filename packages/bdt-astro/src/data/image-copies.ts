@@ -66,17 +66,14 @@ export const copyImages = async <T>(
   });
   const keptCount = copied.size;
 
+  const makeCopies = async (url: string) => {
+    const [result, copies] = await copy(url, await download(url));
+    await writeCopies(dir, copies);
+    copied.set(url, result);
+  };
   const waiting = missing.values();
   const work = async () => {
-    for (const url of waiting) {
-      try {
-        const [result, copies] = await copy(url, await download(url));
-        await writeCopies(dir, copies);
-        copied.set(url, result);
-      } catch {
-        continue;
-      }
-    }
+    for (const url of waiting) await makeCopies(url).catch(() => {});
   };
   await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, work));
   console.log(

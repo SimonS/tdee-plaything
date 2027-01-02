@@ -96,6 +96,7 @@ test.each([
   [200, [200]],
   [296, [296]],
   [700, [296, 592, 700]],
+  [1184, [296, 592, 888, 1184]],
 ])(
   "never enlarges an image %ipx wide",
   async (width: number, widths: number[]) => {
@@ -147,17 +148,26 @@ test("downloads an image that Posts share once", async () => {
   expect(files).toHaveLength(1);
 });
 
-test("keeps the copies from an earlier build, without downloading", async () => {
+test("keeps each image's copies from an earlier build, without downloading", async () => {
   await servePhoto(700, 350);
-  const posts = [postWith(`<img src="${PHOTO}">`)];
+  nock("https://photos.example.com")
+    .get("/lock.jpg")
+    .once()
+    .reply(200, await photo(200, 100));
+  const posts = [
+    postWith(
+      `<img src="${PHOTO}"><img src="https://photos.example.com/lock.jpg">`,
+    ),
+  ];
   const first = await withLocalImages(posts, dir);
 
   const second = await withLocalImages(posts, dir);
 
-  expect(second).toEqual(first);
-  expect(second.files).toHaveLength(3);
+  expect(second.posts).toEqual(first.posts);
+  expect(second.files.sort()).toEqual(first.files.sort());
+  expect(second.files).toHaveLength(4);
   expect(console.log).toHaveBeenLastCalledWith(
-    "Post images: 1 images, 1 kept from an earlier build, 0 unavailable",
+    "Post images: 2 images, 2 kept from an earlier build, 0 unavailable",
   );
 });
 

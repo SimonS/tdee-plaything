@@ -29,15 +29,13 @@ const pictureOf = (url: string, width: number, height: number): Picture => ({
   })),
 });
 
-const findKept = (url: string, kept: Set<string>): Picture | undefined => {
-  const named = new RegExp(`^${fileStemOf(url)}-(\\d+)x(\\d+)-`);
-  return [...kept]
-    .flatMap((file) => {
-      const [, width, height] = named.exec(file) ?? [];
-      return width ? [pictureOf(url, Number(width), Number(height))] : [];
+const findKept = (url: string, kept: Set<string>): Picture | undefined =>
+  [...kept]
+    .map((file) => {
+      const [, width, height] = file.split(/[-x]/);
+      return pictureOf(url, Number(width), Number(height));
     })
     .find(({ copies }) => copies.every(({ file }) => kept.has(file)));
-};
 
 const addressOf = (file: string): string => `/writing/images/${file}`;
 
@@ -74,6 +72,7 @@ export const withLocalImages = async (
 ): Promise<{ posts: WPPost[]; files: string[] }> => {
   const parsed = posts.map((post) => ({
     post,
+    // Stryker disable next-line StringLiteral: text in place of no content has no images either
     ...imagesIn(post.content ?? ""),
   }));
 
