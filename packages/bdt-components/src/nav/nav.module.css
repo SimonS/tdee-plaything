@@ -33,7 +33,7 @@
   }
 }
 
-@media (max-width: 383px) {
+@media (min-width: 354px) and (max-width: 383px) {
   .mainMenu {
     --credits-size: 0.625rem;
     --credits-tracking: 0;

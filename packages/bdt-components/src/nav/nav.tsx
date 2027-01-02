@@ -32,14 +32,19 @@ const paths: Record<Section, string> = {
   now: "now",
 };
 
-const sections: { section: Section; label: string; mark: Mark }[] = [
+const sections: {
+  section: Section;
+  label: string;
+  mark: Mark;
+  className?: string;
+}[] = [
   { section: "everything", label: "Everything", mark: "ink" },
   { section: "films", label: "Films", mark: "films" },
   { section: "podcasts", label: "Podcasts", mark: "podcasts" },
   { section: "activities", label: "Activities", mark: "activities" },
   { section: "weigh-ins", label: "Weigh ins", mark: "weigh-ins" },
   { section: "writing", label: "Writing", mark: "writing" },
-  { section: "now", label: "Now", mark: "muted" },
+  { section: "now", label: "Now", mark: "muted", className: besideLogo },
 ];
 
 export const sectionHref = (section: Section): string => `/${paths[section]}/`;
@@ -58,11 +63,8 @@ export const sectionFor = (pathname: string): Section | undefined => {
 export const Nav = ({ current }: { current?: Section }): JSX.Element => (
   <nav className={mainMenu} aria-label="Sections">
     <ul className={linkRow}>
-      {sections.map(({ section, label, mark }) => (
-        <li
-          key={section}
-          className={section === "now" ? besideLogo : undefined}
-        >
+      {sections.map(({ section, label, mark, className }) => (
+        <li key={section} className={className}>
           <a
             className={touchTarget}
             href={sectionHref(section)}
