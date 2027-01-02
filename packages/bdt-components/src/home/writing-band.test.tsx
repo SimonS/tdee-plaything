@@ -46,6 +46,14 @@ describe("WritingBand", () => {
     expect(screen.getByText(note.name)).not.toHaveStyle(underline);
   });
 
+  it("stacks the credits above the name", () => {
+    render(<WritingBand posts={[article]} />);
+
+    expect(screen.getByText(article.name).parentElement).toHaveStyle({
+      flexDirection: "column",
+    });
+  });
+
   it("is on Writing's spot", () => {
     render(<WritingBand posts={[article]} />);
 
@@ -55,18 +63,14 @@ describe("WritingBand", () => {
   });
 
   it("stacks its blocks on a phone, and sets them side by side above that", () => {
-    const directionAt = (width: number) => {
-      const [block] = renderOnPhone(
+    const bandAt = (width: number) =>
+      renderOnPhone(
         <WritingBand posts={[article, note]} />,
         width,
-      ).getAllByRole("link");
-      const band = block!.parentElement!;
-      return band.ownerDocument.defaultView!.getComputedStyle(band)
-        .flexDirection;
-    };
+      ).getAllByRole("link")[0]!.parentElement;
 
-    expect(directionAt(599)).toBe("column");
-    expect(directionAt(600)).not.toBe("column");
+    expect(bandAt(599)).toHaveStyle({ flexDirection: "column" });
+    expect(bandAt(600)).not.toHaveStyle({ flexDirection: "column" });
   });
 
   it("is nothing without Posts", () => {

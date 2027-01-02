@@ -1,0 +1,22 @@
+.block {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 14rem;
+  min-width: 0;
+}
+
+@media (max-width: 599px) {
+  .block {
+    flex: none;
+    min-height: 0;
+  }
+
+  .block + .block {
+    border-top: 1px solid var(--ink);
+  }
+
+  .block .text {
+    padding: 1rem 1.25rem;
+  }
+}

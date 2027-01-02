@@ -4,10 +4,9 @@ import * as styles from "./title-style.module.css";
 
 const LONG_TITLE = 25;
 
-const sizeFor = (title: string, place: Place): string => {
-  if (place !== "lead") return styles.title;
-  return title.length < LONG_TITLE ? styles.leadTitle : styles.longLeadTitle;
-};
+export const titleStyle = `${display} ${styles.title}`;
 
-export const titleStyleFor = (title: string, place: Place): string =>
-  `${display} ${sizeFor(title, place)}`;
+export const titleStyleFor = (title: string, place: Place): string => {
+  if (place !== "lead") return titleStyle;
+  return `${display} ${title.length < LONG_TITLE ? styles.leadTitle : styles.longLeadTitle}`;
+};

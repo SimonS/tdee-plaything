@@ -1,10 +1,3 @@
-.tile {
-  --underline-thickness: 3px;
-
-  display: flex;
-  text-decoration: none;
-}
-
 .wideOnPhone,
 .halfOnPhone {
   flex: var(--shape) 1 0;
@@ -28,13 +21,6 @@
 .lead .frame {
   height: 480px;
   max-width: 55%;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.25rem;
 }
 
 .lead .text {
@@ -68,7 +54,7 @@
     aspect-ratio: 2;
   }
 
-  .text {
+  .tile .text {
     padding: 0.875rem;
   }
 
