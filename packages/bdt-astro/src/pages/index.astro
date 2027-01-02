@@ -1,14 +1,19 @@
 ---
 import { LatestLogs } from "@components/home/latest-logs";
+import { WritingBand } from "@components/home/writing-band";
 import { visuallyHidden } from "@components/typography/visually-hidden.module.css";
 import { latestOfEach } from "@data-wranglers/latest.ts";
+import { featuredIn } from "@data-wranglers/writing.ts";
 import siteData from "../data/siteData";
 import BaseLayout, { siteName } from "../layouts/BaseLayout.astro";
 
-const { lifelog, weighins } = await siteData();
+const { lifelog, weighins, writing } = await siteData();
 ---
 
 <BaseLayout>
   <h1 class={visuallyHidden}>{siteName}</h1>
-  <LatestLogs latest={latestOfEach(lifelog)} weighins={weighins} />
+  <div>
+    <LatestLogs latest={latestOfEach(lifelog)} weighins={weighins} />
+    <WritingBand posts={featuredIn(writing)} />
+  </div>
 </BaseLayout>

@@ -29,6 +29,7 @@ interface AnyPost extends NamedLink {
   html: string;
   subjects: Subject[];
   tags: Tag[];
+  isSticky: boolean;
   newer?: NamedLink;
   older?: NamedLink;
 }
@@ -43,6 +44,7 @@ export interface TagInUse extends Tag {
 }
 
 const WORDS_IN_NAME = 7;
+const MOST_FEATURED = 3;
 
 export const addressOf = (slug: string): string =>
   `/writing/${encodeURIComponent(slug)}/`;
@@ -93,7 +95,7 @@ const LINK = "post-format-link";
 const NOTES = ["post-format-aside", "post-format-status"];
 
 const postOf = (post: WPPost, addresses: Map<string, string>): Post => {
-  const { title, slug, date, content, postFormats } = post;
+  const { title, slug, date, content, postFormats, isSticky } = post;
   const html = withPlaygroundLinks(content ?? "", addresses);
   const formats = postFormats.nodes.map((format) => format.slug);
   const isLink = formats.includes(LINK);
@@ -107,6 +109,7 @@ const postOf = (post: WPPost, addresses: Map<string, string>): Post => {
     html,
     subjects: subjectsOf(post),
     tags: tagsOf(post),
+    isSticky,
   });
 
   const away = isLink && awayIn(html);
@@ -150,6 +153,12 @@ export const tagsIn = (writing: Post[]): TagInUse[] => {
   return [...tags.values()]
     .map((tag) => ({ ...tag, posts: postsIn(tag, writing) }))
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
+};
+
+export const featuredIn = (writing: Post[]): Post[] => {
+  const sticky = writing.filter(({ isSticky }) => isSticky);
+  const articles = writing.filter(({ kind }) => kind === "article");
+  return (sticky.length > 0 ? sticky : articles).slice(0, MOST_FEATURED);
 };
 
 export interface Year {

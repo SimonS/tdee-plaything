@@ -14,6 +14,7 @@ const getAllPosts = () =>
       "tags(first: 50) { nodes { name slug } }",
       "categories { nodes { name slug } }",
       "postFormats { nodes { slug } }",
+      "isSticky",
     ],
   });
 

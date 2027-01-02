@@ -1,0 +1,33 @@
+.band {
+  display: flex;
+}
+
+.block {
+  --underline-thickness: 3px;
+
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  min-height: 14rem;
+  min-width: 0;
+  padding: 1.25rem;
+  text-decoration: none;
+}
+
+@media (max-width: 599px) {
+  .band {
+    flex-direction: column;
+  }
+
+  .block {
+    flex: none;
+    min-height: 0;
+    padding: 1rem 1.25rem;
+  }
+
+  .block + .block {
+    border-top: 1px solid var(--ink);
+  }
+}

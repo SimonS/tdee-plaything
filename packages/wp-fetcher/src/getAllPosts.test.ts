@@ -11,7 +11,7 @@ afterAll(() => nock.enableNetConnect());
 
 afterEach(() => nock.cleanAll());
 
-test("asks for every post, ten at a time, newest first, with its content, up to 50 tags, categories and formats", async () => {
+test("asks for every post, ten at a time, newest first, with its content, up to 50 tags, categories, formats and whether it's sticky", async () => {
   const queries = recordQueries(emptyPage("posts"));
 
   await getAllPosts();
@@ -32,6 +32,7 @@ test("asks for every post, ten at a time, newest first, with its content, up to 
         "tags(first: 50) { nodes { name slug } }",
         "categories { nodes { name slug } }",
         "postFormats { nodes { slug } }",
+        "isSticky",
       ],
     },
   ]);
