@@ -18,6 +18,7 @@ describe("Nav", () => {
       ["Podcasts", "/podcasts/"],
       ["Activities", "/activities/"],
       ["Weigh ins", "/weight/"],
+      ["Writing", "/writing/"],
       ["Now", "/now/"],
     ]);
   });
@@ -42,12 +43,36 @@ describe("Nav", () => {
     ["Podcasts", "var(--spot-podcasts)"],
     ["Activities", "var(--spot-activities)"],
     ["Weigh ins", "var(--spot-weigh-ins)"],
+    ["Writing", "var(--spot-writing)"],
     ["Now", "var(--muted)"],
   ])("colours %s with %s", (label, colour) => {
     const { getByRole } = render(<Nav />);
     expect(
       getByRole("link", { name: label }).style.getPropertyValue("--nav-spot"),
     ).toBe(colour);
+  });
+
+  const coloursIn = (link: HTMLElement) =>
+    [...link.querySelectorAll<HTMLElement>("[aria-hidden] *, [aria-hidden]")]
+      .map((square) => square.style.backgroundColor)
+      .filter(Boolean);
+
+  it("marks Everything with the colours of the four logs, in the menu's order", () => {
+    const { getByRole } = render(<Nav />);
+    expect(coloursIn(getByRole("link", { name: "Everything" }))).toEqual([
+      "var(--spot-films)",
+      "var(--spot-podcasts)",
+      "var(--spot-activities)",
+      "var(--spot-weigh-ins)",
+    ]);
+  });
+
+  it("marks every other section with one square of its colour", () => {
+    const { getAllByRole } = render(<Nav />);
+    const [, ...others] = getAllByRole("link");
+    expect(others.map(coloursIn)).toEqual(
+      others.map(() => ["var(--nav-spot)"]),
+    );
   });
 
   it("underlines only the label of the link the keyboard is on", async () => {
@@ -63,12 +88,28 @@ describe("Nav", () => {
 
   it.each([
     [320, 2],
-    [353, 2],
-    [354, 3],
+    [383, 2],
+    [384, 3],
     [390, 3],
   ])("on a %ipx screen, sets %i links to a row", (width, columns) => {
     const list = renderOnPhone(<Nav />, width).getByRole("list");
     expect(columnCount(list)).toBe(columns);
+  });
+
+  it.each([
+    [320, ["Now"]],
+    [599, ["Now"]],
+    [600, []],
+  ])("on a %ipx screen, takes %j out of the rows", (width, labels) => {
+    const items = renderOnPhone(<Nav />, width).getAllByRole("listitem");
+    expect(
+      items
+        .filter((item) => {
+          const view = item.ownerDocument.defaultView!;
+          return view.getComputedStyle(item).position === "absolute";
+        })
+        .map((item) => item.textContent),
+    ).toEqual(labels);
   });
 });
 
@@ -81,13 +122,16 @@ describe("sectionFor", () => {
     ["/podcasts/", "podcasts"],
     ["/activities/page/12/", "activities"],
     ["/weight/", "weigh-ins"],
+    ["/writing/", "writing"],
+    ["/writing/a-post/", "writing"],
+    ["/writing/subjects/boats/", "writing"],
     ["/now/", "now"],
     ["/films", "films"],
   ])("puts %s in %s", (pathname, section) => {
     expect(sectionFor(pathname)).toBe(section);
   });
 
-  it.each(["/", "/writing/", "/writing/a-post/", "/about/", "/filmsy/"])(
+  it.each(["/", "/tags/", "/tags/boats/", "/about/", "/filmsy/"])(
     "puts %s in no section",
     (pathname) => {
       expect(sectionFor(pathname)).toBeUndefined();

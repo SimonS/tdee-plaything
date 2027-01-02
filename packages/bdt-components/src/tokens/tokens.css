@@ -20,9 +20,9 @@
   --spot-spare-one: #ff6a13;
   --spot-spare-one-deep: #e95600;
   --spot-spare-one-on: var(--ink);
-  --spot-spare-two: #9b8cff;
-  --spot-spare-two-deep: #806dff;
-  --spot-spare-two-on: var(--ink);
+  --spot-writing: #9b8cff;
+  --spot-writing-deep: #806dff;
+  --spot-writing-on: var(--ink);
 
   --face-display: var(--font-league-gothic);
   --face-text: var(--font-archivo);
